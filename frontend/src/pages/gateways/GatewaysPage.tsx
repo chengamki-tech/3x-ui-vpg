@@ -282,7 +282,11 @@ export default function GatewaysPage() {
                           />
                         </Col>
                         <Col>
-                          <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={onAdd}>
+                          <Button
+                            type="primary"
+                            icon={<PlusOutlined aria-hidden />}
+                            onClick={onAdd}
+                          >
                             {t('pages.gateways.createGateway')}
                           </Button>
                         </Col>

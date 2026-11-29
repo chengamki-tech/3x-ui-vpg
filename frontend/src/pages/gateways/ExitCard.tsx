@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Space, Switch, Tag, Tooltip, Typography } from 'antd';
-import {
-  DeleteOutlined,
-  SwapOutlined,
-  ThunderboltOutlined,
-} from '@ant-design/icons';
+import { DeleteOutlined, SwapOutlined, ThunderboltOutlined } from '@ant-design/icons';
 
 import type { Exit } from '@/schemas/gateway';
 import { formatSpeedBps } from './gatewayUtils';
@@ -25,12 +21,21 @@ const statusColor: Record<string, string> = {
   disabled: 'default',
 };
 
-export default function ExitCard({ exit, onSwap, onToggleEnable, onTest, onDelete }: ExitCardProps) {
+export default function ExitCard({
+  exit,
+  onSwap,
+  onToggleEnable,
+  onTest,
+  onDelete,
+}: ExitCardProps) {
   const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
 
   const place = [exit.city, exit.region].filter(Boolean).join(', ');
-  const ports = [exit.vlessPort ? `VLESS ${exit.vlessPort}` : '', exit.hy2Port ? `HY2 ${exit.hy2Port}` : '']
+  const ports = [
+    exit.vlessPort ? `VLESS ${exit.vlessPort}` : '',
+    exit.hy2Port ? `HY2 ${exit.hy2Port}` : '',
+  ]
     .filter(Boolean)
     .join(' · ');
 
@@ -51,7 +56,11 @@ export default function ExitCard({ exit, onSwap, onToggleEnable, onTest, onDelet
           <Tag color={statusColor[exit.status] ?? 'default'}>
             {t(`pages.gateways.exitStatusValues.${exit.status}`)}
           </Tag>
-          <Tag>{exit.kind === 'vpngate' ? t('pages.gateways.sourceVpngate') : t('pages.gateways.sourceSocks5')}</Tag>
+          <Tag>
+            {exit.kind === 'vpngate'
+              ? t('pages.gateways.sourceVpngate')
+              : t('pages.gateways.sourceSocks5')}
+          </Tag>
         </Space>
         {place && <Typography.Text type="secondary">{place}</Typography.Text>}
         <Space wrap size={[16, 0]}>

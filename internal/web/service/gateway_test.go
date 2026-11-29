@@ -21,9 +21,8 @@ import (
 	"gorm.io/gorm"
 )
 
-// fakeBridge is an in-memory bridge management API for service tests. It
-// records which calls the panel made so tests can assert the intent reached
-// the bridge, and its state is what reconcile reads back.
+// fakeBridge records the panel's calls; its state is what reconcile reads
+// back.
 type fakeBridge struct {
 	mu       sync.Mutex
 	gateways map[string]*gateway.BridgeGateway
@@ -68,7 +67,7 @@ func (fb *fakeBridge) handle(w http.ResponseWriter, r *http.Request) {
 		for _, g := range fb.gateways {
 			list = append(list, *g)
 		}
-		_ = json.NewEncoder(w).Encode(list)
+		_ = json.NewEncoder(w).Encode(map[string]any{"gateways": list})
 	case r.Method == http.MethodPost && r.URL.Path == "/gateways":
 		if fb.failCreate != 0 {
 			w.WriteHeader(fb.failCreate)
@@ -521,5 +520,20 @@ func TestExitUniqueExitId(t *testing.T) {
 	dup := &model.Exit{GatewayId: 1, ExitId: "us-exit-01", Status: "active"}
 	if err := db.Create(dup).Error; err == nil {
 		t.Fatal("second Exit with the same ExitId: got nil error, want the unique constraint to reject it")
+	}
+}
+
+// A panel with no enabled gateway must not dial the bridge: most installs run
+// no bridge, and the 30s sync job would log a failure on every tick.
+func TestGatewayReconcileAllSkipsBridgeWithoutEnabledGateways(t *testing.T) {
+	svc, _ := setupGatewayTest(t)
+	g := mustCreateGateway(t, svc, "US")
+	if err := svc.SetEnable(context.Background(), g.Id, false); err != nil {
+		t.Fatalf("SetEnable false: %v", err)
+	}
+	absent := NewGatewayServiceWithBridge(gateway.NewClientWith("http://127.0.0.1:1", filepath.Join(t.TempDir(), "missing.token"), 0))
+	transitions, err := absent.ReconcileAll(context.Background())
+	if err != nil || len(transitions) != 0 {
+		t.Fatalf("ReconcileAll = %v, %v; want no transitions and no error", transitions, err)
 	}
 }

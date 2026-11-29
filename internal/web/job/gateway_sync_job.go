@@ -10,10 +10,8 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 )
 
-// GatewaySyncJob pulls the bridge's exit state every 30 seconds and
-// reconciles it against the panel DB. Only a status transition emits an
-// event: gateway.down when a gateway reaches "down", gateway.up when it
-// recovers from "down".
+// GatewaySyncJob reconciles bridge exit state into the panel DB every 30s;
+// only moving into or out of "down" emits gateway.down / gateway.up.
 type GatewaySyncJob struct {
 	gatewayService *service.GatewayService
 	running        sync.Mutex

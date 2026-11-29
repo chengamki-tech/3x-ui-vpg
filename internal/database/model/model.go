@@ -959,9 +959,8 @@ type Node struct {
 	UpdatedAt int64 `json:"updatedAt" gorm:"autoUpdateTime:milli" example:"1700000000"`
 }
 
-// Gateway is one country's exit intent: which sources to use and how many
-// live exits to keep. One row per country (Country is unique); the bridge
-// executes the intent and the panel only records what the bridge reports.
+// Gateway is one country's exit intent (sources, exit count); the bridge
+// executes it and the panel records what the bridge reports.
 type Gateway struct {
 	Id          int    `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"`
 	Country     string `json:"country" form:"country" gorm:"uniqueIndex;size:2" example:"US"`
@@ -974,9 +973,8 @@ type Gateway struct {
 	UpdatedAt   int64  `json:"updatedAt" gorm:"autoUpdateTime:milli" example:"1700000000"`
 }
 
-// Exit is one live exit (tunnel) reported by the bridge. The bridge owns the
-// running state; the panel row is a cache of its last report plus the user's
-// enable/disable intent. Identity is ExitId, the bridge's stable slug.
+// Exit caches the bridge's last report of one exit, keyed by the bridge's
+// stable ExitId slug.
 type Exit struct {
 	Id          int    `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"`
 	GatewayId   int    `json:"gatewayId" form:"gatewayId" gorm:"index" example:"1"`

@@ -96,10 +96,8 @@ func allModels() []any {
 	}
 }
 
-// migrateGatewayTables creates the gateway/exit tables on panels that
-// predate them. AutoMigrate below would do the same, but an explicit,
-// idempotent step keeps the new tables visible in the migration list and
-// safe to re-run on a partially migrated database.
+// migrateGatewayTables is idempotent, so a partially migrated DB can rerun
+// it; AutoMigrate would also create the tables but hides the step.
 func migrateGatewayTables() error {
 	migrator := db.Migrator()
 	for _, mdl := range []any{&model.Gateway{}, &model.Exit{}} {

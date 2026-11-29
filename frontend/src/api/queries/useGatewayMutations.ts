@@ -110,8 +110,7 @@ export function useGatewayMutations() {
     remove: (id: number) => removeMut.mutateAsync(id),
     setEnable: (id: number, enable: boolean) => setEnableMut.mutateAsync({ id, enable }),
     sync: (id: number) => syncMut.mutateAsync(id),
-    swapExit: (gatewayId: number, exitId: string) =>
-      swapMut.mutateAsync({ gatewayId, exitId }),
+    swapExit: (gatewayId: number, exitId: string) => swapMut.mutateAsync({ gatewayId, exitId }),
     setExitEnable: (gatewayId: number, exitId: string, enable: boolean) =>
       setExitEnableMut.mutateAsync({ gatewayId, exitId, enable }),
     deleteExit: (gatewayId: number, exitId: string) =>

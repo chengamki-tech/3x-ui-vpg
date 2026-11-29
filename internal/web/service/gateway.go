@@ -33,9 +33,8 @@ const (
 )
 
 const (
-	// DefaultTargetExits is the per-country exit count when the user does not
-	// set one; MaxTargetExits caps the intent so one country cannot drain
-	// the whole candidate pool. It matches the frontend form's 1..10 range.
+	// MaxTargetExits stops one country draining the candidate pool; it
+	// matches the frontend form's 1..10 range.
 	DefaultTargetExits = 4
 	MaxTargetExits     = 10
 	// reconcileMissLimit is how many consecutive bridge reports may omit an
@@ -56,9 +55,8 @@ type BridgeClient interface {
 	Subscription(ctx context.Context) (json.RawMessage, error)
 }
 
-// GatewayService owns the panel side of gateways: it validates the intent,
-// writes the panel DB, and asks the bridge (the executor) to carry it out.
-// It never touches Docker, never dials an exit, and never probes.
+// GatewayService validates intents, records them, and has the bridge execute
+// them; it never touches Docker, dials an exit, or probes.
 type GatewayService struct {
 	bridge BridgeClient
 }
@@ -142,9 +140,8 @@ func (s *GatewayService) ListExits(gatewayID int) ([]*model.Exit, error) {
 	return exits, nil
 }
 
-// Create validates the intent, asks the bridge to build the gateway, then
-// records the gateway and the exits the bridge reported. A bridge refusal
-// (e.g. 409, no qualified exit) leaves no panel row behind.
+// Create has the bridge build the gateway, then records it and its exits; a
+// bridge refusal (e.g. 409 no_qualified_exit) leaves no panel row.
 func (s *GatewayService) Create(ctx context.Context, g *model.Gateway) error {
 	if err := s.normalize(g); err != nil {
 		return err
@@ -176,9 +173,8 @@ func (s *GatewayService) Create(ctx context.Context, g *model.Gateway) error {
 	})
 }
 
-// Update changes a gateway's label, sources, or target count. A change to
-// sources or target count rebuilds the gateway on the bridge (the bridge has
-// no resize endpoint); a label-only change stays panel-side.
+// Update rebuilds the gateway on the bridge when sources or count change
+// (the bridge has no resize endpoint); a label change stays panel-side.
 func (s *GatewayService) Update(ctx context.Context, id int, in *model.Gateway) error {
 	if err := s.normalize(in); err != nil {
 		return err
@@ -222,10 +218,8 @@ func (s *GatewayService) Update(ctx context.Context, id int, in *model.Gateway) 
 	}).Error
 }
 
-// Delete takes the gateway down on the bridge first, then removes the panel
-// rows. A bridge that already lost the gateway (404) does not block the
-// delete; any other bridge error keeps the panel rows so the live gateway
-// is not orphaned.
+// Delete removes the bridge gateway first; only a 404 lets the panel rows go
+// without it, so a live gateway is never orphaned.
 func (s *GatewayService) Delete(ctx context.Context, id int) error {
 	g, err := s.GetById(id)
 	if err != nil {
@@ -334,9 +328,8 @@ func (s *GatewayService) SetExitEnable(ctx context.Context, gatewayID int, exitI
 	return existing, nil
 }
 
-// DeleteExit takes one exit offline on the bridge and drops the panel row.
-// Reconcile never resurrects it: it only inserts bridge exits the panel
-// lacks when they are not disabled.
+// DeleteExit disables the exit on the bridge and drops the panel row;
+// reconcile never re-inserts a disabled bridge exit.
 func (s *GatewayService) DeleteExit(ctx context.Context, gatewayID int, exitID string) error {
 	g, err := s.GetById(gatewayID)
 	if err != nil {
@@ -348,9 +341,8 @@ func (s *GatewayService) DeleteExit(ctx context.Context, gatewayID int, exitID s
 	return database.GetDB().Where("gateway_id = ? AND exit_id = ?", gatewayID, exitID).Delete(&model.Exit{}).Error
 }
 
-// TestExit reports the bridge's latest probe for one exit. Slice 1 has no
-// live re-probe endpoint in the bridge contract, so the test surfaces the
-// last measured delay and exit IP rather than dialing the exit itself.
+// TestExit reports the bridge's last probe: Slice 1's bridge contract has
+// no live re-probe endpoint.
 func (s *GatewayService) TestExit(ctx context.Context, gatewayID int, exitID string) (*gateway.ExitTestResult, error) {
 	g, err := s.GetById(gatewayID)
 	if err != nil {
@@ -378,9 +370,8 @@ func (s *GatewayService) GetSubscription(ctx context.Context) (json.RawMessage, 
 	return s.bridge.Subscription(ctx)
 }
 
-// SyncGateway reconciles one gateway against the bridge on demand. A bridge
-// that no longer reports the country is treated as "no such gateway", so its
-// exits miss once like in the periodic pass.
+// SyncGateway reconciles one gateway on demand; a bridge 404 counts as one
+// miss for every exit, as in the periodic pass.
 func (s *GatewayService) SyncGateway(ctx context.Context, id int) (*GatewayTransition, error) {
 	g, err := s.GetById(id)
 	if err != nil {
@@ -408,13 +399,15 @@ type GatewayTransition struct {
 	To        string
 }
 
-// ReconcileAll pulls the bridge's exit state and reconciles every enabled
-// panel gateway against it. Disabled gateways are skipped: they have no
-// bridge state by design.
+// ReconcileAll reconciles every enabled gateway; with none it skips the
+// bridge, since most panels run without one.
 func (s *GatewayService) ReconcileAll(ctx context.Context) ([]GatewayTransition, error) {
-	gateways, err := s.List()
-	if err != nil {
+	var gateways []*model.Gateway
+	if err := database.GetDB().Where("enable = ?", true).Find(&gateways).Error; err != nil {
 		return nil, err
+	}
+	if len(gateways) == 0 {
+		return nil, nil
 	}
 	bridgeGateways, err := s.bridge.ListGateways(ctx)
 	if err != nil {
@@ -426,9 +419,6 @@ func (s *GatewayService) ReconcileAll(ctx context.Context) ([]GatewayTransition,
 	}
 	var transitions []GatewayTransition
 	for _, g := range gateways {
-		if !g.Enable {
-			continue
-		}
 		tr, err := s.reconcileGateway(g, byCountry[g.Country])
 		if err != nil {
 			return transitions, err
@@ -499,9 +489,8 @@ func (s *GatewayService) reconcileExits(db *gorm.DB, g *model.Gateway, exits []*
 			if _, ok := known[be.ExitId]; ok {
 				continue
 			}
-			// A bridge exit the panel never tracked that is already disabled
-			// stays invisible: it is either deleted from the panel or was
-			// disabled out-of-band, and re-adding it would resurrect deletes.
+			// An untracked disabled exit was deleted in the panel or disabled
+			// out-of-band; re-adding it would resurrect deletes.
 			if be.Status == ExitStatusDisabled {
 				continue
 			}

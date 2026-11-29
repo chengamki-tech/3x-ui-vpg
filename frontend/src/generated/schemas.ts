@@ -3101,7 +3101,7 @@ export const SCHEMAS: Record<string, unknown> = {
     "type": "object"
   },
   "Exit": {
-    "description": "Exit is one live exit (tunnel) reported by the bridge. The bridge owns the\nrunning state; the panel row is a cache of its last report plus the user's\nenable/disable intent. Identity is ExitId, the bridge's stable slug.",
+    "description": "Exit caches the bridge's last report of one exit, keyed by the bridge's\nstable ExitId slug.",
     "properties": {
       "city": {
         "example": "Houston",
@@ -3252,7 +3252,7 @@ export const SCHEMAS: Record<string, unknown> = {
     "type": "object"
   },
   "Gateway": {
-    "description": "Gateway is one country's exit intent: which sources to use and how many\nlive exits to keep. One row per country (Country is unique); the bridge\nexecutes the intent and the panel only records what the bridge reports.",
+    "description": "Gateway is one country's exit intent (sources, exit count); the bridge\nexecutes it and the panel records what the bridge reports.",
     "properties": {
       "country": {
         "example": "US",

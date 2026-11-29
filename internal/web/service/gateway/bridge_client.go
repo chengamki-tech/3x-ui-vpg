@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -14,10 +15,8 @@ import (
 	"time"
 )
 
-// Bridge management API contract (docs/gateway-integration-design.md §3.3).
-// The bridge is a separate service; the panel only sends intents to it and
-// records what it reports. Field names are camelCase, matching the panel's
-// own API, so the bridge agent must emit the same names.
+// Wire contract: vpngate_bridge/gateway_api.py (design §3.3). The panel only
+// sends intents to the bridge and records what it reports.
 const (
 	DefaultBridgeURL       = "http://127.0.0.1:8091"
 	DefaultBridgeTokenFile = "/etc/vpngate-bridge/gateway-api.token"
@@ -29,8 +28,7 @@ const (
 	envBridgeTokenFile = "GATEWAY_BRIDGE_TOKEN_FILE"
 )
 
-// ErrNoQualifiedExit is returned when the bridge answers 409: the country
-// has no candidate that passed probing, so no gateway may be created.
+// ErrNoQualifiedExit matches a 409 no_qualified_exit: no candidate passed probing.
 var ErrNoQualifiedExit = errors.New("no qualified exit for this country")
 
 // BridgeError is a non-2xx answer from the bridge, with its status code and
@@ -38,6 +36,11 @@ var ErrNoQualifiedExit = errors.New("no qualified exit for this country")
 type BridgeError struct {
 	StatusCode int
 	Message    string
+}
+
+// Is lets errors.Is match ErrNoQualifiedExit on only that 409 reason.
+func (e *BridgeError) Is(target error) bool {
+	return target == ErrNoQualifiedExit && e.StatusCode == http.StatusConflict && e.Message == "no_qualified_exit"
 }
 
 func (e *BridgeError) Error() string {
@@ -65,12 +68,27 @@ type BridgeExit struct {
 	LastProbeAt int64  `json:"lastProbeAt"`
 }
 
+// UnmarshalJSON rounds the bridge's fractional latencyMs (a probe average).
+func (e *BridgeExit) UnmarshalJSON(raw []byte) error {
+	type plain BridgeExit
+	aux := struct {
+		*plain
+		LatencyMs *float64 `json:"latencyMs"`
+	}{plain: (*plain)(e)}
+	if err := json.Unmarshal(raw, &aux); err != nil {
+		return err
+	}
+	if aux.LatencyMs != nil {
+		e.LatencyMs = int(math.Round(*aux.LatencyMs))
+	}
+	return nil
+}
+
 // BridgeGateway is one gateway as reported by the bridge, with its exits.
 type BridgeGateway struct {
 	Country string       `json:"country"`
 	Sources []string     `json:"sources"`
 	Exits   []BridgeExit `json:"exits"`
-	Status  string       `json:"status"`
 }
 
 // CreateGatewayRequest is the POST /gateways body.
@@ -95,18 +113,16 @@ type ExitTestResult struct {
 	LatencyMs int    `json:"latencyMs,omitempty" example:"42"`
 }
 
-// Client is a thin loopback HTTP client for the bridge management API. The
-// bearer token is read from a 0600 file on every request so a rotated token
-// takes effect without a panel restart; the token value is never logged.
+// Client re-reads the 0600 token file per request so a rotated token needs
+// no panel restart; the token is never logged.
 type Client struct {
 	baseURL   string
 	tokenFile string
 	http      *http.Client
 }
 
-// NewClient builds a client from the environment, falling back to the
-// loopback defaults. GATEWAY_BRIDGE_URL and GATEWAY_BRIDGE_TOKEN_FILE
-// override the address and the token file path.
+// NewClient uses GATEWAY_BRIDGE_URL / GATEWAY_BRIDGE_TOKEN_FILE, else the
+// loopback defaults.
 func NewClient() *Client {
 	return NewClientWith(
 		envOr(envBridgeURL, DefaultBridgeURL),
@@ -182,11 +198,7 @@ func (c *Client) do(ctx context.Context, method, path string, body any, out any)
 		if json.Unmarshal(raw, &errBody) == nil {
 			msg = errBody.Error
 		}
-		be := &BridgeError{StatusCode: resp.StatusCode, Message: msg}
-		if resp.StatusCode == http.StatusConflict {
-			return fmt.Errorf("%w: %s", ErrNoQualifiedExit, be.Error())
-		}
-		return be
+		return &BridgeError{StatusCode: resp.StatusCode, Message: msg}
 	}
 	if out == nil {
 		return nil
@@ -204,11 +216,13 @@ func (c *Client) Health(ctx context.Context) error {
 
 // ListGateways returns every gateway the bridge runs, with its exits.
 func (c *Client) ListGateways(ctx context.Context) ([]BridgeGateway, error) {
-	var gateways []BridgeGateway
-	if err := c.do(ctx, http.MethodGet, "/gateways", nil, &gateways); err != nil {
+	var body struct {
+		Gateways []BridgeGateway `json:"gateways"`
+	}
+	if err := c.do(ctx, http.MethodGet, "/gateways", nil, &body); err != nil {
 		return nil, err
 	}
-	return gateways, nil
+	return body.Gateways, nil
 }
 
 // CreateGateway asks the bridge to build a gateway for a country.

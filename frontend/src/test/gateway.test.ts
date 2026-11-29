@@ -74,7 +74,9 @@ describe('GatewaySchema', () => {
   });
 
   it('parses a list of gateways', () => {
-    expect(GatewayListSchema.parse([validGateway, { ...validGateway, id: 2, country: 'JP' }])).toHaveLength(2);
+    expect(
+      GatewayListSchema.parse([validGateway, { ...validGateway, id: 2, country: 'JP' }]),
+    ).toHaveLength(2);
   });
 });
 
@@ -129,7 +131,13 @@ describe('ExitTestResultSchema', () => {
 });
 
 describe('GatewayFormSchema', () => {
-  const validForm = { country: 'US', label: 'US Residential', sources: 'both', targetExits: 4, enable: true };
+  const validForm = {
+    country: 'US',
+    label: 'US Residential',
+    sources: 'both',
+    targetExits: 4,
+    enable: true,
+  };
 
   it('parses a valid form with the Slice 1 defaults', () => {
     expect(GatewayFormSchema.parse(validForm)).toEqual(validForm);
@@ -192,7 +200,9 @@ describe('sortExitsByExitId', () => {
 
   it('deleting a middle exit does not reorder the others', () => {
     const sorted = sortExitsByExitId(exits);
-    const afterDelete = sortExitsByExitId(sorted.filter((exit) => exit.exitId !== 'us-tx-houston-01'));
+    const afterDelete = sortExitsByExitId(
+      sorted.filter((exit) => exit.exitId !== 'us-tx-houston-01'),
+    );
     expect(afterDelete.map((exit) => exit.exitId)).toEqual([
       'us-mn-hutchinson-02',
       'us-wa-tukwila-03',

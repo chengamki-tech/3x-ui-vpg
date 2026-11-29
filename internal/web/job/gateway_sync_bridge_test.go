@@ -17,9 +17,8 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/gateway"
 )
 
-// gatewaySyncTestBridge is a minimal in-memory bridge for the sync-job
-// tests: the panel creates a gateway through it, then the test flips exit
-// statuses and watches what the job publishes.
+// gatewaySyncTestBridge is an in-memory bridge: the test flips exit statuses
+// and watches what the job publishes.
 type gatewaySyncTestBridge struct {
 	mu       sync.Mutex
 	gateways map[string]*gateway.BridgeGateway
@@ -53,7 +52,7 @@ func (b *gatewaySyncTestBridge) handle(w http.ResponseWriter, r *http.Request) {
 		for _, g := range b.gateways {
 			list = append(list, *g)
 		}
-		_ = json.NewEncoder(w).Encode(list)
+		_ = json.NewEncoder(w).Encode(map[string]any{"gateways": list})
 	case r.Method == http.MethodPost && r.URL.Path == "/gateways":
 		var req gateway.CreateGatewayRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

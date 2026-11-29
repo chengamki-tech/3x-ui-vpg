@@ -11,16 +11,12 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 )
 
-// TestGatewaySyncJobEvents drives the job through a real reconcile: a
-// gateway whose exits all fail must emit gateway.down, and recovery must
-// emit gateway.up. A merely degraded gateway stays silent.
+// All exits failing must emit gateway.down and recovery gateway.up; a merely
+// degraded gateway stays silent.
 func TestGatewaySyncJobEvents(t *testing.T) {
 	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
 
-	// A fake bridge is already available to the service tests in this
-	// package's sibling; build the same scenario through the exported
-	// service constructor with a bridge client pointed at a local server.
-	// The bridge stub lives in gateway_sync_job_test_bridge.go.
+	// Bridge stub: gateway_sync_bridge_test.go.
 	bridge, svc := newGatewaySyncTestBridge(t)
 
 	bus := eventbus.New(0)

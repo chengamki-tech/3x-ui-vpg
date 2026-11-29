@@ -184,7 +184,7 @@ func TestClientExitEndpoints(t *testing.T) {
 		requireAuth(t, r)
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/gateways":
-			writeJSON(t, w, http.StatusOK, []BridgeGateway{{Country: "US", Exits: []BridgeExit{{ExitId: "us-tx-houston-01", Status: "active"}}}})
+			writeJSON(t, w, http.StatusOK, map[string][]BridgeGateway{"gateways": {{Country: "US", Exits: []BridgeExit{{ExitId: "us-tx-houston-01", Status: "active"}}}}})
 		case r.Method == http.MethodGet && r.URL.Path == "/gateways/US":
 			writeJSON(t, w, http.StatusOK, BridgeGateway{Country: "US", Exits: []BridgeExit{{ExitId: "us-tx-houston-01", Status: "active"}}})
 		case r.Method == http.MethodDelete && r.URL.Path == "/gateways/US":
@@ -264,5 +264,87 @@ func TestClientDefaultsFromEnv(t *testing.T) {
 	}
 	if c.tokenFile != "/tmp/does-not-exist.token" {
 		t.Errorf("tokenFile = %q, want the env override", c.tokenFile)
+	}
+}
+
+// Bodies copied from vpngate_bridge/gateway_api.py (_exit_json, list_gateways):
+// the panel must decode what the real bridge sends, not its own structs.
+const bridgeWireExit = `{"exitId": "us-tx-houston-01", "kind": "socks5", "label": "US Houston",
+ "country": "US", "region": "TX", "city": "Houston", "exitIp": "198.51.100.7",
+ "vlessPort": 20001, "hy2Port": 20002, "status": "active",
+ "latencyMs": 42.6, "speedBps": null, "hosting": null}`
+
+func writeRaw(w http.ResponseWriter, status int, body string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_, _ = w.Write([]byte(body))
+}
+
+func TestClientDecodesBridgeWireFormat(t *testing.T) {
+	gatewayBody := `{"country": "US", "sources": ["socks5", "vpngate"], "targetCount": 4, "exits": [` + bridgeWireExit + `]}`
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/gateways":
+			writeRaw(w, http.StatusOK, `{"gateways": [`+gatewayBody+`]}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/gateways/US":
+			writeRaw(w, http.StatusOK, gatewayBody)
+		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/swap"):
+			writeRaw(w, http.StatusOK, bridgeWireExit)
+		default:
+			writeRaw(w, http.StatusNotFound, `{"error": "not_found"}`)
+		}
+	})
+	ctx := context.Background()
+
+	list, err := c.ListGateways(ctx)
+	if err != nil {
+		t.Fatalf("ListGateways: %v", err)
+	}
+	if len(list) != 1 || list[0].Country != "US" || len(list[0].Exits) != 1 {
+		t.Fatalf("ListGateways = %+v, want one US gateway with one exit", list)
+	}
+	if got := list[0].Exits[0].LatencyMs; got != 43 {
+		t.Errorf("latencyMs 42.6 decoded as %d, want 43", got)
+	}
+	gw, err := c.GetGateway(ctx, "US")
+	if err != nil {
+		t.Fatalf("GetGateway: %v", err)
+	}
+	if gw.Exits[0].ExitIP != "198.51.100.7" || gw.Exits[0].VlessPort != 20001 {
+		t.Errorf("GetGateway = %+v, want exit IP 198.51.100.7 on vless port 20001", gw)
+	}
+	exit, err := c.SwapExit(ctx, "US", "us-tx-houston-01")
+	if err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	if exit.SpeedBps != 0 || exit.Hosting {
+		t.Errorf("null speedBps/hosting decoded as %d/%v, want 0/false", exit.SpeedBps, exit.Hosting)
+	}
+}
+
+func TestClientConflictOnlyNoQualifiedExitIsErrNoQualifiedExit(t *testing.T) {
+	cases := []struct {
+		reason string
+		want   bool
+	}{
+		{"no_qualified_exit", true},
+		{"gateway_exists", false},
+		{"exit_limit_reached", false},
+		{"no_standby", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.reason, func(t *testing.T) {
+			c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+				writeRaw(w, http.StatusConflict, `{"error": "`+tc.reason+`", "country": "US"}`)
+			})
+			_, err := c.SwapExit(context.Background(), "US", "us-tx-houston-01")
+			if got := errors.Is(err, ErrNoQualifiedExit); got != tc.want {
+				t.Errorf("errors.Is(%v, ErrNoQualifiedExit) = %v, want %v", err, got, tc.want)
+			}
+			var be *BridgeError
+			if !errors.As(err, &be) || be.StatusCode != http.StatusConflict || be.Message != tc.reason {
+				t.Errorf("err = %v, want *BridgeError{409, %q}", err, tc.reason)
+			}
+		})
 	}
 }
