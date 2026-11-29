@@ -236,6 +236,10 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	nodes := api.Group("/nodes")
 	a.nodeController = NewNodeController(nodes)
 
+	// Gateways API — VPNGate + SOCKS5 exit management via the bridge
+	gateways := api.Group("/gateways")
+	NewGatewayController(gateways)
+
 	// Hosts API — per-inbound override endpoints for subscription links
 	hosts := api.Group("/hosts")
 	a.hostController = NewHostController(hosts)

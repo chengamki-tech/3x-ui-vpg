@@ -91,7 +91,26 @@ func allModels() []any {
 		&model.XrayTrafficReceipt{},
 		&model.ClientTrafficWindow{},
 		&model.ClientChangeLog{},
+		&model.Gateway{},
+		&model.Exit{},
 	}
+}
+
+// migrateGatewayTables creates the gateway/exit tables on panels that
+// predate them. AutoMigrate below would do the same, but an explicit,
+// idempotent step keeps the new tables visible in the migration list and
+// safe to re-run on a partially migrated database.
+func migrateGatewayTables() error {
+	migrator := db.Migrator()
+	for _, mdl := range []any{&model.Gateway{}, &model.Exit{}} {
+		if migrator.HasTable(mdl) {
+			continue
+		}
+		if err := migrator.CreateTable(mdl); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func migrateClientTrafficLastSubFetchColumn() error {
@@ -143,6 +162,9 @@ func migrateClientKeepAliveRangeColumn() error {
 }
 
 func initModels() error {
+	if err := migrateGatewayTables(); err != nil {
+		return err
+	}
 	if err := migrateClientKeepAliveRangeColumn(); err != nil {
 		return err
 	}

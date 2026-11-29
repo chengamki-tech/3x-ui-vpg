@@ -1,0 +1,265 @@
+package gateway
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+	"time"
+)
+
+// Bridge management API contract (docs/gateway-integration-design.md §3.3).
+// The bridge is a separate service; the panel only sends intents to it and
+// records what it reports. Field names are camelCase, matching the panel's
+// own API, so the bridge agent must emit the same names.
+const (
+	DefaultBridgeURL       = "http://127.0.0.1:8091"
+	DefaultBridgeTokenFile = "/etc/vpngate-bridge/gateway-api.token"
+	bridgeTimeout          = 10 * time.Second
+)
+
+const (
+	envBridgeURL       = "GATEWAY_BRIDGE_URL"
+	envBridgeTokenFile = "GATEWAY_BRIDGE_TOKEN_FILE"
+)
+
+// ErrNoQualifiedExit is returned when the bridge answers 409: the country
+// has no candidate that passed probing, so no gateway may be created.
+var ErrNoQualifiedExit = errors.New("no qualified exit for this country")
+
+// BridgeError is a non-2xx answer from the bridge, with its status code and
+// the error string from the {"error": "..."} body when present.
+type BridgeError struct {
+	StatusCode int
+	Message    string
+}
+
+func (e *BridgeError) Error() string {
+	if e.Message != "" {
+		return fmt.Sprintf("bridge returned %d: %s", e.StatusCode, e.Message)
+	}
+	return fmt.Sprintf("bridge returned %d", e.StatusCode)
+}
+
+// BridgeExit is one exit as reported by the bridge.
+type BridgeExit struct {
+	ExitId      string `json:"exitId"`
+	Kind        string `json:"kind"`
+	Label       string `json:"label"`
+	Country     string `json:"country"`
+	Region      string `json:"region"`
+	City        string `json:"city"`
+	ExitIP      string `json:"exitIp"`
+	VlessPort   int    `json:"vlessPort"`
+	Hy2Port     int    `json:"hy2Port"`
+	Status      string `json:"status"`
+	LatencyMs   int    `json:"latencyMs"`
+	SpeedBps    int64  `json:"speedBps"`
+	Hosting     bool   `json:"hosting"`
+	LastProbeAt int64  `json:"lastProbeAt"`
+}
+
+// BridgeGateway is one gateway as reported by the bridge, with its exits.
+type BridgeGateway struct {
+	Country string       `json:"country"`
+	Sources []string     `json:"sources"`
+	Exits   []BridgeExit `json:"exits"`
+	Status  string       `json:"status"`
+}
+
+// CreateGatewayRequest is the POST /gateways body.
+type CreateGatewayRequest struct {
+	Country string   `json:"country"`
+	Sources []string `json:"sources"`
+	Count   int      `json:"count"`
+}
+
+// ExitEnableRequest is the POST .../exits/{exitId}/enable body.
+type ExitEnableRequest struct {
+	Enable bool `json:"enable"`
+}
+
+// ExitTestResult is the {success, delay, error} shape the test button shows.
+type ExitTestResult struct {
+	Success   bool   `json:"success" example:"true"`
+	Delay     int64  `json:"delay" example:"42"`
+	Error     string `json:"error,omitempty"`
+	ExitIP    string `json:"exitIp,omitempty" example:"1.2.3.4"`
+	Country   string `json:"country,omitempty" example:"US"`
+	LatencyMs int    `json:"latencyMs,omitempty" example:"42"`
+}
+
+// Client is a thin loopback HTTP client for the bridge management API. The
+// bearer token is read from a 0600 file on every request so a rotated token
+// takes effect without a panel restart; the token value is never logged.
+type Client struct {
+	baseURL   string
+	tokenFile string
+	http      *http.Client
+}
+
+// NewClient builds a client from the environment, falling back to the
+// loopback defaults. GATEWAY_BRIDGE_URL and GATEWAY_BRIDGE_TOKEN_FILE
+// override the address and the token file path.
+func NewClient() *Client {
+	return NewClientWith(
+		envOr(envBridgeURL, DefaultBridgeURL),
+		envOr(envBridgeTokenFile, DefaultBridgeTokenFile),
+		bridgeTimeout,
+	)
+}
+
+// NewClientWith builds a client with explicit settings (used by tests with
+// an httptest bridge server and a temp token file).
+func NewClientWith(baseURL, tokenFile string, timeout time.Duration) *Client {
+	return &Client{
+		baseURL:   strings.TrimRight(strings.TrimSpace(baseURL), "/"),
+		tokenFile: tokenFile,
+		http:      &http.Client{Timeout: timeout},
+	}
+}
+
+func envOr(key, fallback string) string {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		return v
+	}
+	return fallback
+}
+
+func (c *Client) readToken() (string, error) {
+	raw, err := os.ReadFile(c.tokenFile)
+	if err != nil {
+		return "", fmt.Errorf("read bridge token file: %w", err)
+	}
+	token := strings.TrimSpace(string(raw))
+	if token == "" {
+		return "", errors.New("bridge token file is empty")
+	}
+	return token, nil
+}
+
+func (c *Client) do(ctx context.Context, method, path string, body any, out any) error {
+	var reader io.Reader
+	if body != nil {
+		raw, err := json.Marshal(body)
+		if err != nil {
+			return err
+		}
+		reader = bytes.NewReader(raw)
+	}
+	token, err := c.readToken()
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reader)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return fmt.Errorf("bridge %s %s: %w", method, path, err)
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		msg := ""
+		var errBody struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal(raw, &errBody) == nil {
+			msg = errBody.Error
+		}
+		be := &BridgeError{StatusCode: resp.StatusCode, Message: msg}
+		if resp.StatusCode == http.StatusConflict {
+			return fmt.Errorf("%w: %s", ErrNoQualifiedExit, be.Error())
+		}
+		return be
+	}
+	if out == nil {
+		return nil
+	}
+	if err := json.Unmarshal(raw, out); err != nil {
+		return fmt.Errorf("decode bridge %s %s response: %w", method, path, err)
+	}
+	return nil
+}
+
+// Health checks the bridge is reachable and answering.
+func (c *Client) Health(ctx context.Context) error {
+	return c.do(ctx, http.MethodGet, "/health", nil, nil)
+}
+
+// ListGateways returns every gateway the bridge runs, with its exits.
+func (c *Client) ListGateways(ctx context.Context) ([]BridgeGateway, error) {
+	var gateways []BridgeGateway
+	if err := c.do(ctx, http.MethodGet, "/gateways", nil, &gateways); err != nil {
+		return nil, err
+	}
+	return gateways, nil
+}
+
+// CreateGateway asks the bridge to build a gateway for a country.
+func (c *Client) CreateGateway(ctx context.Context, req CreateGatewayRequest) (*BridgeGateway, error) {
+	var gw BridgeGateway
+	if err := c.do(ctx, http.MethodPost, "/gateways", req, &gw); err != nil {
+		return nil, err
+	}
+	return &gw, nil
+}
+
+// GetGateway returns one country's gateway and its exits.
+func (c *Client) GetGateway(ctx context.Context, country string) (*BridgeGateway, error) {
+	var gw BridgeGateway
+	if err := c.do(ctx, http.MethodGet, "/gateways/"+url.PathEscape(country), nil, &gw); err != nil {
+		return nil, err
+	}
+	return &gw, nil
+}
+
+// DeleteGateway takes one country's gateway down on the bridge.
+func (c *Client) DeleteGateway(ctx context.Context, country string) error {
+	return c.do(ctx, http.MethodDelete, "/gateways/"+url.PathEscape(country), nil, nil)
+}
+
+// SwapExit asks the bridge to replace one exit with a same-country substitute.
+func (c *Client) SwapExit(ctx context.Context, country, exitID string) (*BridgeExit, error) {
+	var exit BridgeExit
+	path := "/gateways/" + url.PathEscape(country) + "/exits/" + url.PathEscape(exitID) + "/swap"
+	if err := c.do(ctx, http.MethodPost, path, nil, &exit); err != nil {
+		return nil, err
+	}
+	return &exit, nil
+}
+
+// SetExitEnable disables or re-enables one exit on the bridge.
+func (c *Client) SetExitEnable(ctx context.Context, country, exitID string, enable bool) (*BridgeExit, error) {
+	var exit BridgeExit
+	path := "/gateways/" + url.PathEscape(country) + "/exits/" + url.PathEscape(exitID) + "/enable"
+	if err := c.do(ctx, http.MethodPost, path, ExitEnableRequest{Enable: enable}, &exit); err != nil {
+		return nil, err
+	}
+	return &exit, nil
+}
+
+// Subscription returns the bridge's current subscription document verbatim;
+// the panel only displays it in Slice 1 and never rewrites it.
+func (c *Client) Subscription(ctx context.Context) (json.RawMessage, error) {
+	var raw json.RawMessage
+	if err := c.do(ctx, http.MethodGet, "/subscription", nil, &raw); err != nil {
+		return nil, err
+	}
+	return raw, nil
+}

@@ -1,0 +1,114 @@
+---
+title: Gateways
+description: Manage VPNGate + SOCKS5 exit gateways, one per country. The panel
+  only records intent and bridge reports; the bridge (loopback 127.0.0.1:8091)
+  executes. All endpoints under /panel/api/gateways.
+full: true
+_openapi:
+  preload:
+    - ./public/openapi.json
+  toc:
+    - depth: 2
+      title: List every gateway with its country, sources, target exit count and
+        derived status.
+      url: '#list-every-gateway-with-its-country-sources-target-exit-count-and-derived-status'
+    - depth: 2
+      title: Fetch a single gateway by ID.
+      url: '#fetch-a-single-gateway-by-id'
+    - depth: 2
+      title: Create a gateway for a country. The bridge picks candidates, probes them
+        and brings the exits up; a country with no qualified exit is refused
+        with 409 and no panel row is created.
+      url: '#create-a-gateway-for-a-country-the-bridge-picks-candidates-probes-them-and-brings-the-exits-up-a-country-with-no-qualified-exit-is-refused-with-409-and-no-panel-row-is-created'
+    - depth: 2
+      title: Change a gateway label, sources, or target exit count. Changing sources
+        or the target count rebuilds the gateway on the bridge; a label-only
+        change stays panel-side.
+      url: '#change-a-gateway-label-sources-or-target-exit-count-changing-sources-or-the-target-count-rebuilds-the-gateway-on-the-bridge-a-label-only-change-stays-panel-side'
+    - depth: 2
+      title: Take a whole country gateway down on the bridge and remove its panel
+        rows.
+      url: '#take-a-whole-country-gateway-down-on-the-bridge-and-remove-its-panel-rows'
+    - depth: 2
+      title: Disable a gateway (bridge takes it down, ports released) or re-enable it
+        (bridge rebuilds it from the stored intent).
+      url: '#disable-a-gateway-bridge-takes-it-down-ports-released-or-re-enable-it-bridge-rebuilds-it-from-the-stored-intent'
+    - depth: 2
+      title: List the recorded exits of one gateway, ordered by exit ID.
+      url: '#list-the-recorded-exits-of-one-gateway-ordered-by-exit-id'
+    - depth: 2
+      title: Ask the bridge to replace one exit with a same-country substitute; the
+        panel row is swapped for the bridge answer.
+      url: '#ask-the-bridge-to-replace-one-exit-with-a-same-country-substitute-the-panel-row-is-swapped-for-the-bridge-answer'
+    - depth: 2
+      title: Disable or re-enable one exit through the bridge and record the reported
+        status.
+      url: '#disable-or-re-enable-one-exit-through-the-bridge-and-record-the-reported-status'
+    - depth: 2
+      title: Report the bridge latest probe for one exit (delay and exit IP). Slice 1
+        has no live re-probe endpoint in the bridge contract, so the test
+        surfaces the last measurement rather than dialing the exit.
+      url: '#report-the-bridge-latest-probe-for-one-exit-delay-and-exit-ip-slice-1-has-no-live-re-probe-endpoint-in-the-bridge-contract-so-the-test-surfaces-the-last-measurement-rather-than-dialing-the-exit'
+    - depth: 2
+      title: Take one exit offline on the bridge and drop its panel row. The bridge
+        may add a replacement to reach the target count.
+      url: '#take-one-exit-offline-on-the-bridge-and-drop-its-panel-row-the-bridge-may-add-a-replacement-to-reach-the-target-count'
+    - depth: 2
+      title: 'Reconcile one gateway against the bridge on demand: insert exits the
+        bridge gained, mark exits it lost as failed after two consecutive
+        misses, and refresh the derived status.'
+      url: '#reconcile-one-gateway-against-the-bridge-on-demand-insert-exits-the-bridge-gained-mark-exits-it-lost-as-failed-after-two-consecutive-misses-and-refresh-the-derived-status'
+  structuredData:
+    headings:
+      - content: List every gateway with its country, sources, target exit count and
+          derived status.
+        id: list-every-gateway-with-its-country-sources-target-exit-count-and-derived-status
+      - content: Fetch a single gateway by ID.
+        id: fetch-a-single-gateway-by-id
+      - content: Create a gateway for a country. The bridge picks candidates, probes
+          them and brings the exits up; a country with no qualified exit is
+          refused with 409 and no panel row is created.
+        id: create-a-gateway-for-a-country-the-bridge-picks-candidates-probes-them-and-brings-the-exits-up-a-country-with-no-qualified-exit-is-refused-with-409-and-no-panel-row-is-created
+      - content: Change a gateway label, sources, or target exit count. Changing sources
+          or the target count rebuilds the gateway on the bridge; a label-only
+          change stays panel-side.
+        id: change-a-gateway-label-sources-or-target-exit-count-changing-sources-or-the-target-count-rebuilds-the-gateway-on-the-bridge-a-label-only-change-stays-panel-side
+      - content: Take a whole country gateway down on the bridge and remove its panel
+          rows.
+        id: take-a-whole-country-gateway-down-on-the-bridge-and-remove-its-panel-rows
+      - content: Disable a gateway (bridge takes it down, ports released) or re-enable
+          it (bridge rebuilds it from the stored intent).
+        id: disable-a-gateway-bridge-takes-it-down-ports-released-or-re-enable-it-bridge-rebuilds-it-from-the-stored-intent
+      - content: List the recorded exits of one gateway, ordered by exit ID.
+        id: list-the-recorded-exits-of-one-gateway-ordered-by-exit-id
+      - content: Ask the bridge to replace one exit with a same-country substitute; the
+          panel row is swapped for the bridge answer.
+        id: ask-the-bridge-to-replace-one-exit-with-a-same-country-substitute-the-panel-row-is-swapped-for-the-bridge-answer
+      - content: Disable or re-enable one exit through the bridge and record the
+          reported status.
+        id: disable-or-re-enable-one-exit-through-the-bridge-and-record-the-reported-status
+      - content: Report the bridge latest probe for one exit (delay and exit IP). Slice
+          1 has no live re-probe endpoint in the bridge contract, so the test
+          surfaces the last measurement rather than dialing the exit.
+        id: report-the-bridge-latest-probe-for-one-exit-delay-and-exit-ip-slice-1-has-no-live-re-probe-endpoint-in-the-bridge-contract-so-the-test-surfaces-the-last-measurement-rather-than-dialing-the-exit
+      - content: Take one exit offline on the bridge and drop its panel row. The bridge
+          may add a replacement to reach the target count.
+        id: take-one-exit-offline-on-the-bridge-and-drop-its-panel-row-the-bridge-may-add-a-replacement-to-reach-the-target-count
+      - content: 'Reconcile one gateway against the bridge on demand: insert exits the
+          bridge gained, mark exits it lost as failed after two consecutive
+          misses, and refresh the derived status.'
+        id: reconcile-one-gateway-against-the-bridge-on-demand-insert-exits-the-bridge-gained-mark-exits-it-lost-as-failed-after-two-consecutive-misses-and-refresh-the-derived-status
+    contents: []
+---
+
+{/* This file was generated by Fumadocs. Do not edit this file directly. Any changes should be made by running the generation command again. */}
+
+export default function Layout(props) {
+  const { OpenAPIPage } = props.components ?? {};
+  return (
+    <>
+      {props.children}
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/gateways/list","method":"get"},{"path":"/panel/api/gateways/get/{id}","method":"get"},{"path":"/panel/api/gateways/add","method":"post"},{"path":"/panel/api/gateways/update/{id}","method":"post"},{"path":"/panel/api/gateways/del/{id}","method":"post"},{"path":"/panel/api/gateways/setEnable/{id}","method":"post"},{"path":"/panel/api/gateways/{id}/exits","method":"get"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/swap","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/setEnable","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/test","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/del","method":"post"},{"path":"/panel/api/gateways/{id}/sync","method":"post"}]} showTitle />
+    </>
+  );
+}

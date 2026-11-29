@@ -17,6 +17,10 @@ const (
 	EventNodeDown EventType = "node.down"
 	EventNodeUp   EventType = "node.up"
 
+	// Gateway health (bridge-reconcile-driven)
+	EventGatewayDown EventType = "gateway.down"
+	EventGatewayUp   EventType = "gateway.up"
+
 	// System health
 	EventCPUHigh    EventType = "cpu.high"
 	EventMemoryHigh EventType = "memory.high"
@@ -47,6 +51,14 @@ type NodeHealthData struct {
 	MemPct    float64
 	XrayState string // "running", "stopped", etc.
 	XrayError string
+}
+
+// GatewayHealthData carries reconcile details for gateway events.
+type GatewayHealthData struct {
+	GatewayId int
+	Country   string
+	From      string // previous derived status
+	To        string // new derived status
 }
 
 // LoginEventData carries login attempt details.

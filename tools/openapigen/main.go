@@ -33,6 +33,8 @@ func run(root, outDir string) error {
 				"HistoryOfSeeders",
 				"Setting",
 				"Node",
+				"Gateway",
+				"Exit",
 				"ClientReverse",
 				"WireguardDevice",
 				"Client",

@@ -2176,6 +2176,121 @@ export const sections: readonly Section[] = [
   },
 
   {
+    id: 'gateways',
+    title: 'Gateways',
+    description:
+      'Manage VPNGate + SOCKS5 exit gateways, one per country. The panel only records intent and bridge reports; the bridge (loopback 127.0.0.1:8091) executes. All endpoints under /panel/api/gateways.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/gateways/list',
+        summary:
+          'List every gateway with its country, sources, target exit count and derived status.',
+        responseSchema: 'Gateway',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/gateways/get/:id',
+        summary: 'Fetch a single gateway by ID.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' }],
+        responseSchema: 'Gateway',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/add',
+        summary:
+          'Create a gateway for a country. The bridge picks candidates, probes them and brings the exits up; a country with no qualified exit is refused with 409 and no panel row is created.',
+        body: '{\n  "country": "US",\n  "label": "美国加宽",\n  "sources": "both",\n  "targetExits": 4\n}',
+        responseSchema: 'Gateway',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/update/:id',
+        summary:
+          'Change a gateway label, sources, or target exit count. Changing sources or the target count rebuilds the gateway on the bridge; a label-only change stays panel-side.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' }],
+        body: '{\n  "country": "US",\n  "label": "美国加宽",\n  "sources": "both",\n  "targetExits": 4\n}',
+        responseSchema: 'Gateway',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/del/:id',
+        summary: 'Take a whole country gateway down on the bridge and remove its panel rows.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/setEnable/:id',
+        summary:
+          'Disable a gateway (bridge takes it down, ports released) or re-enable it (bridge rebuilds it from the stored intent).',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' }],
+        body: '{\n  "enable": true\n}',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/gateways/:id/exits',
+        summary: 'List the recorded exits of one gateway, ordered by exit ID.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' }],
+        responseSchema: 'Exit',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/:id/exits/:exitId/swap',
+        summary:
+          'Ask the bridge to replace one exit with a same-country substitute; the panel row is swapped for the bridge answer.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' },
+          { name: 'exitId', in: 'path', type: 'string', desc: 'Exit slug, e.g. us-tx-houston-01.' },
+        ],
+        responseSchema: 'Exit',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/:id/exits/:exitId/setEnable',
+        summary: 'Disable or re-enable one exit through the bridge and record the reported status.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' },
+          { name: 'exitId', in: 'path', type: 'string', desc: 'Exit slug, e.g. us-tx-houston-01.' },
+        ],
+        body: '{\n  "enable": false\n}',
+        responseSchema: 'Exit',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/:id/exits/:exitId/test',
+        summary:
+          'Report the bridge latest probe for one exit (delay and exit IP). Slice 1 has no live re-probe endpoint in the bridge contract, so the test surfaces the last measurement rather than dialing the exit.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' },
+          { name: 'exitId', in: 'path', type: 'string', desc: 'Exit slug, e.g. us-tx-houston-01.' },
+        ],
+        response:
+          '{\n  "success": true,\n  "obj": {\n    "success": true,\n    "delay": 42,\n    "exitIp": "1.2.3.4",\n    "country": "US",\n    "latencyMs": 42\n  }\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/:id/exits/:exitId/del',
+        summary:
+          'Take one exit offline on the bridge and drop its panel row. The bridge may add a replacement to reach the target count.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' },
+          { name: 'exitId', in: 'path', type: 'string', desc: 'Exit slug, e.g. us-tx-houston-01.' },
+        ],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/:id/sync',
+        summary:
+          'Reconcile one gateway against the bridge on demand: insert exits the bridge gained, mark exits it lost as failed after two consecutive misses, and refresh the derived status.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' }],
+        responseSchema: 'Gateway',
+      },
+    ],
+  },
+
+  {
     id: 'hosts',
     title: 'Hosts',
     description:

@@ -1,0 +1,268 @@
+package gateway
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func testTokenFile(t *testing.T) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "gateway-api.token")
+	if err := os.WriteFile(path, []byte("test-token\n"), 0o600); err != nil {
+		t.Fatalf("write token file: %v", err)
+	}
+	return path
+}
+
+func testClient(t *testing.T, handler http.HandlerFunc) (*Client, *httptest.Server) {
+	t.Helper()
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	return NewClientWith(srv.URL, testTokenFile(t), 5*time.Second), srv
+}
+
+func requireAuth(t *testing.T, r *http.Request) {
+	t.Helper()
+	if got := r.Header.Get("Authorization"); got != "Bearer test-token" {
+		t.Errorf("Authorization = %q, want %q", got, "Bearer test-token")
+	}
+}
+
+func writeJSON(t *testing.T, w http.ResponseWriter, status int, v any) {
+	t.Helper()
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(v); err != nil {
+		t.Fatalf("encode response: %v", err)
+	}
+}
+
+func TestClientHealth(t *testing.T) {
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		requireAuth(t, r)
+		if r.URL.Path != "/health" {
+			t.Errorf("path = %q, want /health", r.URL.Path)
+		}
+		w.WriteHeader(http.StatusOK)
+	})
+	if err := c.Health(context.Background()); err != nil {
+		t.Fatalf("Health: %v", err)
+	}
+}
+
+func TestClientCreateGateway(t *testing.T) {
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		requireAuth(t, r)
+		if r.Method != http.MethodPost || r.URL.Path != "/gateways" {
+			t.Errorf("request = %s %s, want POST /gateways", r.Method, r.URL.Path)
+		}
+		var req CreateGatewayRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Fatalf("decode request: %v", err)
+		}
+		if req.Country != "US" || len(req.Sources) != 2 || req.Count != 4 {
+			t.Errorf("request = %+v, want {US [vpngate socks5] 4}", req)
+		}
+		writeJSON(t, w, http.StatusCreated, BridgeGateway{
+			Country: "US",
+			Sources: []string{"vpngate", "socks5"},
+			Exits: []BridgeExit{{
+				ExitId: "us-tx-houston-01", Kind: "socks5", Label: "US-TX-Houston-01",
+				Country: "US", Region: "TX", City: "Houston", ExitIP: "1.2.3.4",
+				VlessPort: 10001, Hy2Port: 10002, Status: "active", LatencyMs: 42,
+			}},
+		})
+	})
+	gw, err := c.CreateGateway(context.Background(), CreateGatewayRequest{
+		Country: "US", Sources: []string{"vpngate", "socks5"}, Count: 4,
+	})
+	if err != nil {
+		t.Fatalf("CreateGateway: %v", err)
+	}
+	if gw.Country != "US" || len(gw.Exits) != 1 || gw.Exits[0].ExitId != "us-tx-houston-01" {
+		t.Errorf("gateway = %+v, want US with us-tx-houston-01", gw)
+	}
+	if gw.Exits[0].LatencyMs != 42 || gw.Exits[0].VlessPort != 10001 {
+		t.Errorf("exit = %+v, want latency 42 port 10001", gw.Exits[0])
+	}
+}
+
+func TestClientCreateGatewayConflictMapsToErrNoQualifiedExit(t *testing.T) {
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(t, w, http.StatusConflict, map[string]string{"error": "no_qualified_exit"})
+	})
+	_, err := c.CreateGateway(context.Background(), CreateGatewayRequest{
+		Country: "JP", Sources: []string{"vpngate"}, Count: 4,
+	})
+	if err == nil {
+		t.Fatal("CreateGateway on 409: got nil error")
+	}
+	if !errors.Is(err, ErrNoQualifiedExit) {
+		t.Errorf("err = %v, want it to wrap ErrNoQualifiedExit", err)
+	}
+	if !strings.Contains(err.Error(), "no_qualified_exit") {
+		t.Errorf("err = %v, want the bridge reason in the message", err)
+	}
+}
+
+func TestClientErrorMapping(t *testing.T) {
+	cases := []struct {
+		name       string
+		status     int
+		body       string
+		wantStatus int
+		wantMsg    string
+	}{
+		{"server error with reason", http.StatusInternalServerError, `{"error":"boom"}`, 500, "boom"},
+		{"not found without body", http.StatusNotFound, ``, 404, ""},
+		{"bad gateway", http.StatusBadGateway, `{"error":"downstream down"}`, 502, "downstream down"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			})
+			err := c.Health(context.Background())
+			if err == nil {
+				t.Fatal("Health: got nil error")
+			}
+			var be *BridgeError
+			if !errors.As(err, &be) {
+				t.Fatalf("err = %T %v, want *BridgeError", err, err)
+			}
+			if be.StatusCode != tc.wantStatus {
+				t.Errorf("StatusCode = %d, want %d", be.StatusCode, tc.wantStatus)
+			}
+			if tc.wantMsg != "" && be.Message != tc.wantMsg {
+				t.Errorf("Message = %q, want %q", be.Message, tc.wantMsg)
+			}
+			if tc.wantMsg != "" && !strings.Contains(err.Error(), tc.wantMsg) {
+				t.Errorf("err = %v, want message to contain %q", err, tc.wantMsg)
+			}
+		})
+	}
+}
+
+func TestClientMissingTokenFile(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	t.Cleanup(srv.Close)
+	c := NewClientWith(srv.URL, filepath.Join(t.TempDir(), "no-such.token"), 5*time.Second)
+	if err := c.Health(context.Background()); err == nil {
+		t.Fatal("Health with missing token file: got nil error")
+	} else if !strings.Contains(err.Error(), "token file") {
+		t.Errorf("err = %v, want it to name the token file", err)
+	}
+}
+
+func TestClientTimeout(t *testing.T) {
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(300 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+	})
+	slow := NewClientWith(c.baseURL, c.tokenFile, 50*time.Millisecond)
+	if err := slow.Health(context.Background()); err == nil {
+		t.Fatal("Health with slow bridge: got nil error")
+	} else if !strings.Contains(err.Error(), "deadline exceeded") && !strings.Contains(err.Error(), "timeout") {
+		t.Errorf("err = %v, want a timeout error", err)
+	}
+}
+
+func TestClientExitEndpoints(t *testing.T) {
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		requireAuth(t, r)
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/gateways":
+			writeJSON(t, w, http.StatusOK, []BridgeGateway{{Country: "US", Exits: []BridgeExit{{ExitId: "us-tx-houston-01", Status: "active"}}}})
+		case r.Method == http.MethodGet && r.URL.Path == "/gateways/US":
+			writeJSON(t, w, http.StatusOK, BridgeGateway{Country: "US", Exits: []BridgeExit{{ExitId: "us-tx-houston-01", Status: "active"}}})
+		case r.Method == http.MethodDelete && r.URL.Path == "/gateways/US":
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/swap"):
+			writeJSON(t, w, http.StatusOK, BridgeExit{ExitId: "us-tx-dallas-01", Kind: "socks5", Status: "active"})
+		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/enable"):
+			var req ExitEnableRequest
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				t.Fatalf("decode enable request: %v", err)
+			}
+			status := "active"
+			if !req.Enable {
+				status = "disabled"
+			}
+			writeJSON(t, w, http.StatusOK, BridgeExit{ExitId: "us-tx-houston-01", Status: status})
+		case r.Method == http.MethodGet && r.URL.Path == "/subscription":
+			writeJSON(t, w, http.StatusOK, map[string]any{"links": []string{"vless://example"}})
+		default:
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	})
+	ctx := context.Background()
+
+	gateways, err := c.ListGateways(ctx)
+	if err != nil {
+		t.Fatalf("ListGateways: %v", err)
+	}
+	if len(gateways) != 1 || gateways[0].Country != "US" {
+		t.Errorf("ListGateways = %+v, want one US gateway", gateways)
+	}
+
+	gw, err := c.GetGateway(ctx, "US")
+	if err != nil {
+		t.Fatalf("GetGateway: %v", err)
+	}
+	if gw.Exits[0].ExitId != "us-tx-houston-01" {
+		t.Errorf("GetGateway exits = %+v", gw.Exits)
+	}
+
+	if err := c.DeleteGateway(ctx, "US"); err != nil {
+		t.Fatalf("DeleteGateway: %v", err)
+	}
+
+	swapped, err := c.SwapExit(ctx, "US", "us-tx-houston-01")
+	if err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	if swapped.ExitId != "us-tx-dallas-01" {
+		t.Errorf("SwapExit = %q, want us-tx-dallas-01", swapped.ExitId)
+	}
+
+	disabled, err := c.SetExitEnable(ctx, "US", "us-tx-houston-01", false)
+	if err != nil {
+		t.Fatalf("SetExitEnable: %v", err)
+	}
+	if disabled.Status != "disabled" {
+		t.Errorf("SetExitEnable(false) status = %q, want disabled", disabled.Status)
+	}
+
+	sub, err := c.Subscription(ctx)
+	if err != nil {
+		t.Fatalf("Subscription: %v", err)
+	}
+	if !strings.Contains(string(sub), "vless://example") {
+		t.Errorf("Subscription = %s, want the bridge document verbatim", sub)
+	}
+}
+
+func TestClientDefaultsFromEnv(t *testing.T) {
+	t.Setenv("GATEWAY_BRIDGE_URL", "http://127.0.0.1:9999")
+	t.Setenv("GATEWAY_BRIDGE_TOKEN_FILE", "/tmp/does-not-exist.token")
+	c := NewClient()
+	if c.baseURL != "http://127.0.0.1:9999" {
+		t.Errorf("baseURL = %q, want the env override", c.baseURL)
+	}
+	if c.tokenFile != "/tmp/does-not-exist.token" {
+		t.Errorf("tokenFile = %q, want the env override", c.tokenFile)
+	}
+}

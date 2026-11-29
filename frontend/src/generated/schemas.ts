@@ -3100,6 +3100,108 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "Exit": {
+    "description": "Exit is one live exit (tunnel) reported by the bridge. The bridge owns the\nrunning state; the panel row is a cache of its last report plus the user's\nenable/disable intent. Identity is ExitId, the bridge's stable slug.",
+    "properties": {
+      "city": {
+        "example": "Houston",
+        "type": "string"
+      },
+      "country": {
+        "example": "US",
+        "type": "string"
+      },
+      "createdAt": {
+        "example": 1700000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "exitId": {
+        "example": "us-tx-houston-01",
+        "type": "string"
+      },
+      "exitIp": {
+        "example": "1.2.3.4",
+        "type": "string"
+      },
+      "gatewayId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "hosting": {
+        "example": false,
+        "type": "boolean"
+      },
+      "hy2Port": {
+        "example": 10002,
+        "type": "integer"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "kind": {
+        "example": "socks5",
+        "type": "string"
+      },
+      "label": {
+        "example": "US-TX-Houston-01",
+        "type": "string"
+      },
+      "lastProbeAt": {
+        "example": 1700000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "latencyMs": {
+        "example": 42,
+        "type": "integer"
+      },
+      "region": {
+        "example": "TX",
+        "type": "string"
+      },
+      "speedBps": {
+        "example": 1048576,
+        "format": "int64",
+        "type": "integer"
+      },
+      "status": {
+        "example": "active",
+        "type": "string"
+      },
+      "updatedAt": {
+        "example": 1700000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "vlessPort": {
+        "example": 10001,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "city",
+      "country",
+      "createdAt",
+      "exitId",
+      "exitIp",
+      "gatewayId",
+      "hosting",
+      "hy2Port",
+      "id",
+      "kind",
+      "label",
+      "lastProbeAt",
+      "latencyMs",
+      "region",
+      "speedBps",
+      "status",
+      "updatedAt",
+      "vlessPort"
+    ],
+    "type": "object"
+  },
   "ExternalLinkInput": {
     "description": "ExternalLinkInput is one row from the client form's Links tab.",
     "properties": {
@@ -3146,6 +3248,61 @@ export const SCHEMAS: Record<string, unknown> = {
     },
     "required": [
       "masterId"
+    ],
+    "type": "object"
+  },
+  "Gateway": {
+    "description": "Gateway is one country's exit intent: which sources to use and how many\nlive exits to keep. One row per country (Country is unique); the bridge\nexecutes the intent and the panel only records what the bridge reports.",
+    "properties": {
+      "country": {
+        "example": "US",
+        "type": "string"
+      },
+      "createdAt": {
+        "example": 1700000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "enable": {
+        "example": true,
+        "type": "boolean"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "label": {
+        "example": "美国加宽",
+        "type": "string"
+      },
+      "sources": {
+        "example": "both",
+        "type": "string"
+      },
+      "status": {
+        "example": "active",
+        "type": "string"
+      },
+      "targetExits": {
+        "example": 4,
+        "type": "integer"
+      },
+      "updatedAt": {
+        "example": 1700000000,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "country",
+      "createdAt",
+      "enable",
+      "id",
+      "label",
+      "sources",
+      "status",
+      "targetExits",
+      "updatedAt"
     ],
     "type": "object"
   },

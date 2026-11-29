@@ -811,6 +811,26 @@ export const EXAMPLES: Record<string, unknown> = {
     "onlineCount": 1,
     "total": 2000
   },
+  "Exit": {
+    "city": "Houston",
+    "country": "US",
+    "createdAt": 1700000000,
+    "exitId": "us-tx-houston-01",
+    "exitIp": "1.2.3.4",
+    "gatewayId": 1,
+    "hosting": false,
+    "hy2Port": 10002,
+    "id": 1,
+    "kind": "socks5",
+    "label": "US-TX-Houston-01",
+    "lastProbeAt": 1700000000,
+    "latencyMs": 42,
+    "region": "TX",
+    "speedBps": 1048576,
+    "status": "active",
+    "updatedAt": 1700000000,
+    "vlessPort": 10001
+  },
   "ExternalLinkInput": {
     "enable": true,
     "expiryTime": 0,
@@ -822,6 +842,17 @@ export const EXAMPLES: Record<string, unknown> = {
   "FallbackParentInfo": {
     "masterId": 0,
     "path": ""
+  },
+  "Gateway": {
+    "country": "US",
+    "createdAt": 1700000000,
+    "enable": true,
+    "id": 1,
+    "label": "美国加宽",
+    "sources": "both",
+    "status": "active",
+    "targetExits": 4,
+    "updatedAt": 1700000000
   },
   "GeoCategory": {
     "attributes": [

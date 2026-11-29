@@ -1,0 +1,119 @@
+package job
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/service/gateway"
+)
+
+// gatewaySyncTestBridge is a minimal in-memory bridge for the sync-job
+// tests: the panel creates a gateway through it, then the test flips exit
+// statuses and watches what the job publishes.
+type gatewaySyncTestBridge struct {
+	mu       sync.Mutex
+	gateways map[string]*gateway.BridgeGateway
+}
+
+func newGatewaySyncTestBridge(t *testing.T) (*gatewaySyncTestBridge, *service.GatewayService) {
+	t.Helper()
+	b := &gatewaySyncTestBridge{gateways: map[string]*gateway.BridgeGateway{}}
+	srv := httptest.NewServer(http.HandlerFunc(b.handle))
+	t.Cleanup(srv.Close)
+	tokenPath := filepath.Join(t.TempDir(), "gateway-api.token")
+	if err := os.WriteFile(tokenPath, []byte("test-token"), 0o600); err != nil {
+		t.Fatalf("write token file: %v", err)
+	}
+	svc := service.NewGatewayServiceWithBridge(gateway.NewClientWith(srv.URL, tokenPath, 0))
+	return b, svc
+}
+
+func (b *gatewaySyncTestBridge) handle(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("Authorization") != "Bearer test-token" {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	switch {
+	case r.Method == http.MethodGet && r.URL.Path == "/gateways":
+		list := make([]gateway.BridgeGateway, 0, len(b.gateways))
+		for _, g := range b.gateways {
+			list = append(list, *g)
+		}
+		_ = json.NewEncoder(w).Encode(list)
+	case r.Method == http.MethodPost && r.URL.Path == "/gateways":
+		var req gateway.CreateGatewayRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		gw := &gateway.BridgeGateway{Country: req.Country, Sources: req.Sources}
+		for i := 0; i < req.Count; i++ {
+			gw.Exits = append(gw.Exits, gateway.BridgeExit{
+				ExitId: fmt.Sprintf("%s-exit-%02d", strings.ToLower(req.Country), i+1),
+				Kind:   "socks5", Country: req.Country, Status: "active", LatencyMs: 42,
+			})
+		}
+		b.gateways[req.Country] = gw
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(gw)
+	case r.Method == http.MethodGet && len(parts) == 2 && parts[0] == "gateways":
+		gw, ok := b.gateways[parts[1]]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(gw)
+	default:
+		w.WriteHeader(http.StatusNotFound)
+	}
+}
+
+func (b *gatewaySyncTestBridge) createGateway(t *testing.T, svc *service.GatewayService, country string, count int) *model.Gateway {
+	t.Helper()
+	g := &model.Gateway{Country: country, Sources: "both", TargetExits: count}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create %s: %v", country, err)
+	}
+	return g
+}
+
+func (b *gatewaySyncTestBridge) setExitStatuses(t *testing.T, country, status string) {
+	t.Helper()
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	gw, ok := b.gateways[country]
+	if !ok {
+		t.Fatalf("bridge has no gateway for %s", country)
+	}
+	for i := range gw.Exits {
+		gw.Exits[i].Status = status
+	}
+}
+
+func (b *gatewaySyncTestBridge) setOneExitStatus(t *testing.T, country string, idx int, status string) {
+	t.Helper()
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	gw, ok := b.gateways[country]
+	if !ok {
+		t.Fatalf("bridge has no gateway for %s", country)
+	}
+	if idx < 0 || idx >= len(gw.Exits) {
+		t.Fatalf("exit index %d out of range for %s", idx, country)
+	}
+	gw.Exits[idx].Status = status
+}

@@ -710,6 +710,27 @@ export interface ClientsSummary {
   total: number;
 }
 
+export interface Exit {
+  city: string;
+  country: string;
+  createdAt: number;
+  exitId: string;
+  exitIp: string;
+  gatewayId: number;
+  hosting: boolean;
+  hy2Port: number;
+  id: number;
+  kind: string;
+  label: string;
+  lastProbeAt: number;
+  latencyMs: number;
+  region: string;
+  speedBps: number;
+  status: string;
+  updatedAt: number;
+  vlessPort: number;
+}
+
 export interface ExternalLinkInput {
   enable?: boolean | null;
   expiryTime?: number;
@@ -722,6 +743,18 @@ export interface ExternalLinkInput {
 export interface FallbackParentInfo {
   masterId: number;
   path?: string;
+}
+
+export interface Gateway {
+  country: string;
+  createdAt: number;
+  enable: boolean;
+  id: number;
+  label: string;
+  sources: string;
+  status: string;
+  targetExits: number;
+  updatedAt: number;
 }
 
 export interface GeoCategory {

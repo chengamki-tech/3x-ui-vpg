@@ -959,6 +959,46 @@ type Node struct {
 	UpdatedAt int64 `json:"updatedAt" gorm:"autoUpdateTime:milli" example:"1700000000"`
 }
 
+// Gateway is one country's exit intent: which sources to use and how many
+// live exits to keep. One row per country (Country is unique); the bridge
+// executes the intent and the panel only records what the bridge reports.
+type Gateway struct {
+	Id          int    `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"`
+	Country     string `json:"country" form:"country" gorm:"uniqueIndex;size:2" example:"US"`
+	Label       string `json:"label" form:"label" example:"美国加宽"`
+	Sources     string `json:"sources" form:"sources" gorm:"default:both" example:"both"`
+	TargetExits int    `json:"targetExits" form:"targetExits" gorm:"default:4" example:"4"`
+	Enable      bool   `json:"enable" form:"enable" gorm:"default:true" example:"true"`
+	Status      string `json:"status" gorm:"default:creating" example:"active"`
+	CreatedAt   int64  `json:"createdAt" gorm:"autoCreateTime:milli" example:"1700000000"`
+	UpdatedAt   int64  `json:"updatedAt" gorm:"autoUpdateTime:milli" example:"1700000000"`
+}
+
+// Exit is one live exit (tunnel) reported by the bridge. The bridge owns the
+// running state; the panel row is a cache of its last report plus the user's
+// enable/disable intent. Identity is ExitId, the bridge's stable slug.
+type Exit struct {
+	Id          int    `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"`
+	GatewayId   int    `json:"gatewayId" form:"gatewayId" gorm:"index" example:"1"`
+	ExitId      string `json:"exitId" form:"exitId" gorm:"uniqueIndex" example:"us-tx-houston-01"`
+	Kind        string `json:"kind" form:"kind" example:"socks5"`
+	Label       string `json:"label" form:"label" example:"US-TX-Houston-01"`
+	Country     string `json:"country" form:"country" example:"US"`
+	Region      string `json:"region" form:"region" example:"TX"`
+	City        string `json:"city" form:"city" example:"Houston"`
+	ExitIP      string `json:"exitIp" form:"exitIp" example:"1.2.3.4"`
+	VlessPort   int    `json:"vlessPort" form:"vlessPort" example:"10001"`
+	Hy2Port     int    `json:"hy2Port" form:"hy2Port" example:"10002"`
+	Status      string `json:"status" gorm:"default:probing" example:"active"`
+	LatencyMs   int    `json:"latencyMs" example:"42"`
+	SpeedBps    int64  `json:"speedBps" example:"1048576"`
+	Hosting     bool   `json:"hosting" example:"false"`
+	LastProbeAt int64  `json:"lastProbeAt" example:"1700000000"`
+	MissStreak  int    `json:"-" gorm:"column:miss_streak;default:0"`
+	CreatedAt   int64  `json:"createdAt" gorm:"autoCreateTime:milli" example:"1700000000"`
+	UpdatedAt   int64  `json:"updatedAt" gorm:"autoUpdateTime:milli" example:"1700000000"`
+}
+
 // NodeSummary is the read-only identity of a node as published one hop up: the
 // view a panel exposes about the nodes it directly manages, so a master can
 // surface transitive sub-nodes in a chained topology (#4983). Counts are

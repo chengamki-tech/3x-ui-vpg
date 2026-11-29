@@ -747,6 +747,28 @@ export const ClientsSummarySchema = z.object({
 });
 export type ClientsSummary = z.infer<typeof ClientsSummarySchema>;
 
+export const ExitSchema = z.object({
+  city: z.string(),
+  country: z.string(),
+  createdAt: z.number().int(),
+  exitId: z.string(),
+  exitIp: z.string(),
+  gatewayId: z.number().int(),
+  hosting: z.boolean(),
+  hy2Port: z.number().int(),
+  id: z.number().int(),
+  kind: z.string(),
+  label: z.string(),
+  lastProbeAt: z.number().int(),
+  latencyMs: z.number().int(),
+  region: z.string(),
+  speedBps: z.number().int(),
+  status: z.string(),
+  updatedAt: z.number().int(),
+  vlessPort: z.number().int(),
+});
+export type Exit = z.infer<typeof ExitSchema>;
+
 export const ExternalLinkInputSchema = z.object({
   enable: z.boolean().nullable().optional(),
   expiryTime: z.number().int().optional(),
@@ -762,6 +784,19 @@ export const FallbackParentInfoSchema = z.object({
   path: z.string().optional(),
 });
 export type FallbackParentInfo = z.infer<typeof FallbackParentInfoSchema>;
+
+export const GatewaySchema = z.object({
+  country: z.string(),
+  createdAt: z.number().int(),
+  enable: z.boolean(),
+  id: z.number().int(),
+  label: z.string(),
+  sources: z.string(),
+  status: z.string(),
+  targetExits: z.number().int(),
+  updatedAt: z.number().int(),
+});
+export type Gateway = z.infer<typeof GatewaySchema>;
 
 export const GeoCategorySchema = z.object({
   attributes: z.array(z.string()),
