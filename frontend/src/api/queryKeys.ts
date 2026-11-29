@@ -9,6 +9,12 @@ export const keys = {
     root: () => ['nodes'] as const,
     list: () => ['nodes', 'list'] as const,
   },
+  gateways: {
+    root: () => ['gateways'] as const,
+    list: () => ['gateways', 'list'] as const,
+    detail: (id: number) => ['gateways', 'detail', id] as const,
+    exits: (id: number) => ['gateways', 'exits', id] as const,
+  },
   hosts: {
     root: () => ['hosts'] as const,
     list: () => ['hosts', 'list'] as const,
