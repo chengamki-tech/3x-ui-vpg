@@ -1378,7 +1378,8 @@
         "active": "Hoạt động",
         "degraded": "Suy giảm",
         "down": "Đã sập",
-        "creating": "Đang tạo"
+        "creating": "Đang tạo",
+        "failed": "Thất bại"
       },
       "exitStatusValues": {
         "active": "Hoạt động",
@@ -1390,12 +1391,27 @@
         "created": "Đã tạo cổng",
         "updated": "Đã cập nhật cổng",
         "deleted": "Đã xóa cổng",
-        "swapped": "Đã đổi exit",
+        "swapStarted": "Đã bắt đầu đổi. Exit sẽ thay đổi khi bridge tìm được exit thay thế.",
         "synced": "Đã đồng bộ cổng",
         "loadFailed": "Không tải được cổng",
         "fillRequired": "Quốc gia, nguồn và số exit mục tiêu là bắt buộc",
         "saveFailed": "Không lưu được cổng"
-      }
+      },
+      "exitJob": {
+        "swap": "Đang đổi…",
+        "enable": "Đang bật lại…",
+        "swapFailed": "Đổi thất bại: {reason}",
+        "enableFailed": "Bật lại thất bại: {reason}"
+      },
+      "jobErrors": {
+        "no_standby": "không có exit dự phòng nào khả dụng ở quốc gia này",
+        "no_qualified_exit": "không có exit nào ở quốc gia này vượt qua kiểm tra",
+        "exit_limit_reached": "đã đạt giới hạn số exit của bridge",
+        "exit_source_unavailable": "không đọc được danh sách exit",
+        "job_lost": "bridge không còn biết thao tác này (có thể đã khởi động lại)",
+        "unrecognized": "lỗi bridge: {code}"
+      },
+      "createFailed": "Không thể tạo cổng: {reason}"
     },
     "settings": {
       "defaultTag": "Mặc định",

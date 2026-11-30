@@ -148,7 +148,7 @@ func (a *GatewayController) swapExit(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "pages.gateways.toasts.saveFailed"), err)
 		return
 	}
-	jsonMsgObj(c, I18nWeb(c, "pages.gateways.toasts.swapped"), exit, nil)
+	jsonMsgObj(c, I18nWeb(c, "pages.gateways.toasts.swapStarted"), exit, nil)
 }
 
 func (a *GatewayController) setExitEnable(c *gin.Context) {

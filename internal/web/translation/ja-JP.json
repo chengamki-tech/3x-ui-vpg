@@ -1378,7 +1378,8 @@
         "active": "有効",
         "degraded": "一部障害",
         "down": "停止",
-        "creating": "作成中"
+        "creating": "作成中",
+        "failed": "失敗"
       },
       "exitStatusValues": {
         "active": "有効",
@@ -1390,12 +1391,27 @@
         "created": "ゲートウェイを作成しました",
         "updated": "ゲートウェイを更新しました",
         "deleted": "ゲートウェイを削除しました",
-        "swapped": "出口を交換しました",
+        "swapStarted": "交換を開始しました。ブリッジが代替出口を見つけると切り替わります。",
         "synced": "ゲートウェイを同期しました",
         "loadFailed": "ゲートウェイの読み込みに失敗しました",
         "fillRequired": "国、ソース、目標出口数は必須です",
         "saveFailed": "ゲートウェイの保存に失敗しました"
-      }
+      },
+      "exitJob": {
+        "swap": "交換中…",
+        "enable": "再有効化中…",
+        "swapFailed": "交換に失敗しました：{reason}",
+        "enableFailed": "再有効化に失敗しました：{reason}"
+      },
+      "jobErrors": {
+        "no_standby": "この国には利用可能な予備の出口がありません",
+        "no_qualified_exit": "この国には検査に合格した出口がありません",
+        "exit_limit_reached": "ブリッジの出口数の上限に達しました",
+        "exit_source_unavailable": "出口の一覧を読み取れませんでした",
+        "job_lost": "ブリッジがこの操作を認識していません（再起動した可能性があります）",
+        "unrecognized": "ブリッジのエラー：{code}"
+      },
+      "createFailed": "ゲートウェイを作成できませんでした：{reason}"
     },
     "settings": {
       "defaultTag": "デフォルト",

@@ -1378,7 +1378,8 @@
         "active": "نشطة",
         "degraded": "متدهورة",
         "down": "متوقفة",
-        "creating": "قيد الإنشاء"
+        "creating": "قيد الإنشاء",
+        "failed": "فشل"
       },
       "exitStatusValues": {
         "active": "نشط",
@@ -1390,12 +1391,27 @@
         "created": "تم إنشاء البوابة",
         "updated": "تم تحديث البوابة",
         "deleted": "تم حذف البوابة",
-        "swapped": "تم استبدال المخرج",
+        "swapStarted": "بدأ الاستبدال. سيتغير المخرج بعد أن يجد الجسر بديلًا.",
         "synced": "تمت مزامنة البوابة",
         "loadFailed": "تعذّر تحميل البوابات",
         "fillRequired": "الدولة والمصادر والمخارج المستهدفة مطلوبة",
         "saveFailed": "تعذّر حفظ البوابة"
-      }
+      },
+      "exitJob": {
+        "swap": "جارٍ الاستبدال…",
+        "enable": "جارٍ إعادة التفعيل…",
+        "swapFailed": "فشل الاستبدال: {reason}",
+        "enableFailed": "فشلت إعادة التفعيل: {reason}"
+      },
+      "jobErrors": {
+        "no_standby": "لا يوجد مخرج احتياطي متاح في هذه الدولة",
+        "no_qualified_exit": "لم يجتز أي مخرج في هذه الدولة الفحوصات",
+        "exit_limit_reached": "تم بلوغ حد المخارج في الجسر",
+        "exit_source_unavailable": "تعذّرت قراءة قائمة المخارج",
+        "job_lost": "لم يعد الجسر يعرف هذه العملية (ربما أُعيد تشغيله)",
+        "unrecognized": "خطأ في الجسر: {code}"
+      },
+      "createFailed": "تعذّر إنشاء البوابة: {reason}"
     },
     "settings": {
       "defaultTag": "افتراضي",

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Col, Row, Space, Spin, Switch, Tag, Tooltip, Typography } from 'antd';
+import { Alert, Button, Card, Col, Row, Space, Spin, Switch, Tag, Tooltip, Typography } from 'antd';
 import { DeleteOutlined, EditOutlined, ReloadOutlined } from '@ant-design/icons';
 
 import { useGatewayExitsQuery } from '@/api/queries/useGatewaysQuery';
 import type { Exit, Gateway } from '@/schemas/gateway';
-import { countActiveExits } from './gatewayUtils';
+import { countActiveExits, jobErrorMessageKey } from './gatewayUtils';
 import ExitCard from './ExitCard';
 
 interface GatewayCardProps {
@@ -24,6 +24,7 @@ const statusColor: Record<string, string> = {
   degraded: 'orange',
   down: 'red',
   creating: 'blue',
+  failed: 'red',
 };
 
 export default function GatewayCard({
@@ -94,6 +95,15 @@ export default function GatewayCard({
       }
     >
       <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        {gateway.status === 'failed' && (
+          <Alert
+            type="error"
+            showIcon
+            message={t('pages.gateways.createFailed', {
+              reason: t(jobErrorMessageKey(gateway.jobError ?? ''), { code: gateway.jobError }),
+            })}
+          />
+        )}
         <Space wrap size={[16, 4]}>
           <span>
             {t('pages.gateways.sources')}:{' '}

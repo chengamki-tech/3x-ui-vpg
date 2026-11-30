@@ -1378,7 +1378,8 @@
         "active": "Etkin",
         "degraded": "Bozulmuş",
         "down": "Kapalı",
-        "creating": "Oluşturuluyor"
+        "creating": "Oluşturuluyor",
+        "failed": "Başarısız"
       },
       "exitStatusValues": {
         "active": "Etkin",
@@ -1390,12 +1391,27 @@
         "created": "Ağ geçidi oluşturuldu",
         "updated": "Ağ geçidi güncellendi",
         "deleted": "Ağ geçidi silindi",
-        "swapped": "Çıkış değiştirildi",
+        "swapStarted": "Değiştirme başladı. Bridge bir yedek bulduğunda çıkış değişecek.",
         "synced": "Ağ geçidi eşitlendi",
         "loadFailed": "Ağ geçitleri yüklenemedi",
         "fillRequired": "Ülke, kaynaklar ve hedef çıkış sayısı zorunludur",
         "saveFailed": "Ağ geçidi kaydedilemedi"
-      }
+      },
+      "exitJob": {
+        "swap": "Değiştiriliyor…",
+        "enable": "Yeniden etkinleştiriliyor…",
+        "swapFailed": "Değiştirme başarısız: {reason}",
+        "enableFailed": "Yeniden etkinleştirme başarısız: {reason}"
+      },
+      "jobErrors": {
+        "no_standby": "bu ülkede kullanılabilir yedek çıkış yok",
+        "no_qualified_exit": "bu ülkedeki hiçbir çıkış kontrollerden geçemedi",
+        "exit_limit_reached": "bridge çıkış sınırına ulaşıldı",
+        "exit_source_unavailable": "çıkış listesi okunamadı",
+        "job_lost": "bridge bu işlemi artık tanımıyor (yeniden başlamış olabilir)",
+        "unrecognized": "bridge hatası: {code}"
+      },
+      "createFailed": "Ağ geçidi oluşturulamadı: {reason}"
     },
     "settings": {
       "defaultTag": "Varsayılan",

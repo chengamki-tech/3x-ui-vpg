@@ -84,6 +84,23 @@ func (b *gatewaySyncTestBridge) handle(w http.ResponseWriter, r *http.Request) {
 			list = append(list, *job)
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"jobs": list})
+	case r.Method == http.MethodPost && len(parts) == 5 && parts[0] == "gateways" && parts[2] == "exits" && parts[4] == "swap":
+		b.jobSeq++
+		job := &gateway.BridgeJob{
+			JobID: fmt.Sprintf("job-%03d", b.jobSeq), Kind: "swap", Country: parts[1], ExitID: parts[3],
+			Status: "failed", Error: "no_standby", StatusCode: http.StatusConflict,
+		}
+		b.jobs[job.JobID] = job
+		w.WriteHeader(http.StatusAccepted)
+		_ = json.NewEncoder(w).Encode(job)
+	case r.Method == http.MethodGet && len(parts) == 2 && parts[0] == "jobs":
+		job, ok := b.jobs[parts[1]]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "job_not_found"})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(job)
 	case r.Method == http.MethodGet && len(parts) == 2 && parts[0] == "gateways":
 		gw, ok := b.gateways[parts[1]]
 		if !ok {

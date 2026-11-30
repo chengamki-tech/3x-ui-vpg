@@ -6,6 +6,29 @@ export function sortExitsByExitId(exits: Exit[]): Exit[] {
   return [...exits].sort((a, b) => a.exitId.localeCompare(b.exitId));
 }
 
+export type ExitJobState = 'idle' | 'pending' | 'failed';
+
+// A bridge swap/re-enable runs in the background: jobKind alone means it is
+// still running, jobError means it ended badly (the kind says which one).
+export function exitJobState(exit: Exit): ExitJobState {
+  if (exit.jobError) return 'failed';
+  return exit.jobKind ? 'pending' : 'idle';
+}
+
+const KNOWN_JOB_ERRORS = [
+  'no_standby',
+  'no_qualified_exit',
+  'exit_limit_reached',
+  'exit_source_unavailable',
+  'job_lost',
+];
+
+export function jobErrorMessageKey(code: string): string {
+  return KNOWN_JOB_ERRORS.includes(code)
+    ? `pages.gateways.jobErrors.${code}`
+    : 'pages.gateways.jobErrors.unrecognized';
+}
+
 export function formatSpeedBps(speedBps?: number): string {
   if (typeof speedBps !== 'number' || Number.isNaN(speedBps) || speedBps <= 0) return '-';
   if (speedBps >= 1_000_000) return `${(speedBps / 1_000_000).toFixed(1)} Mbps`;

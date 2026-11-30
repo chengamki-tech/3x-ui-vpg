@@ -3166,6 +3166,14 @@
             "example": 1,
             "type": "integer"
           },
+          "jobError": {
+            "example": "no_standby",
+            "type": "string"
+          },
+          "jobKind": {
+            "example": "swap",
+            "type": "string"
+          },
           "kind": {
             "example": "socks5",
             "type": "string"
@@ -3216,6 +3224,8 @@
           "hosting",
           "hy2Port",
           "id",
+          "jobError",
+          "jobKind",
           "kind",
           "label",
           "lastProbeAt",
@@ -3297,6 +3307,10 @@
             "example": 1,
             "type": "integer"
           },
+          "jobError": {
+            "example": "no_qualified_exit",
+            "type": "string"
+          },
           "label": {
             "example": "美国加宽",
             "type": "string"
@@ -3324,6 +3338,7 @@
           "createdAt",
           "enable",
           "id",
+          "jobError",
           "label",
           "sources",
           "status",
@@ -14724,6 +14739,7 @@
                       "createdAt": 1700000000,
                       "enable": true,
                       "id": 1,
+                      "jobError": "no_qualified_exit",
                       "label": "美国加宽",
                       "sources": "both",
                       "status": "active",
@@ -14782,6 +14798,7 @@
                     "createdAt": 1700000000,
                     "enable": true,
                     "id": 1,
+                    "jobError": "no_qualified_exit",
                     "label": "美国加宽",
                     "sources": "both",
                     "status": "active",
@@ -14844,6 +14861,7 @@
                     "createdAt": 1700000000,
                     "enable": true,
                     "id": 1,
+                    "jobError": "no_qualified_exit",
                     "label": "美国加宽",
                     "sources": "both",
                     "status": "active",
@@ -14917,6 +14935,7 @@
                     "createdAt": 1700000000,
                     "enable": true,
                     "id": 1,
+                    "jobError": "no_qualified_exit",
                     "label": "美国加宽",
                     "sources": "both",
                     "status": "active",
@@ -15078,6 +15097,8 @@
                       "hosting": false,
                       "hy2Port": 10002,
                       "id": 1,
+                      "jobError": "no_standby",
+                      "jobKind": "swap",
                       "kind": "socks5",
                       "label": "US-TX-Houston-01",
                       "lastProbeAt": 1700000000,
@@ -15101,7 +15122,7 @@
         "tags": [
           "Gateways"
         ],
-        "summary": "Ask the bridge to replace one exit with a same-country substitute; the panel row is swapped for the bridge answer.",
+        "summary": "Start a bridge job that replaces one exit with a same-country substitute (same exit id and ports). jobKind is set while it runs and jobError records why it failed.",
         "operationId": "post_panel_api_gateways_id_exits_exitId_swap",
         "parameters": [
           {
@@ -15154,6 +15175,8 @@
                     "hosting": false,
                     "hy2Port": 10002,
                     "id": 1,
+                    "jobError": "no_standby",
+                    "jobKind": "swap",
                     "kind": "socks5",
                     "label": "US-TX-Houston-01",
                     "lastProbeAt": 1700000000,
@@ -15176,7 +15199,7 @@
         "tags": [
           "Gateways"
         ],
-        "summary": "Disable or re-enable one exit through the bridge and record the reported status.",
+        "summary": "Disable one exit at once, or start a bridge job that re-enables it. jobKind is set while the job runs and jobError records why it failed.",
         "operationId": "post_panel_api_gateways_id_exits_exitId_setEnable",
         "parameters": [
           {
@@ -15242,6 +15265,8 @@
                     "hosting": false,
                     "hy2Port": 10002,
                     "id": 1,
+                    "jobError": "no_standby",
+                    "jobKind": "swap",
                     "kind": "socks5",
                     "label": "US-TX-Houston-01",
                     "lastProbeAt": 1700000000,
@@ -15413,6 +15438,7 @@
                     "createdAt": 1700000000,
                     "enable": true,
                     "id": 1,
+                    "jobError": "no_qualified_exit",
                     "label": "美国加宽",
                     "sources": "both",
                     "status": "active",

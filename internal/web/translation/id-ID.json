@@ -1378,7 +1378,8 @@
         "active": "Aktif",
         "degraded": "Terdegradasi",
         "down": "Mati",
-        "creating": "Membuat"
+        "creating": "Membuat",
+        "failed": "Gagal"
       },
       "exitStatusValues": {
         "active": "Aktif",
@@ -1390,12 +1391,27 @@
         "created": "Gateway dibuat",
         "updated": "Gateway diperbarui",
         "deleted": "Gateway dihapus",
-        "swapped": "Exit ditukar",
+        "swapStarted": "Penukaran dimulai. Exit akan berganti setelah bridge menemukan penggantinya.",
         "synced": "Gateway disinkronkan",
         "loadFailed": "Gagal memuat gateway",
         "fillRequired": "Negara, sumber, dan exit target wajib diisi",
         "saveFailed": "Gagal menyimpan gateway"
-      }
+      },
+      "exitJob": {
+        "swap": "Menukar…",
+        "enable": "Mengaktifkan ulang…",
+        "swapFailed": "Penukaran gagal: {reason}",
+        "enableFailed": "Pengaktifan ulang gagal: {reason}"
+      },
+      "jobErrors": {
+        "no_standby": "tidak ada exit cadangan yang tersedia di negara ini",
+        "no_qualified_exit": "tidak ada exit di negara ini yang lolos pemeriksaan",
+        "exit_limit_reached": "batas jumlah exit pada bridge telah tercapai",
+        "exit_source_unavailable": "daftar exit tidak dapat dibaca",
+        "job_lost": "bridge sudah tidak mengenali operasi ini (mungkin sudah restart)",
+        "unrecognized": "kesalahan bridge: {code}"
+      },
+      "createFailed": "Gateway tidak dapat dibuat: {reason}"
     },
     "settings": {
       "defaultTag": "Bawaan",

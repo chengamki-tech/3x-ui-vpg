@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Space, Switch, Tag, Tooltip, Typography } from 'antd';
-import { DeleteOutlined, SwapOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { Alert, Button, Card, Space, Switch, Tag, Tooltip, Typography } from 'antd';
+import {
+  DeleteOutlined,
+  LoadingOutlined,
+  SwapOutlined,
+  ThunderboltOutlined,
+} from '@ant-design/icons';
 
 import type { Exit } from '@/schemas/gateway';
-import { formatSpeedBps } from './gatewayUtils';
+import { exitJobState, formatSpeedBps, jobErrorMessageKey } from './gatewayUtils';
 
 interface ExitCardProps {
   exit: Exit;
@@ -31,6 +36,7 @@ export default function ExitCard({
   const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
 
+  const jobState = exitJobState(exit);
   const place = [exit.city, exit.region].filter(Boolean).join(', ');
   const ports = [
     exit.vlessPort ? `VLESS ${exit.vlessPort}` : '',
@@ -61,7 +67,21 @@ export default function ExitCard({
               ? t('pages.gateways.sourceVpngate')
               : t('pages.gateways.sourceSocks5')}
           </Tag>
+          {jobState === 'pending' && (
+            <Tag color="processing" icon={<LoadingOutlined aria-hidden />}>
+              {t(`pages.gateways.exitJob.${exit.jobKind}`)}
+            </Tag>
+          )}
         </Space>
+        {jobState === 'failed' && (
+          <Alert
+            type="error"
+            showIcon
+            message={t(`pages.gateways.exitJob.${exit.jobKind}Failed`, {
+              reason: t(jobErrorMessageKey(exit.jobError ?? ''), { code: exit.jobError }),
+            })}
+          />
+        )}
         {place && <Typography.Text type="secondary">{place}</Typography.Text>}
         <Space wrap size={[16, 0]}>
           <span>
@@ -87,6 +107,7 @@ export default function ExitCard({
               size="small"
               icon={<SwapOutlined aria-hidden />}
               aria-label={t('pages.gateways.swapExit')}
+              disabled={jobState === 'pending'}
               onClick={() => onSwap(exit)}
             />
           </Tooltip>

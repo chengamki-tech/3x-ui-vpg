@@ -40,9 +40,12 @@ type fakeBridge struct {
 	// dropJobs makes GET /jobs answer with no jobs, like a bridge that lost
 	// them (e.g. it restarted).
 	dropJobs bool
-	deleted  []string
-	disabled []string
-	swapped  []string
+	// failSwapJob makes a swap answer 202 with a failed no_standby job and
+	// change nothing, like a bridge with no spare qualified exit.
+	failSwapJob bool
+	deleted     []string
+	disabled    []string
+	swapped     []string
 }
 
 func (fb *fakeBridge) newJob(kind, country, exitID, status string, result any, errStr string, statusCode int) *gateway.BridgeJob {
@@ -161,6 +164,11 @@ func (fb *fakeBridge) handle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		fb.swapped = append(fb.swapped, parts[3])
+		if fb.failSwapJob {
+			w.WriteHeader(http.StatusAccepted)
+			_ = json.NewEncoder(w).Encode(fb.newJob("swap", parts[1], parts[3], "failed", nil, "no_standby", http.StatusConflict))
+			return
+		}
 		// A swap keeps the exit id and ports (the same slot, re-pointed at
 		// a fresh proxy); only the exit IP changes. The fake must model
 		// the real bridge, not invent a new id or new ports.
@@ -652,8 +660,8 @@ func TestGatewayCreateJobFailureMarksGatewayFailed(t *testing.T) {
 		t.Fatalf("ReconcileJobs: %v", err)
 	}
 	got, _ = svc.GetById(g.Id)
-	if got.Status != GatewayStatusFailed {
-		t.Errorf("status = %q, want failed after the job failed", got.Status)
+	if got.Status != GatewayStatusFailed || got.JobError != "no_qualified_exit" {
+		t.Errorf("status=%q jobError=%q, want failed with the bridge's reason", got.Status, got.JobError)
 	}
 	// Reconcile must leave a failed gateway alone, not drag it back to
 	// "creating" from its empty exit list.
@@ -671,8 +679,8 @@ func TestGatewayCreateJobFailureMarksGatewayFailed(t *testing.T) {
 		t.Fatalf("SetEnable(true): %v", err)
 	}
 	got, _ = svc.GetById(g.Id)
-	if got.Status != GatewayStatusCreating {
-		t.Errorf("status = %q after re-enable, want creating", got.Status)
+	if got.Status != GatewayStatusCreating || got.JobError != "" {
+		t.Errorf("status=%q jobError=%q after re-enable, want creating with the old reason cleared", got.Status, got.JobError)
 	}
 	if _, err := svc.ReconcileAll(context.Background()); err != nil {
 		t.Fatalf("ReconcileAll: %v", err)
@@ -705,8 +713,8 @@ func TestGatewayCreateLostJobMarksGatewayFailedWhenStale(t *testing.T) {
 		t.Fatalf("ReconcileJobs: %v", err)
 	}
 	got, _ = svc.GetById(g.Id)
-	if got.Status != GatewayStatusFailed {
-		t.Errorf("status = %q for a stale gateway with no job, want failed", got.Status)
+	if got.Status != GatewayStatusFailed || got.JobError != "job_lost" {
+		t.Errorf("status=%q jobError=%q for a stale gateway with no job, want failed/job_lost", got.Status, got.JobError)
 	}
 }
 
@@ -788,5 +796,130 @@ func TestGatewayDisableTakesExitsOffline(t *testing.T) {
 		if e.Status != ExitStatusDisabled {
 			t.Errorf("exit %s status = %q after the gateway was disabled, want %q", e.ExitId, e.Status, ExitStatusDisabled)
 		}
+	}
+}
+
+// A swap is a background bridge job: the panel must remember it, and report
+// a failure instead of leaving the user believing the exit was swapped.
+func TestGatewaySwapFailureIsRecordedOnTheExit(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	fb.failSwapJob = true
+	started, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01")
+	if err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	if started.JobKind != "swap" || started.JobError != "" {
+		t.Errorf("right after the request: jobKind=%q jobError=%q, want a pending swap", started.JobKind, started.JobError)
+	}
+	if err := svc.ReconcileExitJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileExitJobs: %v", err)
+	}
+	got := exitByID(t, svc, g.Id, "us-exit-01")
+	if got.JobKind != "swap" || got.JobError != "no_standby" {
+		t.Errorf("after the job failed: jobKind=%q jobError=%q, want the failed swap and no_standby recorded", got.JobKind, got.JobError)
+	}
+	other := exitByID(t, svc, g.Id, "us-exit-02")
+	if other.JobKind != "" || other.JobError != "" {
+		t.Errorf("an unrelated exit got jobKind=%q jobError=%q", other.JobKind, other.JobError)
+	}
+}
+
+func TestGatewaySwapSuccessClearsThePendingMarker(t *testing.T) {
+	svc, _ := setupGatewayTest(t)
+	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	if _, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01"); err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	if err := svc.ReconcileExitJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileExitJobs: %v", err)
+	}
+	got := exitByID(t, svc, g.Id, "us-exit-01")
+	if got.JobKind != "" || got.JobError != "" {
+		t.Errorf("after a finished swap: jobKind=%q jobError=%q, want both cleared", got.JobKind, got.JobError)
+	}
+}
+
+func TestGatewaySwapLostJobIsReportedNotLeftPending(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	if _, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01"); err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	fb.jobs = map[string]*gateway.BridgeJob{} // the bridge restarted and forgot its jobs
+	if err := svc.ReconcileExitJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileExitJobs: %v", err)
+	}
+	got := exitByID(t, svc, g.Id, "us-exit-01")
+	if got.JobKind != "swap" || got.JobError != "job_lost" {
+		t.Errorf("lost job: jobKind=%q jobError=%q, want the swap reported as job_lost", got.JobKind, got.JobError)
+	}
+}
+
+func TestGatewaySecondSwapWhileOnePendingIsRefusedAndRetryClearsTheError(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	fb.failSwapJob = true
+	if _, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01"); err != nil {
+		t.Fatalf("first SwapExit: %v", err)
+	}
+	if _, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01"); err == nil {
+		t.Fatal("a second swap while the first is pending was accepted")
+	}
+	if err := svc.ReconcileExitJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileExitJobs: %v", err)
+	}
+	fb.failSwapJob = false
+	if _, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01"); err != nil {
+		t.Fatalf("retry after the failure: %v", err)
+	}
+	got := exitByID(t, svc, g.Id, "us-exit-01")
+	if got.JobKind != "swap" || got.JobError != "" {
+		t.Errorf("retry: jobKind=%q jobError=%q, want a fresh pending swap with the old error cleared", got.JobKind, got.JobError)
+	}
+}
+
+func exitByID(t *testing.T, svc *GatewayService, gatewayID int, exitID string) *model.Exit {
+	t.Helper()
+	exits, err := svc.ListExits(gatewayID)
+	if err != nil {
+		t.Fatalf("ListExits: %v", err)
+	}
+	for _, e := range exits {
+		if e.ExitId == exitID {
+			return e
+		}
+	}
+	t.Fatalf("exit %s not found among %d exits", exitID, len(exits))
+	return nil
+}
+
+func TestGatewaySyncNowReportsAFailedSwap(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	fb.failSwapJob = true
+	if _, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01"); err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	if _, err := svc.SyncGateway(context.Background(), g.Id); err != nil {
+		t.Fatalf("SyncGateway: %v", err)
+	}
+	if got := exitByID(t, svc, g.Id, "us-exit-01"); got.JobError != "no_standby" || got.JobKind != "swap" {
+		t.Errorf("after Sync now: jobKind=%q jobError=%q, want the failed swap reported", got.JobKind, got.JobError)
 	}
 }

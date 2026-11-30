@@ -3140,6 +3140,14 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": 1,
         "type": "integer"
       },
+      "jobError": {
+        "example": "no_standby",
+        "type": "string"
+      },
+      "jobKind": {
+        "example": "swap",
+        "type": "string"
+      },
       "kind": {
         "example": "socks5",
         "type": "string"
@@ -3190,6 +3198,8 @@ export const SCHEMAS: Record<string, unknown> = {
       "hosting",
       "hy2Port",
       "id",
+      "jobError",
+      "jobKind",
       "kind",
       "label",
       "lastProbeAt",
@@ -3271,6 +3281,10 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": 1,
         "type": "integer"
       },
+      "jobError": {
+        "example": "no_qualified_exit",
+        "type": "string"
+      },
       "label": {
         "example": "美国加宽",
         "type": "string"
@@ -3298,6 +3312,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "createdAt",
       "enable",
       "id",
+      "jobError",
       "label",
       "sources",
       "status",

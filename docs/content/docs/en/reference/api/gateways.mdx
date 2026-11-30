@@ -37,13 +37,14 @@ _openapi:
       title: List the recorded exits of one gateway, ordered by exit ID.
       url: '#list-the-recorded-exits-of-one-gateway-ordered-by-exit-id'
     - depth: 2
-      title: Ask the bridge to replace one exit with a same-country substitute; the
-        panel row is swapped for the bridge answer.
-      url: '#ask-the-bridge-to-replace-one-exit-with-a-same-country-substitute-the-panel-row-is-swapped-for-the-bridge-answer'
+      title: Start a bridge job that replaces one exit with a same-country substitute
+        (same exit id and ports). jobKind is set while it runs and jobError
+        records why it failed.
+      url: '#start-a-bridge-job-that-replaces-one-exit-with-a-same-country-substitute-same-exit-id-and-ports-jobkind-is-set-while-it-runs-and-joberror-records-why-it-failed'
     - depth: 2
-      title: Disable or re-enable one exit through the bridge and record the reported
-        status.
-      url: '#disable-or-re-enable-one-exit-through-the-bridge-and-record-the-reported-status'
+      title: Disable one exit at once, or start a bridge job that re-enables it.
+        jobKind is set while the job runs and jobError records why it failed.
+      url: '#disable-one-exit-at-once-or-start-a-bridge-job-that-re-enables-it-jobkind-is-set-while-the-job-runs-and-joberror-records-why-it-failed'
     - depth: 2
       title: Report the bridge latest probe for one exit (delay and exit IP). Slice 1
         has no live re-probe endpoint in the bridge contract, so the test
@@ -81,12 +82,13 @@ _openapi:
         id: disable-a-gateway-bridge-takes-it-down-ports-released-or-re-enable-it-bridge-rebuilds-it-from-the-stored-intent
       - content: List the recorded exits of one gateway, ordered by exit ID.
         id: list-the-recorded-exits-of-one-gateway-ordered-by-exit-id
-      - content: Ask the bridge to replace one exit with a same-country substitute; the
-          panel row is swapped for the bridge answer.
-        id: ask-the-bridge-to-replace-one-exit-with-a-same-country-substitute-the-panel-row-is-swapped-for-the-bridge-answer
-      - content: Disable or re-enable one exit through the bridge and record the
-          reported status.
-        id: disable-or-re-enable-one-exit-through-the-bridge-and-record-the-reported-status
+      - content: Start a bridge job that replaces one exit with a same-country
+          substitute (same exit id and ports). jobKind is set while it runs and
+          jobError records why it failed.
+        id: start-a-bridge-job-that-replaces-one-exit-with-a-same-country-substitute-same-exit-id-and-ports-jobkind-is-set-while-it-runs-and-joberror-records-why-it-failed
+      - content: Disable one exit at once, or start a bridge job that re-enables it.
+          jobKind is set while the job runs and jobError records why it failed.
+        id: disable-one-exit-at-once-or-start-a-bridge-job-that-re-enables-it-jobkind-is-set-while-the-job-runs-and-joberror-records-why-it-failed
       - content: Report the bridge latest probe for one exit (delay and exit IP). Slice
           1 has no live re-probe endpoint in the bridge contract, so the test
           surfaces the last measurement rather than dialing the exit.

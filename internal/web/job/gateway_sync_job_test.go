@@ -1,6 +1,7 @@
 package job
 
 import (
+	"context"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -121,5 +122,28 @@ func TestGatewaySyncJobSilentOnDegraded(t *testing.T) {
 	defer mu.Unlock()
 	if count != 0 {
 		t.Errorf("events = %d, want 0 for a degraded (not down) gateway", count)
+	}
+}
+
+// The cron pass is how a failed swap reaches the UI when nobody presses Sync now.
+func TestGatewaySyncJobReportsAFailedExitSwap(t *testing.T) {
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	bridge, svc := newGatewaySyncTestBridge(t)
+	job := NewGatewaySyncJobWithService(svc)
+	gw := bridge.createGateway(t, svc, "US", 2)
+	job.Run()
+	exits, err := svc.ListExits(gw.Id)
+	if err != nil || len(exits) == 0 {
+		t.Fatalf("ListExits = %d exits, %v; want the bridge's exits recorded", len(exits), err)
+	}
+	if _, err := svc.SwapExit(context.Background(), gw.Id, exits[0].ExitId); err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	job.Run()
+	after, _ := svc.ListExits(gw.Id)
+	for _, e := range after {
+		if e.ExitId == exits[0].ExitId && (e.JobError != "no_standby" || e.JobKind != "swap") {
+			t.Errorf("after the sync pass: jobKind=%q jobError=%q, want the failed swap reported", e.JobKind, e.JobError)
+		}
 	}
 }

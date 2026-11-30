@@ -720,6 +720,8 @@ export interface Exit {
   hosting: boolean;
   hy2Port: number;
   id: number;
+  jobError: string;
+  jobKind: string;
   kind: string;
   label: string;
   lastProbeAt: number;
@@ -750,6 +752,7 @@ export interface Gateway {
   createdAt: number;
   enable: boolean;
   id: number;
+  jobError: string;
   label: string;
   sources: string;
   status: string;

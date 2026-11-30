@@ -9,12 +9,14 @@ import {
 } from '@/schemas/gateway';
 import type { Exit, Gateway } from '@/schemas/gateway';
 import {
+  exitJobState,
   formatSpeedBps,
   gatewayCountries,
   gatewayExitDeleteUrl,
   gatewayExitSetEnableUrl,
   gatewayExitSwapUrl,
   gatewayExitTestUrl,
+  jobErrorMessageKey,
   sortExitsByExitId,
 } from '@/pages/gateways/gatewayUtils';
 
@@ -239,5 +241,30 @@ describe('formatSpeedBps', () => {
     expect(formatSpeedBps(1500)).toBe('1.5 Kbps');
     expect(formatSpeedBps(0)).toBe('-');
     expect(formatSpeedBps(undefined)).toBe('-');
+  });
+});
+
+describe('bridge job state on gateways and exits', () => {
+  it('accepts a failed gateway with the bridge reason', () => {
+    const parsed = GatewaySchema.parse({
+      ...validGateway,
+      status: 'failed',
+      jobError: 'no_qualified_exit',
+    });
+    expect(parsed.status).toBe('failed');
+    expect(parsed.jobError).toBe('no_qualified_exit');
+  });
+
+  it('tells a pending swap, a failed swap and an idle exit apart', () => {
+    expect(exitJobState({ ...validExit, jobKind: 'swap', jobError: '' })).toBe('pending');
+    expect(exitJobState({ ...validExit, jobKind: 'swap', jobError: 'no_standby' })).toBe('failed');
+    expect(exitJobState({ ...validExit, jobKind: '', jobError: '' })).toBe('idle');
+    expect(exitJobState(validExit)).toBe('idle');
+  });
+
+  it('maps known bridge reasons to their message and anything else to the generic one', () => {
+    expect(jobErrorMessageKey('no_standby')).toBe('pages.gateways.jobErrors.no_standby');
+    expect(jobErrorMessageKey('job_lost')).toBe('pages.gateways.jobErrors.job_lost');
+    expect(jobErrorMessageKey('something_new')).toBe('pages.gateways.jobErrors.unrecognized');
   });
 });

@@ -132,7 +132,7 @@ export default function GatewaysPage() {
         cancelText: t('cancel'),
         onOk: async () => {
           const msg = await swapExit(gateway.id, exit.exitId);
-          if (msg?.success) messageApi.success(t('pages.gateways.toasts.swapped'));
+          if (msg?.success) messageApi.success(t('pages.gateways.toasts.swapStarted'));
         },
       });
     },

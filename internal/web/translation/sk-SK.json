@@ -1499,7 +1499,8 @@
         "active": "Aktívna",
         "degraded": "Zhoršená",
         "down": "Nedostupná",
-        "creating": "Vytvára sa"
+        "creating": "Vytvára sa",
+        "failed": "Zlyhala"
       },
       "exitStatusValues": {
         "active": "Aktívny",
@@ -1511,12 +1512,27 @@
         "created": "Brána vytvorená",
         "updated": "Brána aktualizovaná",
         "deleted": "Brána odstránená",
-        "swapped": "Výstup vymenený",
+        "swapStarted": "Výmena sa začala. Výstup sa zmení, keď bridge nájde náhradu.",
         "synced": "Brána synchronizovaná",
         "loadFailed": "Nepodarilo sa načítať brány",
         "fillRequired": "Krajina, zdroje a cieľový počet výstupov sú povinné",
         "saveFailed": "Nepodarilo sa uložiť bránu"
-      }
+      },
+      "exitJob": {
+        "swap": "Vymieňa sa…",
+        "enable": "Znovu sa zapína…",
+        "swapFailed": "Výmena zlyhala: {reason}",
+        "enableFailed": "Opätovné zapnutie zlyhalo: {reason}"
+      },
+      "jobErrors": {
+        "no_standby": "v tejto krajine nie je k dispozícii žiadny záložný výstup",
+        "no_qualified_exit": "žiadny výstup v tejto krajine neprešiel kontrolami",
+        "exit_limit_reached": "bol dosiahnutý limit výstupov bridge",
+        "exit_source_unavailable": "zoznam výstupov sa nepodarilo prečítať",
+        "job_lost": "bridge už túto operáciu nepozná (možno sa reštartoval)",
+        "unrecognized": "chyba bridge: {code}"
+      },
+      "createFailed": "Bránu sa nepodarilo vytvoriť: {reason}"
     },
     "settings": {
       "defaultTag": "Predvolené",

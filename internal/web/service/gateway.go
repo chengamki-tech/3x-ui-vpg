@@ -48,6 +48,12 @@ const (
 	// bridge job at all before it is declared failed (the bridge tracks jobs
 	// for an hour, so a missing job means the bridge lost it, e.g. restart).
 	jobStaleAfterMillis = 5 * 60 * 1000
+	// Exit job kinds the panel tracks, and the reasons it adds when the bridge
+	// gave none or no longer knows the job.
+	exitJobSwap     = "swap"
+	exitJobEnable   = "enable"
+	jobErrorLost    = "job_lost"
+	jobErrorUnknown = "unknown"
 )
 
 // BridgeClient is the slice of the bridge management API the panel uses.
@@ -293,7 +299,7 @@ func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) err
 			}
 			status := deriveBridgeGatewayStatus(bg.Exits)
 			return db.Transaction(func(tx *gorm.DB) error {
-				if err := tx.Model(g).Updates(map[string]any{"enable": true, "status": status}).Error; err != nil {
+				if err := tx.Model(g).Updates(map[string]any{"enable": true, "status": status, "job_error": ""}).Error; err != nil {
 					return err
 				}
 				if err := tx.Where("gateway_id = ?", id).Delete(&model.Exit{}).Error; err != nil {
@@ -305,7 +311,7 @@ func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) err
 		return err
 	}
 	return db.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Model(g).Updates(map[string]any{"enable": true, "status": GatewayStatusCreating}).Error; err != nil {
+		if err := tx.Model(g).Updates(map[string]any{"enable": true, "status": GatewayStatusCreating, "job_error": ""}).Error; err != nil {
 			return err
 		}
 		return tx.Where("gateway_id = ?", id).Delete(&model.Exit{}).Error
@@ -324,10 +330,14 @@ func (s *GatewayService) SwapExit(ctx context.Context, gatewayID int, exitID str
 	if err := database.GetDB().Where("gateway_id = ? AND exit_id = ?", gatewayID, exitID).First(existing).Error; err != nil {
 		return nil, err
 	}
-	if _, err := s.bridge.SwapExitJob(ctx, g.Country, exitID); err != nil {
+	if err := refuseIfExitJobPending(existing); err != nil {
 		return nil, err
 	}
-	return existing, nil
+	job, err := s.bridge.SwapExitJob(ctx, g.Country, exitID)
+	if err != nil {
+		return nil, err
+	}
+	return existing, rememberExitJob(database.GetDB(), existing, exitJobSwap, job.JobID)
 }
 
 // SetExitEnable disables one exit through the bridge (synchronous) or
@@ -360,10 +370,14 @@ func (s *GatewayService) SetExitEnable(ctx context.Context, gatewayID int, exitI
 		existing.LastProbeAt = updated.LastProbeAt
 		return existing, nil
 	}
-	if _, err := s.bridge.EnableExitJob(ctx, g.Country, exitID); err != nil {
+	if err := refuseIfExitJobPending(existing); err != nil {
 		return nil, err
 	}
-	return existing, nil
+	job, err := s.bridge.EnableExitJob(ctx, g.Country, exitID)
+	if err != nil {
+		return nil, err
+	}
+	return existing, rememberExitJob(db, existing, exitJobEnable, job.JobID)
 }
 
 // DeleteExit disables the exit on the bridge and drops the panel row;
@@ -419,13 +433,14 @@ func (s *GatewayService) SyncGateway(ctx context.Context, id int) (*GatewayTrans
 		return nil, common.NewError("gateway is disabled")
 	}
 	bg, err := s.bridge.GetGateway(ctx, g.Country)
-	if err != nil {
-		if isBridgeNotFound(err) {
-			return s.reconcileGateway(g, nil)
-		}
+	if err != nil && !isBridgeNotFound(err) {
 		return nil, err
 	}
-	return s.reconcileGateway(g, bg)
+	tr, err := s.reconcileGateway(g, bg)
+	if err != nil {
+		return nil, err
+	}
+	return tr, s.ReconcileExitJobs(ctx)
 }
 
 // GatewayTransition is one gateway's status change in a reconcile pass, for
@@ -468,6 +483,52 @@ func (s *GatewayService) ReconcileAll(ctx context.Context) ([]GatewayTransition,
 	return transitions, nil
 }
 
+func refuseIfExitJobPending(e *model.Exit) error {
+	if e.JobId != "" {
+		return common.NewError("a " + e.JobKind + " is already in progress for this exit")
+	}
+	return nil
+}
+
+// rememberExitJob records the bridge job behind a swap or re-enable so that
+// reconcile can report how it ended; starting a new one clears the old error.
+func rememberExitJob(db *gorm.DB, e *model.Exit, kind, jobID string) error {
+	e.JobId, e.JobKind, e.JobError = jobID, kind, ""
+	return db.Model(e).Updates(map[string]any{"job_id": jobID, "job_kind": kind, "job_error": ""}).Error
+}
+
+// ReconcileExitJobs settles the swap and re-enable jobs the panel started:
+// a finished job just clears its marker (reconcile shows the new exit), a
+// failed or vanished one keeps its kind and records the reason for the UI.
+func (s *GatewayService) ReconcileExitJobs(ctx context.Context) error {
+	db := database.GetDB()
+	var exits []*model.Exit
+	if err := db.Where("job_id <> ?", "").Find(&exits).Error; err != nil {
+		return err
+	}
+	for _, e := range exits {
+		job, err := s.bridge.GetJob(ctx, e.JobId)
+		jobError, jobKind := "", ""
+		switch {
+		case isBridgeJobMissing(err):
+			jobError, jobKind = jobErrorLost, e.JobKind
+		case err != nil:
+			return err
+		case job.Status == "failed":
+			jobError, jobKind = job.Error, e.JobKind
+			if jobError == "" {
+				jobError = jobErrorUnknown
+			}
+		case job.Status != "done":
+			continue
+		}
+		if err := db.Model(e).Updates(map[string]any{"job_id": "", "job_kind": jobKind, "job_error": jobError}).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // ReconcileJobs marks "creating" gateways "failed" when their bridge job
 // failed or vanished. It runs after ReconcileAll in the sync job, so a
 // gateway the bridge did build already has its exits and is no longer
@@ -495,6 +556,12 @@ func (s *GatewayService) ReconcileJobs(ctx context.Context) error {
 				job = &jobs[i]
 			}
 		}
+		reason := jobErrorLost
+		if job != nil && job.Error != "" {
+			reason = job.Error
+		} else if job != nil {
+			reason = jobErrorUnknown
+		}
 		if job == nil {
 			// The bridge lost the job (e.g. it restarted) and the gateway
 			// has been creating longer than any probe could take.
@@ -504,7 +571,7 @@ func (s *GatewayService) ReconcileJobs(ctx context.Context) error {
 		} else if job.Status != "failed" {
 			continue
 		}
-		if err := database.GetDB().Model(g).Update("status", GatewayStatusFailed).Error; err != nil {
+		if err := database.GetDB().Model(g).Updates(map[string]any{"status": GatewayStatusFailed, "job_error": reason}).Error; err != nil {
 			return err
 		}
 	}
@@ -683,6 +750,10 @@ func deriveBridgeGatewayStatus(exits []gateway.BridgeExit) string {
 		models[i] = &model.Exit{Status: exits[i].Status}
 	}
 	return deriveGatewayStatus(models)
+}
+
+func isBridgeJobMissing(err error) bool {
+	return isBridgeStatusError(err, http.StatusNotFound, "job_not_found")
 }
 
 func isBridgeNotFound(err error) bool {

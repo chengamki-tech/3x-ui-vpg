@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const GatewaySourcesSchema = z.enum(['vpngate', 'socks5', 'both']);
-export const GatewayStatusSchema = z.enum(['active', 'degraded', 'down', 'creating']);
+export const GatewayStatusSchema = z.enum(['active', 'degraded', 'down', 'creating', 'failed']);
 export const ExitKindSchema = z.enum(['vpngate', 'socks5']);
 export const ExitStatusSchema = z.enum(['active', 'probing', 'failed', 'disabled']);
 
@@ -23,6 +23,8 @@ export const ExitSchema = z
     speedBps: z.number().optional(),
     hosting: z.boolean().optional(),
     lastProbeAt: z.number().optional(),
+    jobKind: z.string().optional(),
+    jobError: z.string().optional(),
   })
   .loose();
 
@@ -35,6 +37,7 @@ export const GatewaySchema = z
     targetExits: z.number(),
     enable: z.boolean().optional(),
     status: GatewayStatusSchema,
+    jobError: z.string().optional(),
     exits: z.array(ExitSchema).optional(),
   })
   .loose();

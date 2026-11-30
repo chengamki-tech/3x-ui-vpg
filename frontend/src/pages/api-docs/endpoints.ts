@@ -2239,7 +2239,7 @@ export const sections: readonly Section[] = [
         method: 'POST',
         path: '/panel/api/gateways/:id/exits/:exitId/swap',
         summary:
-          'Ask the bridge to replace one exit with a same-country substitute; the panel row is swapped for the bridge answer.',
+          'Start a bridge job that replaces one exit with a same-country substitute (same exit id and ports). jobKind is set while it runs and jobError records why it failed.',
         params: [
           { name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' },
           { name: 'exitId', in: 'path', type: 'string', desc: 'Exit slug, e.g. us-tx-houston-01.' },
@@ -2249,7 +2249,8 @@ export const sections: readonly Section[] = [
       {
         method: 'POST',
         path: '/panel/api/gateways/:id/exits/:exitId/setEnable',
-        summary: 'Disable or re-enable one exit through the bridge and record the reported status.',
+        summary:
+          'Disable one exit at once, or start a bridge job that re-enables it. jobKind is set while the job runs and jobError records why it failed.',
         params: [
           { name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' },
           { name: 'exitId', in: 'path', type: 'string', desc: 'Exit slug, e.g. us-tx-houston-01.' },

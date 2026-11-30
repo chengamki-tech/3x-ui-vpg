@@ -1499,7 +1499,8 @@
         "active": "Active",
         "degraded": "Degraded",
         "down": "Down",
-        "creating": "Creating"
+        "creating": "Creating",
+        "failed": "Failed"
       },
       "exitStatusValues": {
         "active": "Active",
@@ -1511,12 +1512,27 @@
         "created": "Gateway created",
         "updated": "Gateway updated",
         "deleted": "Gateway deleted",
-        "swapped": "Exit swapped",
+        "swapStarted": "Swap started. The exit changes once the bridge finds a replacement.",
         "synced": "Gateway synced",
         "loadFailed": "Failed to load gateways",
         "fillRequired": "Country, sources and target exits are required",
         "saveFailed": "Failed to save gateway"
-      }
+      },
+      "exitJob": {
+        "swap": "Swapping…",
+        "enable": "Re-enabling…",
+        "swapFailed": "Swap failed: {reason}",
+        "enableFailed": "Re-enable failed: {reason}"
+      },
+      "jobErrors": {
+        "no_standby": "no spare exit is available in this country",
+        "no_qualified_exit": "no exit in this country passed the checks",
+        "exit_limit_reached": "the bridge's exit limit was reached",
+        "exit_source_unavailable": "the exit list could not be read",
+        "job_lost": "the bridge no longer knows this operation (it may have restarted)",
+        "unrecognized": "bridge error: {code}"
+      },
+      "createFailed": "The gateway could not be created: {reason}"
     },
     "settings": {
       "defaultTag": "Default",

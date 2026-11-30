@@ -47,6 +47,9 @@ func (j *GatewaySyncJob) Run() {
 	if err := j.gatewayService.ReconcileJobs(ctx); err != nil {
 		logger.Warning("gateway sync: reconcile jobs failed:", err)
 	}
+	if err := j.gatewayService.ReconcileExitJobs(ctx); err != nil {
+		logger.Warning("gateway sync: reconcile exit jobs failed:", err)
+	}
 }
 
 func (j *GatewaySyncJob) publishTransitions(transitions []service.GatewayTransition) {

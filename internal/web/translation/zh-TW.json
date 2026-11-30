@@ -1378,7 +1378,8 @@
         "active": "正常",
         "degraded": "部分故障",
         "down": "故障",
-        "creating": "創建中"
+        "creating": "創建中",
+        "failed": "失敗"
       },
       "exitStatusValues": {
         "active": "正常",
@@ -1390,12 +1391,27 @@
         "created": "網關已創建",
         "updated": "網關已更新",
         "deleted": "網關已刪除",
-        "swapped": "出口已更換",
+        "swapStarted": "已開始更換出口，橋接服務找到替代出口後會生效。",
         "synced": "網關已同步",
         "loadFailed": "載入網關失敗",
         "fillRequired": "國家、來源和目標出口數均為必填",
         "saveFailed": "儲存網關失敗"
-      }
+      },
+      "exitJob": {
+        "swap": "更換中…",
+        "enable": "重新啟用中…",
+        "swapFailed": "更換失敗：{reason}",
+        "enableFailed": "重新啟用失敗：{reason}"
+      },
+      "jobErrors": {
+        "no_standby": "該國家沒有可用的備用出口",
+        "no_qualified_exit": "該國家沒有出口通過檢測",
+        "exit_limit_reached": "已達橋接服務的出口數量上限",
+        "exit_source_unavailable": "無法讀取出口清單",
+        "job_lost": "橋接服務已不記得此操作（可能已重新啟動）",
+        "unrecognized": "橋接服務錯誤：{code}"
+      },
+      "createFailed": "無法創建網關：{reason}"
     },
     "settings": {
       "defaultTag": "預設",

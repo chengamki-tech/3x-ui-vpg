@@ -969,6 +969,7 @@ type Gateway struct {
 	TargetExits int    `json:"targetExits" form:"targetExits" gorm:"default:4" example:"4"`
 	Enable      bool   `json:"enable" form:"enable" gorm:"default:true" example:"true"`
 	Status      string `json:"status" gorm:"default:creating" example:"active"`
+	JobError    string `json:"jobError" example:"no_qualified_exit"`
 	CreatedAt   int64  `json:"createdAt" gorm:"autoCreateTime:milli" example:"1700000000"`
 	UpdatedAt   int64  `json:"updatedAt" gorm:"autoUpdateTime:milli" example:"1700000000"`
 }
@@ -993,6 +994,9 @@ type Exit struct {
 	Hosting     bool   `json:"hosting" example:"false"`
 	LastProbeAt int64  `json:"lastProbeAt" example:"1700000000"`
 	MissStreak  int    `json:"-" gorm:"column:miss_streak;default:0"`
+	JobId       string `json:"-" gorm:"column:job_id"`
+	JobKind     string `json:"jobKind" example:"swap"`
+	JobError    string `json:"jobError" example:"no_standby"`
 	CreatedAt   int64  `json:"createdAt" gorm:"autoCreateTime:milli" example:"1700000000"`
 	UpdatedAt   int64  `json:"updatedAt" gorm:"autoUpdateTime:milli" example:"1700000000"`
 }

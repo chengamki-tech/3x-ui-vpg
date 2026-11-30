@@ -1378,7 +1378,8 @@
         "active": "正常",
         "degraded": "部分故障",
         "down": "故障",
-        "creating": "创建中"
+        "creating": "创建中",
+        "failed": "失败"
       },
       "exitStatusValues": {
         "active": "正常",
@@ -1390,12 +1391,27 @@
         "created": "网关已创建",
         "updated": "网关已更新",
         "deleted": "网关已删除",
-        "swapped": "出口已更换",
+        "swapStarted": "已开始更换出口，桥接服务找到替代出口后会生效。",
         "synced": "网关已同步",
         "loadFailed": "加载网关失败",
         "fillRequired": "国家、来源和目标出口数均为必填",
         "saveFailed": "保存网关失败"
-      }
+      },
+      "exitJob": {
+        "swap": "更换中…",
+        "enable": "重新启用中…",
+        "swapFailed": "更换失败：{reason}",
+        "enableFailed": "重新启用失败：{reason}"
+      },
+      "jobErrors": {
+        "no_standby": "该国家没有可用的备用出口",
+        "no_qualified_exit": "该国家没有出口通过检测",
+        "exit_limit_reached": "已达到桥接服务的出口数量上限",
+        "exit_source_unavailable": "无法读取出口列表",
+        "job_lost": "桥接服务已不记得该操作（可能已重启）",
+        "unrecognized": "桥接服务错误：{code}"
+      },
+      "createFailed": "无法创建网关：{reason}"
     },
     "settings": {
       "defaultTag": "默认",

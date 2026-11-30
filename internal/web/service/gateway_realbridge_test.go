@@ -63,6 +63,9 @@ func settle(t *testing.T, svc *GatewayService, what string, done func() bool) {
 		if err := svc.ReconcileJobs(context.Background()); err != nil {
 			t.Fatalf("ReconcileJobs: %v", err)
 		}
+		if err := svc.ReconcileExitJobs(context.Background()); err != nil {
+			t.Fatalf("ReconcileExitJobs: %v", err)
+		}
 		if done() {
 			return
 		}
@@ -117,6 +120,9 @@ func TestRealBridgeFailedCreateIsMarkedFailed(t *testing.T) {
 		got, _ := svc.GetById(g.Id)
 		return got.Status == GatewayStatusFailed
 	})
+	if got, _ := svc.GetById(g.Id); got.JobError != "no_qualified_exit" {
+		t.Errorf("jobError = %q, want the bridge's no_qualified_exit", got.JobError)
+	}
 }
 
 func TestRealBridgeAdoptsGatewayItAlreadyRuns(t *testing.T) {
@@ -162,6 +168,31 @@ func TestRealBridgeSwapKeepsIdAndPorts(t *testing.T) {
 	}
 	if len(after) != 4 {
 		t.Errorf("exits after swap = %d, want 4", len(after))
+	}
+	if got := exitByID(t, svc, g.Id, target); got.JobKind != "" || got.JobError != "" {
+		t.Errorf("after a finished swap: jobKind=%q jobError=%q, want both cleared", got.JobKind, got.JobError)
+	}
+}
+
+// With every qualified exit already active the bridge has no standby and the
+// job fails; the user must be told instead of seeing "swapped".
+func TestRealBridgeSwapWithoutStandbyIsReported(t *testing.T) {
+	svc := startRealBridge(t, 0)
+	g := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 5}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	settle(t, svc, "all 5 exits", func() bool { return len(exitSummary(t, svc, g.Id)) == 5 })
+	if _, err := svc.SwapExit(context.Background(), g.Id, "us-st-city1-01"); err != nil {
+		t.Fatalf("SwapExit: %v", err)
+	}
+	settle(t, svc, "the failed swap is recorded", func() bool {
+		return exitByID(t, svc, g.Id, "us-st-city1-01").JobError != ""
+	})
+	got := exitByID(t, svc, g.Id, "us-st-city1-01")
+	if got.JobError != "no_standby" || got.JobKind != "swap" || !strings.HasPrefix(exitSummary(t, svc, g.Id)[got.ExitId], "active/8.8.4.4/") {
+		t.Errorf("exit = jobKind %q jobError %q %s, want the failed swap as no_standby with the original exit still active",
+			got.JobKind, got.JobError, exitSummary(t, svc, g.Id)[got.ExitId])
 	}
 }
 

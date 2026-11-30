@@ -1378,7 +1378,8 @@
         "active": "Ativo",
         "degraded": "Degradado",
         "down": "Fora do ar",
-        "creating": "Criando"
+        "creating": "Criando",
+        "failed": "Falhou"
       },
       "exitStatusValues": {
         "active": "Ativa",
@@ -1390,12 +1391,27 @@
         "created": "Gateway criado",
         "updated": "Gateway atualizado",
         "deleted": "Gateway excluído",
-        "swapped": "Saída trocada",
+        "swapStarted": "Troca iniciada. A saída muda quando o bridge encontrar uma substituta.",
         "synced": "Gateway sincronizado",
         "loadFailed": "Falha ao carregar gateways",
         "fillRequired": "País, fontes e saídas desejadas são obrigatórios",
         "saveFailed": "Falha ao salvar o gateway"
-      }
+      },
+      "exitJob": {
+        "swap": "Trocando…",
+        "enable": "Reativando…",
+        "swapFailed": "Falha na troca: {reason}",
+        "enableFailed": "Falha na reativação: {reason}"
+      },
+      "jobErrors": {
+        "no_standby": "não há nenhuma saída reserva disponível neste país",
+        "no_qualified_exit": "nenhuma saída deste país passou nas verificações",
+        "exit_limit_reached": "o limite de saídas do bridge foi atingido",
+        "exit_source_unavailable": "não foi possível ler a lista de saídas",
+        "job_lost": "o bridge não conhece mais esta operação (pode ter reiniciado)",
+        "unrecognized": "erro do bridge: {code}"
+      },
+      "createFailed": "Não foi possível criar o gateway: {reason}"
     },
     "settings": {
       "defaultTag": "Padrão",
