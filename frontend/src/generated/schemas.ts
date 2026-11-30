@@ -3169,6 +3169,14 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": "TX",
         "type": "string"
       },
+      "relayHost": {
+        "example": "172.18.0.1",
+        "type": "string"
+      },
+      "relayPort": {
+        "example": 31080,
+        "type": "integer"
+      },
       "speedBps": {
         "example": 1048576,
         "format": "int64",
@@ -3205,6 +3213,8 @@ export const SCHEMAS: Record<string, unknown> = {
       "lastProbeAt",
       "latencyMs",
       "region",
+      "relayHost",
+      "relayPort",
       "speedBps",
       "status",
       "updatedAt",

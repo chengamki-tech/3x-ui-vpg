@@ -828,6 +828,8 @@ export const EXAMPLES: Record<string, unknown> = {
     "lastProbeAt": 1700000000,
     "latencyMs": 42,
     "region": "TX",
+    "relayHost": "172.18.0.1",
+    "relayPort": 31080,
     "speedBps": 1048576,
     "status": "active",
     "updatedAt": 1700000000,

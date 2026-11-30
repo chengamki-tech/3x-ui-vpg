@@ -43,7 +43,8 @@ func TestGatewayJobColumnsAreAddedToExistingTables(t *testing.T) {
 	if err := db.Where("exit_id = ?", "us-tx-houston-01").First(&exit).Error; err != nil {
 		t.Fatalf("load the migrated exit: %v", err)
 	}
-	if exit.Status != "active" || exit.JobId != "" || exit.JobKind != "" || exit.JobError != "" {
+	if exit.Status != "active" || exit.JobId != "" || exit.JobKind != "" || exit.JobError != "" ||
+		exit.RelayHost != "" || exit.RelayPort != 0 {
 		t.Errorf("migrated exit = %+v, want the old row kept with no pending or failed job", exit)
 	}
 	var pending int64

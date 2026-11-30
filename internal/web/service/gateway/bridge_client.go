@@ -69,6 +69,8 @@ type BridgeExit struct {
 	SpeedBps    int64  `json:"speedBps"`
 	Hosting     bool   `json:"hosting"`
 	LastProbeAt int64  `json:"lastProbeAt"`
+	RelayHost   string `json:"relayHost"`
+	RelayPort   int    `json:"relayPort"`
 }
 
 // UnmarshalJSON rounds the bridge's fractional latencyMs (a probe average).

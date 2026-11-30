@@ -727,6 +727,8 @@ export interface Exit {
   lastProbeAt: number;
   latencyMs: number;
   region: string;
+  relayHost: string;
+  relayPort: number;
   speedBps: number;
   status: string;
   updatedAt: number;

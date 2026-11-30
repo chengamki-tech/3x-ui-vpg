@@ -764,6 +764,8 @@ export const ExitSchema = z.object({
   lastProbeAt: z.number().int(),
   latencyMs: z.number().int(),
   region: z.string(),
+  relayHost: z.string(),
+  relayPort: z.number().int(),
   speedBps: z.number().int(),
   status: z.string(),
   updatedAt: z.number().int(),

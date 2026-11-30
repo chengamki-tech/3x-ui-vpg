@@ -162,6 +162,7 @@ func (s *GatewayService) ListExits(gatewayID int) ([]*model.Exit, error) {
 // gateway for that country (e.g. started from CLI flags), Create adopts it.
 // Any other bridge refusal (e.g. 409 no_qualified_exit) leaves no panel row.
 func (s *GatewayService) Create(ctx context.Context, g *model.Gateway) error {
+	defer noteGatewayOutboundsChange()
 	if err := s.normalize(g); err != nil {
 		return err
 	}
@@ -209,6 +210,7 @@ func (s *GatewayService) adoptGateway(ctx context.Context, g *model.Gateway) err
 // Update rebuilds the gateway on the bridge when sources or count change
 // (the bridge has no resize endpoint); a label change stays panel-side.
 func (s *GatewayService) Update(ctx context.Context, id int, in *model.Gateway) error {
+	defer noteGatewayOutboundsChange()
 	if err := s.normalize(in); err != nil {
 		return err
 	}
@@ -250,6 +252,7 @@ func (s *GatewayService) Update(ctx context.Context, id int, in *model.Gateway) 
 // Delete removes the bridge gateway first; only a 404 lets the panel rows go
 // without it, so a live gateway is never orphaned.
 func (s *GatewayService) Delete(ctx context.Context, id int) error {
+	defer noteGatewayOutboundsChange()
 	g, err := s.GetById(id)
 	if err != nil {
 		return err
@@ -270,6 +273,7 @@ func (s *GatewayService) Delete(ctx context.Context, id int) error {
 // SetEnable disables a gateway (bridge takes it down, ports released) or
 // re-enables it (bridge rebuilds it from the stored intent).
 func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) error {
+	defer noteGatewayOutboundsChange()
 	g, err := s.GetById(id)
 	if err != nil {
 		return err
@@ -346,6 +350,7 @@ func (s *GatewayService) SwapExit(ctx context.Context, gatewayID int, exitID str
 // starts a re-enable job (the bridge re-probes) and returns the exit as
 // recorded; reconcile flips it to active once the job completes.
 func (s *GatewayService) SetExitEnable(ctx context.Context, gatewayID int, exitID string, enable bool) (*model.Exit, error) {
+	defer noteGatewayOutboundsChange()
 	g, err := s.GetById(gatewayID)
 	if err != nil {
 		return nil, err
@@ -385,6 +390,7 @@ func (s *GatewayService) SetExitEnable(ctx context.Context, gatewayID int, exitI
 // DeleteExit disables the exit on the bridge and drops the panel row;
 // reconcile never re-inserts a disabled bridge exit.
 func (s *GatewayService) DeleteExit(ctx context.Context, gatewayID int, exitID string) error {
+	defer noteGatewayOutboundsChange()
 	g, err := s.GetById(gatewayID)
 	if err != nil {
 		return err
@@ -441,6 +447,7 @@ func (s *GatewayService) DeleteSocks5Exit(ctx context.Context, id string) error 
 // SyncGateway reconciles one gateway on demand; a bridge 404 counts as one
 // miss for every exit, as in the periodic pass.
 func (s *GatewayService) SyncGateway(ctx context.Context, id int) (*GatewayTransition, error) {
+	defer noteGatewayOutboundsChange()
 	g, err := s.GetById(id)
 	if err != nil {
 		return nil, err
@@ -471,6 +478,7 @@ type GatewayTransition struct {
 // ReconcileAll reconciles every enabled gateway; with none it skips the
 // bridge, since most panels run without one.
 func (s *GatewayService) ReconcileAll(ctx context.Context) ([]GatewayTransition, error) {
+	defer noteGatewayOutboundsChange()
 	var gateways []*model.Gateway
 	if err := database.GetDB().Where("enable = ?", true).Find(&gateways).Error; err != nil {
 		return nil, err
@@ -749,6 +757,8 @@ func bridgeExitToModel(gatewayID int, be gateway.BridgeExit) *model.Exit {
 		SpeedBps:    be.SpeedBps,
 		Hosting:     be.Hosting,
 		LastProbeAt: be.LastProbeAt,
+		RelayHost:   be.RelayHost,
+		RelayPort:   be.RelayPort,
 	}
 }
 
@@ -760,6 +770,7 @@ func bridgeExitPatch(be *gateway.BridgeExit) map[string]any {
 		"status": be.Status, "latency_ms": be.LatencyMs,
 		"speed_bps": be.SpeedBps, "hosting": be.Hosting,
 		"last_probe_at": be.LastProbeAt, "miss_streak": 0,
+		"relay_host": be.RelayHost, "relay_port": be.RelayPort,
 	}
 }
 
