@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "Целевое число выходов",
       "targetExitsHint": "Сколько активных выходов поддерживать для этой страны.",
-      "targetExitsRange": "Целевое число выходов должно быть от 1 до 10.",
+      "targetExitsRange": "Целевое число выходов должно быть не меньше 1.",
       "enable": "Включено",
       "exits": "Выходы",
       "activeExits": "Активных выходов: {active} из {total}",

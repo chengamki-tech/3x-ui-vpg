@@ -150,10 +150,12 @@ describe('GatewayFormSchema', () => {
     expect(() => GatewayFormSchema.parse({ ...validForm, country: '' })).toThrow();
   });
 
-  it('rejects a target exit count outside 1..10', () => {
+  it('requires a target exit count of at least 1 with no upper cap', () => {
     expect(() => GatewayFormSchema.parse({ ...validForm, targetExits: 0 })).toThrow();
-    expect(() => GatewayFormSchema.parse({ ...validForm, targetExits: 11 })).toThrow();
+    expect(() => GatewayFormSchema.parse({ ...validForm, targetExits: -1 })).toThrow();
     expect(GatewayFormSchema.parse({ ...validForm, targetExits: 10 }).targetExits).toBe(10);
+    expect(GatewayFormSchema.parse({ ...validForm, targetExits: 11 }).targetExits).toBe(11);
+    expect(GatewayFormSchema.parse({ ...validForm, targetExits: 25 }).targetExits).toBe(25);
   });
 });
 

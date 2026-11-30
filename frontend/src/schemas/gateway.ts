@@ -61,11 +61,7 @@ export const GatewayFormSchema = z.object({
   country: z.string().trim().length(2, 'pages.gateways.toasts.fillRequired'),
   label: z.string().optional(),
   sources: GatewaySourcesSchema,
-  targetExits: z
-    .number()
-    .int()
-    .min(1, 'pages.gateways.targetExitsRange')
-    .max(10, 'pages.gateways.targetExitsRange'),
+  targetExits: z.number().int().min(1, 'pages.gateways.targetExitsRange'),
   enable: z.boolean(),
 });
 

@@ -247,7 +247,6 @@ func TestGatewayCreateValidation(t *testing.T) {
 		{"digit in country", model.Gateway{Country: "U1"}, "two-letter"},
 		{"empty country", model.Gateway{Country: ""}, "two-letter"},
 		{"bad sources", model.Gateway{Country: "US", Sources: "tor"}, "sources"},
-		{"target above cap", model.Gateway{Country: "US", TargetExits: 11}, "1-10"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -259,6 +258,28 @@ func TestGatewayCreateValidation(t *testing.T) {
 				t.Errorf("err = %v, want it to mention %q", err, tc.wantErrPart)
 			}
 		})
+	}
+}
+
+func TestGatewayCreateAllowsMoreThanTenExits(t *testing.T) {
+	svc, bridge := setupGatewayTest(t)
+	g := &model.Gateway{Country: "US", Sources: "both", TargetExits: 15}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create with TargetExits=15: %v", err)
+	}
+	if g.TargetExits != 15 {
+		t.Errorf("TargetExits = %d, want 15", g.TargetExits)
+	}
+	if gw := bridge.gateways["US"]; gw == nil || len(gw.Exits) != 15 {
+		t.Fatalf("bridge gateway US exits = %v, want 15", gw)
+	}
+	if err := svc.Update(context.Background(), g.Id, &model.Gateway{
+		Country: "US", Sources: "both", TargetExits: 20,
+	}); err != nil {
+		t.Fatalf("Update with TargetExits=20: %v", err)
+	}
+	if gw := bridge.gateways["US"]; gw == nil || len(gw.Exits) != 20 {
+		t.Fatalf("bridge gateway US exits after update = %v, want 20", gw)
 	}
 }
 

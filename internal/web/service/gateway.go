@@ -37,10 +37,8 @@ const (
 )
 
 const (
-	// MaxTargetExits stops one country draining the candidate pool; it
-	// matches the frontend form's 1..10 range.
+	// DefaultTargetExits is used when TargetExits is omitted or non-positive.
 	DefaultTargetExits = 4
-	MaxTargetExits     = 10
 	// reconcileMissLimit is how many consecutive bridge reports may omit an
 	// exit before the panel marks it failed; one miss is treated as jitter.
 	reconcileMissLimit = 2
@@ -103,9 +101,6 @@ func (s *GatewayService) normalize(g *model.Gateway) error {
 	}
 	if g.TargetExits <= 0 {
 		g.TargetExits = DefaultTargetExits
-	}
-	if g.TargetExits > MaxTargetExits {
-		return common.NewError(fmt.Sprintf("targetExits must be 1-%d", MaxTargetExits))
 	}
 	return nil
 }

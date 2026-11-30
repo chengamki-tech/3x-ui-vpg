@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "Exit target",
       "targetExitsHint": "Berapa exit aktif yang dipertahankan untuk negara ini.",
-      "targetExitsRange": "Exit target harus antara 1 dan 10.",
+      "targetExitsRange": "Exit target minimal harus 1.",
       "enable": "Diaktifkan",
       "exits": "Exit",
       "activeExits": "Exit aktif: {active} dari {total}",

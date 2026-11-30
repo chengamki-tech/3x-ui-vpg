@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "Số exit mục tiêu",
       "targetExitsHint": "Số exit đang hoạt động cần duy trì cho quốc gia này.",
-      "targetExitsRange": "Số exit mục tiêu phải từ 1 đến 10.",
+      "targetExitsRange": "Số exit mục tiêu phải từ 1 trở lên.",
       "enable": "Đã bật",
       "exits": "Exit",
       "activeExits": "Exit đang hoạt động: {active} / {total}",

@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "目標出口數",
       "targetExitsHint": "該國需要維持的活躍出口數量。",
-      "targetExitsRange": "目標出口數必須在 1 到 10 之間。",
+      "targetExitsRange": "目標出口數必須至少為 1。",
       "enable": "已啟用",
       "exits": "出口",
       "activeExits": "活躍出口：{active} / {total}",

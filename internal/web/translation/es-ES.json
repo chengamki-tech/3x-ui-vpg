@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "Salidas objetivo",
       "targetExitsHint": "Cuántas salidas activas mantener para este país.",
-      "targetExitsRange": "Las salidas objetivo deben estar entre 1 y 10.",
+      "targetExitsRange": "Las salidas objetivo deben ser al menos 1.",
       "enable": "Habilitado",
       "exits": "Salidas",
       "activeExits": "Salidas activas: {active} de {total}",

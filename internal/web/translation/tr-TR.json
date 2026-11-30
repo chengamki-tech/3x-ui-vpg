@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "Hedef çıkış sayısı",
       "targetExitsHint": "Bu ülke için kaç etkin çıkış korunmalı.",
-      "targetExitsRange": "Hedef çıkış sayısı 1 ile 10 arasında olmalı.",
+      "targetExitsRange": "Hedef çıkış sayısı en az 1 olmalı.",
       "enable": "Etkin",
       "exits": "Çıkışlar",
       "activeExits": "Etkin çıkışlar: {active} / {total}",

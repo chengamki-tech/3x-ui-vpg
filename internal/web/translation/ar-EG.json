@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "المخارج المستهدفة",
       "targetExitsHint": "عدد المخارج النشطة التي يجب الحفاظ عليها لهذه الدولة.",
-      "targetExitsRange": "يجب أن تكون المخارج المستهدفة بين 1 و 10.",
+      "targetExitsRange": "يجب أن تكون المخارج المستهدفة 1 على الأقل.",
       "enable": "مفعّل",
       "exits": "المخارج",
       "activeExits": "المخارج النشطة: {active} من {total}",

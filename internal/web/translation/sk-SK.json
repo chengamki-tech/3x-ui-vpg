@@ -1473,7 +1473,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "Cieľový počet výstupov",
       "targetExitsHint": "Koľko aktívnych výstupov udržiavať pre túto krajinu.",
-      "targetExitsRange": "Cieľový počet výstupov musí byť od 1 do 10.",
+      "targetExitsRange": "Cieľový počet výstupov musí byť aspoň 1.",
       "enable": "Zapnuté",
       "exits": "Výstupy",
       "activeExits": "Aktívne výstupy: {active} z {total}",

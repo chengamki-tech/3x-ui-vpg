@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "目標出口数",
       "targetExitsHint": "この国で維持するアクティブな出口の数。",
-      "targetExitsRange": "目標出口数は 1 から 10 の間で指定してください。",
+      "targetExitsRange": "目標出口数は 1 以上で指定してください。",
       "enable": "有効",
       "exits": "出口",
       "activeExits": "アクティブな出口：{active} / {total}",

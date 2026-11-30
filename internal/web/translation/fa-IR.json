@@ -1352,7 +1352,7 @@
       "sourceBoth": "VPNGate + SOCKS5",
       "targetExits": "خروجی‌های هدف",
       "targetExitsHint": "چند خروجی فعال برای این کشور نگه داشته شود.",
-      "targetExitsRange": "خروجی‌های هدف باید بین ۱ تا ۱۰ باشد.",
+      "targetExitsRange": "خروجی‌های هدف باید حداقل ۱ باشد.",
       "enable": "فعال",
       "exits": "خروجی‌ها",
       "activeExits": "خروجی‌های فعال: {active} از {total}",
