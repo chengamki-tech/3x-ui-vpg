@@ -17,11 +17,13 @@ bridge_dir, state_dir = Path(sys.argv[1]), Path(sys.argv[2])
 port = int(sys.argv[3]) if len(sys.argv) > 3 else 0
 sys.path.insert(0, str(bridge_dir))
 
+from vpngate_bridge.bridge import Client, Country, build_config  # noqa: E402
 from vpngate_bridge.gateway_api import GatewayManager, gateway_api_server, load_or_create_token  # noqa: E402
 from vpngate_bridge.pool import GatewayPool  # noqa: E402
 from vpngate_bridge.ports import PortRegistry  # noqa: E402
 from vpngate_bridge.selection import Blacklist, Measurement  # noqa: E402
 from vpngate_bridge.socks5 import SocksExit  # noqa: E402
+from vpngate_bridge.subscription import subscription  # noqa: E402
 
 DELAY = float(os.environ.get('FIXTURE_PROBE_DELAY', '0'))
 HINTS = ['8.8.4.4', '1.0.0.1', '1.0.0.2', '9.9.9.9', '149.112.112.112']
@@ -51,6 +53,17 @@ class FakeGateways:
         yield '172.30.0.2:1080'
 
 
+CLIENTS = [Client('client@example.com', 'bf000d23-0752-40b4-affe-68f7707a9661', 'long-private-password-client')]
+
+
+def render_subscriptions():
+    # The real renderer over the pool's live routes, as the service's provider does.
+    countries = [Country(route.exit_id, '172.30.0.1', 31080, route.vless_port, route.hy2_port, route.country,
+                         tcp_only=route.kind == 'socks5') for _, route in sorted(pool.routes().items())]
+    config = build_config(countries, CLIENTS, '/cert.pem', '/key.pem')
+    return {client.name: subscription(config, client.name, 'gw.example.com') for client in CLIENTS}
+
+
 state_dir.mkdir(parents=True, exist_ok=True)
 socks5_path = state_dir / 'socks5-exits.json'
 socks5_path.write_text('[]')
@@ -59,7 +72,7 @@ pool = GatewayPool(FakeGateways(), PortRegistry(state_dir / 'ports.sqlite', 4100
                    lambda routes: None, max_exits=0, max_exits_per_country=0)
 manager = GatewayManager(pool, Blacklist(state_dir / 'blacklist.sqlite'),
                          fetcher=lambda: {}, socks5_loader=lambda: list(EXITS),
-                         subscription_provider=lambda: {'client@example.com': 'base64-links'},
+                         subscription_provider=render_subscriptions,
                          socks5_path=socks5_path, socks5_countries={'US'})
 token = load_or_create_token(state_dir / 'gateway-api.token')
 server = gateway_api_server(port, token, manager)

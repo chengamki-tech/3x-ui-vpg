@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -357,4 +358,28 @@ func (c *Client) AddSocks5Exits(ctx context.Context, req entity.Socks5ImportRequ
 // DeleteSocks5Exit removes an exit no gateway is using (409 exit_in_use otherwise).
 func (c *Client) DeleteSocks5Exit(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, "/socks5-exits/"+url.PathEscape(id), nil, nil)
+}
+
+// ClientLinks returns each client's gateway share links (by client email),
+// decoded from the bridge's per-client base64 subscription bodies.
+func (c *Client) ClientLinks(ctx context.Context) (map[string][]string, error) {
+	var body struct {
+		Subscriptions map[string]string `json:"subscriptions"`
+	}
+	if err := c.do(ctx, http.MethodGet, "/subscription", nil, &body); err != nil {
+		return nil, err
+	}
+	out := make(map[string][]string, len(body.Subscriptions))
+	for email, encoded := range body.Subscriptions {
+		raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(encoded))
+		if err != nil {
+			return nil, fmt.Errorf("decode bridge subscription for a client: %w", err)
+		}
+		for _, line := range strings.Split(string(raw), "\n") {
+			if line = strings.TrimSpace(line); line != "" {
+				out[email] = append(out[email], line)
+			}
+		}
+	}
+	return out, nil
 }

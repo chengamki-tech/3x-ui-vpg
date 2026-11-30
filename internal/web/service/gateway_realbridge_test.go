@@ -273,3 +273,36 @@ func TestRealBridgeSocks5PoolImportListDelete(t *testing.T) {
 		t.Errorf("after delete the pool still lists %+v", exits)
 	}
 }
+
+// The panel subscription takes each client's exits from the bridge's real
+// renderer: both protocols per active exit, on that exit's ports.
+func TestRealBridgeClientLinksDecodeTheRealSubscription(t *testing.T) {
+	svc := startRealBridge(t, 0)
+	g := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 2}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	settle(t, svc, "two US exits", func() bool { return len(exitSummary(t, svc, g.Id)) == 2 })
+	links, err := svc.bridge.(*gateway.Client).ClientLinks(context.Background())
+	if err != nil {
+		t.Fatalf("ClientLinks: %v", err)
+	}
+	got := links["client@example.com"]
+	exits, _ := svc.ListExits(g.Id)
+	var want []string
+	for _, e := range exits {
+		want = append(want, fmt.Sprintf(":%d?", e.VlessPort), fmt.Sprintf(":%d/?", e.Hy2Port))
+	}
+	if len(got) != 4 {
+		t.Fatalf("client links = %q, want VLESS + Hysteria2 for each of 2 exits", got)
+	}
+	joined := strings.Join(got, "\n")
+	for _, port := range want {
+		if !strings.Contains(joined, port) {
+			t.Errorf("links %q lack an exit port %s", got, port)
+		}
+	}
+	if !strings.HasPrefix(got[0], "vless://bf000d23-0752-40b4-affe-68f7707a9661@gw.example.com:") {
+		t.Errorf("first link = %q, want the client's VLESS link", got[0])
+	}
+}

@@ -41,7 +41,7 @@ func (s *SubService) getClientExternalLinksBySubId(subId string) ([]externalLink
 	}
 	db := database.GetDB()
 	var recs []model.ClientRecord
-	if err := db.Where("sub_id = ?", subId).Find(&recs).Error; err != nil {
+	if err := db.Where("sub_id = ?", subId).Order("id ASC").Find(&recs).Error; err != nil {
 		return nil, err
 	}
 	if len(recs) == 0 {
@@ -63,11 +63,12 @@ func (s *SubService) getClientExternalLinksBySubId(subId string) ([]externalLink
 		Find(&rows).Error; err != nil {
 		return nil, err
 	}
-	if len(rows) == 0 {
+	gatewayEntries := gatewayLinkEntries(recs, now)
+	if len(rows) == 0 && len(gatewayEntries) == 0 {
 		return nil, nil
 	}
 
-	out := make([]externalLinkEntry, 0, len(rows))
+	out := make([]externalLinkEntry, 0, len(rows)+len(gatewayEntries))
 	for _, r := range rows {
 		rec := byId[r.ClientId]
 		out = append(out, externalLinkEntry{
@@ -80,12 +81,20 @@ func (s *SubService) getClientExternalLinksBySubId(subId string) ([]externalLink
 			Active:     rec.Enable && (rec.ExpiryTime <= 0 || rec.ExpiryTime > now),
 		})
 	}
-	return out, nil
+	return append(out, gatewayEntries...), nil
 }
 
 // expandEntry turns one entry into the concrete share links it contributes.
 // Names are never blank, so Clash/JSON do not fall back to the client email.
 func expandEntry(e externalLinkEntry) []expandedLink {
+	if e.Kind == gatewayLinkKind {
+		lines := strings.Split(e.Value, "\n")
+		out := make([]expandedLink, 0, len(lines))
+		for _, l := range lines {
+			out = append(out, expandedLink{Link: l, Name: linkDisplayName(l)})
+		}
+		return out
+	}
 	if e.Kind == model.ExternalLinkKindSubscription {
 		res := fetchSubscriptionLinks(e.Value)
 		if res.fetched {
