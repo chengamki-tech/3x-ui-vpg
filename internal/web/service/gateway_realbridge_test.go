@@ -179,11 +179,12 @@ func TestRealBridgeSwapKeepsIdAndPorts(t *testing.T) {
 // job fails; the user must be told instead of seeing "swapped".
 func TestRealBridgeSwapWithoutStandbyIsReported(t *testing.T) {
 	svc := startRealBridge(t, 0)
-	g := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 5}
+	// The fixture's whole pool (testdata/real_bridge.py HINTS) is activated.
+	g := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 13}
 	if err := svc.Create(context.Background(), g); err != nil {
 		t.Fatalf("Create: %v", err)
 	}
-	settle(t, svc, "all 5 exits", func() bool { return len(exitSummary(t, svc, g.Id)) == 5 })
+	settle(t, svc, "all 13 exits", func() bool { return len(exitSummary(t, svc, g.Id)) == 13 })
 	if _, err := svc.SwapExit(context.Background(), g.Id, "us-st-city1-01"); err != nil {
 		t.Fatalf("SwapExit: %v", err)
 	}
@@ -308,5 +309,33 @@ func TestRealBridgeClientLinksDecodeTheRealSubscription(t *testing.T) {
 	}
 	if !strings.HasPrefix(got[0], "vless://bf000d23-0752-40b4-affe-68f7707a9661@gw.example.com:") {
 		t.Errorf("first link = %q, want the client's VLESS link", got[0])
+	}
+}
+
+// More than ten exits in one gateway: every exit gets its own port pair and
+// the client's subscription carries VLESS + Hysteria2 for each of them.
+func TestRealBridgeTwelveExitsEndToEnd(t *testing.T) {
+	svc := startRealBridge(t, 0)
+	g := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 12}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	settle(t, svc, "US gateway with 12 active exits", func() bool {
+		got, _ := svc.GetById(g.Id)
+		return got.Status == GatewayStatusActive && len(exitSummary(t, svc, g.Id)) == 12
+	})
+	exits, _ := svc.ListExits(g.Id)
+	ports := map[int]string{}
+	for _, e := range exits {
+		for _, port := range []int{e.VlessPort, e.Hy2Port} {
+			if port == 0 || ports[port] != "" {
+				t.Fatalf("exit %s port %d is missing or shared with %s", e.ExitId, port, ports[port])
+			}
+			ports[port] = e.ExitId
+		}
+	}
+	links, err := svc.bridge.(*gateway.Client).ClientLinks(context.Background())
+	if err != nil || len(links["client@example.com"]) != 24 {
+		t.Fatalf("client links = %d (%v), want 24 for 12 exits", len(links["client@example.com"]), err)
 	}
 }

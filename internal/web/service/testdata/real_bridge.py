@@ -26,7 +26,8 @@ from vpngate_bridge.socks5 import SocksExit  # noqa: E402
 from vpngate_bridge.subscription import subscription  # noqa: E402
 
 DELAY = float(os.environ.get('FIXTURE_PROBE_DELAY', '0'))
-HINTS = ['8.8.4.4', '1.0.0.1', '1.0.0.2', '9.9.9.9', '149.112.112.112']
+HINTS = ['8.8.4.4', '1.0.0.1', '1.0.0.2', '9.9.9.9', '149.112.112.112', '8.8.8.8', '1.1.1.1', '9.9.9.10',
+         '208.67.222.222', '208.67.220.220', '4.2.2.1', '4.2.2.2', '64.6.64.6']
 EXITS = [SocksExit(f'us-st-city{i + 1}-01', 'US', 'State', f'City{i + 1}', f'proxy{i + 1}.example.com',
                    1080, 'user', 'pass', HINTS[i]) for i in range(len(HINTS))]
 BY_HOST = {exit.proxy_host: exit for exit in EXITS}
