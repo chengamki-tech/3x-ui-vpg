@@ -16,6 +16,10 @@ import {
   type BalancerStrategyType,
   type BalancerObject,
 } from '@/schemas/routing';
+import {
+  gatewayCountrySelectors,
+  groupOutboundTagsByGatewayCountry,
+} from '@/lib/xray/gateway-tags';
 import { isBalancerLoopbackTag } from './balancer-loopback';
 
 export type BalancerFormValue = BalancerFormValues;
@@ -171,6 +175,27 @@ export default function BalancerFormModal({
     [balancerTags, fallbackTag],
   );
 
+  const selectorOptions = useMemo(() => {
+    const { regular, byCountry } = groupOutboundTagsByGatewayCountry(outboundTags);
+    const base = regular.map((tg) => ({ value: tg, label: tg }));
+    if (byCountry.length === 0) return base;
+    const prefixSet = new Set<string>();
+    const countryPrefixes = gatewayCountrySelectors(outboundTags).map(({ prefix, country }) => {
+      prefixSet.add(prefix);
+      return {
+        value: prefix,
+        label: t('pages.xray.balancer.gatewayCountryAll', { prefix, country }),
+      };
+    });
+    const groups = byCountry
+      .map(({ country, tags }) => ({
+        label: t('pages.xray.ruleForm.gatewayCountryGroup', { country }),
+        options: tags.filter((tg) => !prefixSet.has(tg)).map((tg) => ({ value: tg, label: tg })),
+      }))
+      .filter((group) => group.options.length > 0);
+    return [...base, ...countryPrefixes, ...groups];
+  }, [outboundTags, t]);
+
   function submit() {
     const values = methods.getValues();
     const parsed = BalancerFormSchema.safeParse(values);
@@ -256,7 +281,7 @@ export default function BalancerFormModal({
               mode="tags"
               tagRender={selectTagRender}
               tokenSeparators={[',']}
-              options={outboundTags.map((tg) => ({ value: tg, label: tg }))}
+              options={selectorOptions}
             />
           </FormField>
           <FormField

@@ -22,6 +22,7 @@ function mockConfig() {
         { tag: 'warp', protocol: 'wireguard' },
       ],
     },
+    gatewayOutboundTags: ['gw-us-id-boise-01'],
   };
   vi.spyOn(HttpUtil, 'post').mockResolvedValue(new Msg(true, '', JSON.stringify(payload)));
 }
@@ -42,7 +43,7 @@ describe('outbound tag pickers', () => {
     });
 
     await waitFor(() => expect(result.current.data).toBeDefined());
-    expect(result.current.data).toEqual(['direct', 'warp']);
+    expect(result.current.data).toEqual(['direct', 'warp', 'gw-us-id-boise-01']);
   });
 
   it('keeps the same tag in the grouped picker out of its outbound list', async () => {
@@ -53,7 +54,7 @@ describe('outbound tag pickers', () => {
     });
 
     await waitFor(() => expect(result.current.data).toBeDefined());
-    expect(result.current.data?.outbounds).toEqual(['direct', 'warp']);
+    expect(result.current.data?.outbounds).toEqual(['direct', 'warp', 'gw-us-id-boise-01']);
   });
 
   it('offers every tag when the caller does not exclude blocks', async () => {
@@ -62,6 +63,6 @@ describe('outbound tag pickers', () => {
     const { result } = renderHook(() => useOutboundTags(), { wrapper: wrapperFor() });
 
     await waitFor(() => expect(result.current.data).toBeDefined());
-    expect(result.current.data).toEqual(['direct', 'blocked', 'warp']);
+    expect(result.current.data).toEqual(['direct', 'blocked', 'warp', 'gw-us-id-boise-01']);
   });
 });

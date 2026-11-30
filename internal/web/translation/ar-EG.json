@@ -1415,7 +1415,7 @@
       "createFailed": "تعذّر إنشاء البوابة: {reason}",
       "socks5Pool": {
         "title": "SOCKS5 exit pool",
-        "hint": "One link per line: socks5://user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
+        "hint": "One link per line: socks5:// or https:// user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
         "links": "SOCKS5 links",
         "defaultCountry": "Default country",
         "import": "Add to pool",
@@ -1430,7 +1430,7 @@
         "idle": "Standby",
         "deleteConfirm": "Remove {id} from the pool?",
         "errors": {
-          "invalid_proxy_url": "invalid link (needs socks5://user:pass@host:port)",
+          "invalid_proxy_url": "invalid link (needs socks5:// or https:// user:pass@host:port)",
           "invalid_country": "invalid country code",
           "country_not_enabled": "the bridge does not serve SOCKS5 exits for this country",
           "invalid_region": "invalid state/region code",
@@ -2279,7 +2279,8 @@
         "inboundTags": "وسوم الواردات",
         "outboundTag": "وسم الصادر",
         "balancerTag": "وسم الموازن",
-        "balancerTagTooltip": "يوجه حركة المرور عبر أحد موازنات الحمل المهيأة"
+        "balancerTagTooltip": "يوجه حركة المرور عبر أحد موازنات الحمل المهيأة",
+        "gatewayCountryGroup": "Gateway · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "الوسم مستخدم بالفعل من قبل صادر آخر",
@@ -2476,7 +2477,8 @@
         "balancerFallbackCycle": "لا يمكن تعيين هذا الموزان كبديل — سيؤدي ذلك إلى إنشاء تبعية دائرية.",
         "balancerFallbackInfo": "سيتم توجيه حركة المرور عبر: الموزان → Loopback → الخادم → الموزان المستهدف → الاتصال الخارجي. سيؤدي هذا إلى إضافة قفزة إضافية عبر الخادم، مما قد يسبب تأخيرات طفيفة.",
         "fallbackBalancerHint": "اختر موزان أحمال آخر كبديل",
-        "reservedPrefix": "البادئة _bl_ محجوزة لكائنات loopback الداخلية للموازنات"
+        "reservedPrefix": "البادئة _bl_ محجوزة لكائنات loopback الداخلية للموازنات",
+        "gatewayCountryAll": "{prefix} (All {country} gateway exits)"
       },
       "wireguard": {
         "secretKey": "المفتاح السري",
@@ -2672,7 +2674,11 @@
       "defaultOutboundDesc": "الحركة التي لا تطابق أي قاعدة توجيه تستخدم هذا الصادر (الأول في القائمة).",
       "routingScript": "سكريبت التوجيه",
       "routingScriptDesc": "مسار ملف ‎.lua‎ بيعرّف HandleRoute، مطلق أو نسبةً لمجلد bin بتاع Xray. بعدها السكريبت هو اللي بيختار كل مسار وXray بيتجاهل كل قواعد التوجيه، ومنها قاعدة api بتاعة البانل: لازم توجّه الإدخال api للإخراج api وإلا إحصائيات الترافيك وتطبيق تغييرات العملاء مباشرةً هيقفوا. Xray مش هيشتغل لو الملف مش موجود أو مش صالح.",
-      "routingScriptActive": "فيه سكريبت توجيه متظبط في {section}، عشان كده Xray بيتجاهل القواعد دي."
+      "routingScriptActive": "فيه سكريبت توجيه متظبط في {section}، عشان كده Xray بيتجاهل القواعد دي.",
+      "gatewayOutbounds": {
+        "title": "From gateways (read-only)",
+        "desc": "Active gateway exit relays merged at runtime from enabled Gateways. Manage exits on the Gateways page; reference their gw-* tags in routing rules and balancers."
+      }
     },
     "hosts": {
       "addHost": "إضافة مضيف",

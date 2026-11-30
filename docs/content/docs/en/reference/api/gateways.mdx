@@ -59,6 +59,19 @@ _openapi:
         bridge gained, mark exits it lost as failed after two consecutive
         misses, and refresh the derived status.'
       url: '#reconcile-one-gateway-against-the-bridge-on-demand-insert-exits-the-bridge-gained-mark-exits-it-lost-as-failed-after-two-consecutive-misses-and-refresh-the-derived-status'
+    - depth: 2
+      title: List the bridge SOCKS5 exit pool that swaps and new gateways draw from.
+        Credentials never leave the bridge; inUse marks exits serving a gateway.
+      url: '#list-the-bridge-socks5-exit-pool-that-swaps-and-new-gateways-draw-from-credentials-never-leave-the-bridge-inuse-marks-exits-serving-a-gateway'
+    - depth: 2
+      title: Add SOCKS5 links to the pool (socks5:// or socks5h:// with user and
+        password). Each link is accepted or rejected on its own; rejected
+        entries name their index and reason. No bridge restart is needed.
+      url: '#add-socks5-links-to-the-pool-socks5-or-socks5h-with-user-and-password-each-link-is-accepted-or-rejected-on-its-own-rejected-entries-name-their-index-and-reason-no-bridge-restart-is-needed'
+    - depth: 2
+      title: Remove an idle exit from the SOCKS5 pool; an exit serving a gateway is
+        refused.
+      url: '#remove-an-idle-exit-from-the-socks5-pool-an-exit-serving-a-gateway-is-refused'
   structuredData:
     headings:
       - content: List every gateway with its country, sources, target exit count and
@@ -100,6 +113,17 @@ _openapi:
           bridge gained, mark exits it lost as failed after two consecutive
           misses, and refresh the derived status.'
         id: reconcile-one-gateway-against-the-bridge-on-demand-insert-exits-the-bridge-gained-mark-exits-it-lost-as-failed-after-two-consecutive-misses-and-refresh-the-derived-status
+      - content: List the bridge SOCKS5 exit pool that swaps and new gateways draw from.
+          Credentials never leave the bridge; inUse marks exits serving a
+          gateway.
+        id: list-the-bridge-socks5-exit-pool-that-swaps-and-new-gateways-draw-from-credentials-never-leave-the-bridge-inuse-marks-exits-serving-a-gateway
+      - content: Add SOCKS5 links to the pool (socks5:// or socks5h:// with user and
+          password). Each link is accepted or rejected on its own; rejected
+          entries name their index and reason. No bridge restart is needed.
+        id: add-socks5-links-to-the-pool-socks5-or-socks5h-with-user-and-password-each-link-is-accepted-or-rejected-on-its-own-rejected-entries-name-their-index-and-reason-no-bridge-restart-is-needed
+      - content: Remove an idle exit from the SOCKS5 pool; an exit serving a gateway is
+          refused.
+        id: remove-an-idle-exit-from-the-socks5-pool-an-exit-serving-a-gateway-is-refused
     contents: []
 ---
 
@@ -110,7 +134,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/gateways/list","method":"get"},{"path":"/panel/api/gateways/get/{id}","method":"get"},{"path":"/panel/api/gateways/add","method":"post"},{"path":"/panel/api/gateways/update/{id}","method":"post"},{"path":"/panel/api/gateways/del/{id}","method":"post"},{"path":"/panel/api/gateways/setEnable/{id}","method":"post"},{"path":"/panel/api/gateways/{id}/exits","method":"get"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/swap","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/setEnable","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/test","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/del","method":"post"},{"path":"/panel/api/gateways/{id}/sync","method":"post"}]} showTitle />
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/gateways/list","method":"get"},{"path":"/panel/api/gateways/get/{id}","method":"get"},{"path":"/panel/api/gateways/add","method":"post"},{"path":"/panel/api/gateways/update/{id}","method":"post"},{"path":"/panel/api/gateways/del/{id}","method":"post"},{"path":"/panel/api/gateways/setEnable/{id}","method":"post"},{"path":"/panel/api/gateways/{id}/exits","method":"get"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/swap","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/setEnable","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/test","method":"post"},{"path":"/panel/api/gateways/{id}/exits/{exitId}/del","method":"post"},{"path":"/panel/api/gateways/{id}/sync","method":"post"},{"path":"/panel/api/gateways/socks5/list","method":"get"},{"path":"/panel/api/gateways/socks5/add","method":"post"},{"path":"/panel/api/gateways/socks5/del/{exitId}","method":"post"}]} showTitle />
     </>
   );
 }

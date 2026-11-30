@@ -96,7 +96,10 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
         const subTags = Array.isArray(payload.subscriptionOutboundTags)
           ? payload.subscriptionOutboundTags
           : [];
-        for (const tag of subTags) {
+        const gwTags = Array.isArray(payload.gatewayOutboundTags)
+          ? payload.gatewayOutboundTags
+          : [];
+        for (const tag of [...subTags, ...gwTags]) {
           if (typeof tag === 'string' && tag) tags.add(tag);
         }
         const balancerTags: string[] = [];

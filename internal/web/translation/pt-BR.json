@@ -1415,7 +1415,7 @@
       "createFailed": "Não foi possível criar o gateway: {reason}",
       "socks5Pool": {
         "title": "SOCKS5 exit pool",
-        "hint": "One link per line: socks5://user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
+        "hint": "One link per line: socks5:// or https:// user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
         "links": "SOCKS5 links",
         "defaultCountry": "Default country",
         "import": "Add to pool",
@@ -1430,7 +1430,7 @@
         "idle": "Standby",
         "deleteConfirm": "Remove {id} from the pool?",
         "errors": {
-          "invalid_proxy_url": "invalid link (needs socks5://user:pass@host:port)",
+          "invalid_proxy_url": "invalid link (needs socks5:// or https:// user:pass@host:port)",
           "invalid_country": "invalid country code",
           "country_not_enabled": "the bridge does not serve SOCKS5 exits for this country",
           "invalid_region": "invalid state/region code",
@@ -2279,7 +2279,8 @@
         "inboundTags": "Tags de entradas",
         "outboundTag": "Tag de saída",
         "balancerTag": "Tag de balanceador",
-        "balancerTagTooltip": "Encaminha tráfego por um dos balanceadores configurados"
+        "balancerTagTooltip": "Encaminha tráfego por um dos balanceadores configurados",
+        "gatewayCountryGroup": "Gateway · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "Tag já usada por outra saída",
@@ -2476,7 +2477,8 @@
         "balancerFallbackCycle": "Não é possível definir este balanceador como fallback — isso criaria uma dependência circular.",
         "balancerFallbackInfo": "O tráfego será roteado através de: Balanceador → Loopback → Servidor → Balanceador de destino → Conexão de saída. Isso adiciona um salto extra pelo servidor, o que pode introduzir pequenos atrasos.",
         "fallbackBalancerHint": "Selecione outro balanceador como fallback",
-        "reservedPrefix": "O prefixo _bl_ é reservado para objetos loopback internos do balanceador"
+        "reservedPrefix": "O prefixo _bl_ é reservado para objetos loopback internos do balanceador",
+        "gatewayCountryAll": "{prefix} (All {country} gateway exits)"
       },
       "wireguard": {
         "secretKey": "Chave Secreta",
@@ -2672,7 +2674,11 @@
       "defaultOutboundDesc": "Tráfego sem regra de roteamento usa esta saída (a primeira da lista).",
       "routingScript": "Script de roteamento",
       "routingScriptDesc": "Caminho para um arquivo .lua que define HandleRoute, absoluto ou relativo à pasta bin do Xray. O script passa a escolher cada rota e o Xray ignora todas as regras de roteamento, inclusive a regra api do painel: envie o inbound api para o outbound api ou as estatísticas de tráfego e as alterações de clientes ao vivo param. O Xray não inicia se o arquivo estiver ausente ou for inválido.",
-      "routingScriptActive": "Há um script de roteamento definido em {section}, então o Xray ignora estas regras."
+      "routingScriptActive": "Há um script de roteamento definido em {section}, então o Xray ignora estas regras.",
+      "gatewayOutbounds": {
+        "title": "From gateways (read-only)",
+        "desc": "Active gateway exit relays merged at runtime from enabled Gateways. Manage exits on the Gateways page; reference their gw-* tags in routing rules and balancers."
+      }
     },
     "hosts": {
       "addHost": "Adicionar Host",

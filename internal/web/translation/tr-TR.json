@@ -1415,7 +1415,7 @@
       "createFailed": "Ağ geçidi oluşturulamadı: {reason}",
       "socks5Pool": {
         "title": "SOCKS5 exit pool",
-        "hint": "One link per line: socks5://user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
+        "hint": "One link per line: socks5:// or https:// user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
         "links": "SOCKS5 links",
         "defaultCountry": "Default country",
         "import": "Add to pool",
@@ -1430,7 +1430,7 @@
         "idle": "Standby",
         "deleteConfirm": "Remove {id} from the pool?",
         "errors": {
-          "invalid_proxy_url": "invalid link (needs socks5://user:pass@host:port)",
+          "invalid_proxy_url": "invalid link (needs socks5:// or https:// user:pass@host:port)",
           "invalid_country": "invalid country code",
           "country_not_enabled": "the bridge does not serve SOCKS5 exits for this country",
           "invalid_region": "invalid state/region code",
@@ -2279,7 +2279,8 @@
         "inboundTags": "Gelen Bağlantı Etiketleri",
         "outboundTag": "Giden Bağlantı Etiketi",
         "balancerTag": "Dengeleyici Etiketi",
-        "balancerTagTooltip": "Trafiği yapılandırılmış yük dengeleyicilerden biri üzerinden yönlendirir"
+        "balancerTagTooltip": "Trafiği yapılandırılmış yük dengeleyicilerden biri üzerinden yönlendirir",
+        "gatewayCountryGroup": "Gateway · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "Etiket başka bir giden bağlantı tarafından kullanılıyor",
@@ -2476,7 +2477,8 @@
         "balancerFallbackCycle": "Bu dengeleyiciyi yedek olarak ayarlayamazsınız — döngüsel bağımlılık oluşturur.",
         "balancerFallbackInfo": "Trafik şu yoldan yönlendirilecektir: Dengeleyici → Loopback → Sunucu → Hedef dengeleyici → Bağlantı çıkışı. Bu, sunucu üzerinden ek bir atlama ekler ve hafif gecikmelere neden olabilir.",
         "fallbackBalancerHint": "Yedek olarak başka bir dengeleyici seçin",
-        "reservedPrefix": " _bl_ ön eki dahili dengeleyici loopback nesneleri için ayrılmıştır"
+        "reservedPrefix": " _bl_ ön eki dahili dengeleyici loopback nesneleri için ayrılmıştır",
+        "gatewayCountryAll": "{prefix} (All {country} gateway exits)"
       },
       "wireguard": {
         "secretKey": "Gizli Anahtar",
@@ -2672,7 +2674,11 @@
       "defaultOutboundDesc": "Yönlendirme kuralıyla eşleşmeyen trafik bu gideni kullanır (listedeki ilk giden).",
       "routingScript": "Yönlendirme Betiği",
       "routingScriptDesc": "HandleRoute tanımlayan bir .lua dosyasının yolu; mutlak ya da Xray bin klasörüne göre göreli. Betik bundan sonra her rotayı seçer ve Xray, panelin api kuralı dahil tüm yönlendirme kurallarını yok sayar: api gelen bağlantısını api giden bağlantısına yönlendirin, yoksa trafik istatistikleri ve canlı istemci değişiklikleri durur. Dosya yoksa veya geçersizse Xray başlamaz.",
-      "routingScriptActive": "{section} bölümünde bir yönlendirme betiği ayarlı, bu yüzden Xray bu kuralları yok sayar."
+      "routingScriptActive": "{section} bölümünde bir yönlendirme betiği ayarlı, bu yüzden Xray bu kuralları yok sayar.",
+      "gatewayOutbounds": {
+        "title": "From gateways (read-only)",
+        "desc": "Active gateway exit relays merged at runtime from enabled Gateways. Manage exits on the Gateways page; reference their gw-* tags in routing rules and balancers."
+      }
     },
     "hosts": {
       "addHost": "Host Ekle",

@@ -1415,7 +1415,7 @@
       "createFailed": "Không thể tạo cổng: {reason}",
       "socks5Pool": {
         "title": "SOCKS5 exit pool",
-        "hint": "One link per line: socks5://user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
+        "hint": "One link per line: socks5:// or https:// user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
         "links": "SOCKS5 links",
         "defaultCountry": "Default country",
         "import": "Add to pool",
@@ -1430,7 +1430,7 @@
         "idle": "Standby",
         "deleteConfirm": "Remove {id} from the pool?",
         "errors": {
-          "invalid_proxy_url": "invalid link (needs socks5://user:pass@host:port)",
+          "invalid_proxy_url": "invalid link (needs socks5:// or https:// user:pass@host:port)",
           "invalid_country": "invalid country code",
           "country_not_enabled": "the bridge does not serve SOCKS5 exits for this country",
           "invalid_region": "invalid state/region code",
@@ -2279,7 +2279,8 @@
         "inboundTags": "Tag inbound",
         "outboundTag": "Tag outbound",
         "balancerTag": "Tag balancer",
-        "balancerTagTooltip": "Định tuyến lưu lượng qua một trong các bộ cân bằng tải đã cấu hình"
+        "balancerTagTooltip": "Định tuyến lưu lượng qua một trong các bộ cân bằng tải đã cấu hình",
+        "gatewayCountryGroup": "Gateway · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "Tag đã được dùng bởi outbound khác",
@@ -2476,7 +2477,8 @@
         "balancerFallbackCycle": "Không thể đặt load balancer này làm dự phòng — sẽ tạo ra phụ thuộc vòng.",
         "balancerFallbackInfo": "Lưu lượng sẽ được định tuyến qua: Load Balancer → Loopback → Máy chủ → Load Balancer mục tiêu → kết nối ra ngoài. Điều này thêm một hop bổ sung qua máy chủ, có thể gây ra độ trễ nhẹ.",
         "fallbackBalancerHint": "Chọn một load balancer khác làm dự phòng",
-        "reservedPrefix": "Tiền tố _bl_ được dành riêng cho các đối tượng loopback nội bộ của bộ cân bằng"
+        "reservedPrefix": "Tiền tố _bl_ được dành riêng cho các đối tượng loopback nội bộ của bộ cân bằng",
+        "gatewayCountryAll": "{prefix} (All {country} gateway exits)"
       },
       "wireguard": {
         "secretKey": "Khoá bí mật",
@@ -2672,7 +2674,11 @@
       "defaultOutboundDesc": "Lưu lượng không khớp quy tắc định tuyến dùng outbound này (mục đầu danh sách).",
       "routingScript": "Script định tuyến",
       "routingScriptDesc": "Đường dẫn tới tệp .lua định nghĩa HandleRoute, tuyệt đối hoặc tương đối với thư mục bin của Xray. Khi đó script chọn mọi tuyến và Xray bỏ qua tất cả quy tắc định tuyến, kể cả quy tắc api của panel: hãy chuyển inbound api tới outbound api, nếu không thống kê lưu lượng và việc áp dụng thay đổi client trực tiếp sẽ dừng. Xray sẽ không khởi động nếu tệp không tồn tại hoặc không hợp lệ.",
-      "routingScriptActive": "Một script định tuyến đã được đặt trong {section}, nên Xray bỏ qua các quy tắc này."
+      "routingScriptActive": "Một script định tuyến đã được đặt trong {section}, nên Xray bỏ qua các quy tắc này.",
+      "gatewayOutbounds": {
+        "title": "From gateways (read-only)",
+        "desc": "Active gateway exit relays merged at runtime from enabled Gateways. Manage exits on the Gateways page; reference their gw-* tags in routing rules and balancers."
+      }
     },
     "hosts": {
       "addHost": "Thêm Host",

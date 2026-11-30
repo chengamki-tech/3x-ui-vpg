@@ -821,6 +821,10 @@ func TestGatewayExitsBecomeXraySocksOutbounds(t *testing.T) {
 	if got := gatewayOutboundsInXray(t); got != "gw-us-ca-san-diego-01=172.18.0.1:31080" {
 		t.Fatalf("gateway outbounds in the Xray config = %q, want the exit's relay", got)
 	}
+	obs, tags, err := GatewayOutboundsInfo()
+	if err != nil || len(obs) != 1 || fmt.Sprint(tags) != "[gw-us-ca-san-diego-01]" {
+		t.Fatalf("GatewayOutboundsInfo = %d obs, tags=%v, err=%v", len(obs), tags, err)
+	}
 	if err := svc.SetEnable(context.Background(), g.Id, false); err != nil {
 		t.Fatalf("disable gateway: %v", err)
 	}
@@ -832,6 +836,9 @@ func TestGatewayExitsBecomeXraySocksOutbounds(t *testing.T) {
 	}
 	if got := gatewayOutboundsInXray(t); got != "" {
 		t.Errorf("gateway outbounds after disabling = %q, want none", got)
+	}
+	if obs, tags, err := GatewayOutboundsInfo(); err != nil || len(obs) != 0 || len(tags) != 0 {
+		t.Errorf("GatewayOutboundsInfo after disabling = %d obs, tags=%v, err=%v", len(obs), tags, err)
 	}
 }
 

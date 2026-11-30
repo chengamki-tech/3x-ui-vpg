@@ -1415,7 +1415,7 @@
       "createFailed": "無法創建網關：{reason}",
       "socks5Pool": {
         "title": "SOCKS5 出口池",
-        "hint": "每行一個連結：socks5://使用者名稱:密碼@主機:連接埠，後面可加 國家 州 城市（例：US CA San Diego）。沒寫國家的行使用預設國家。更換出口與新建閘道都從這個池中挑選，無需重新啟動。",
+        "hint": "每行一個連結：socks5:// 或 https:// 使用者名稱:密碼@主機:連接埠，後面可加 國家 州 城市（例：US CA San Diego）。沒寫國家的行使用預設國家。更換出口與新建閘道都從這個池中挑選，無需重新啟動。",
         "links": "SOCKS5 連結",
         "defaultCountry": "預設國家",
         "import": "加入出口池",
@@ -1430,7 +1430,7 @@
         "idle": "備用",
         "deleteConfirm": "從出口池刪除 {id}？",
         "errors": {
-          "invalid_proxy_url": "連結無效（需要 socks5://使用者名稱:密碼@主機:連接埠）",
+          "invalid_proxy_url": "連結無效（需要 socks5:// 或 https:// 使用者名稱:密碼@主機:連接埠）",
           "invalid_country": "國家代碼無效",
           "country_not_enabled": "橋接服務未為該國家啟用 SOCKS5 出口",
           "invalid_region": "州/地區代碼無效",
@@ -2279,7 +2279,8 @@
         "inboundTags": "入站標籤",
         "outboundTag": "出站標籤",
         "balancerTag": "均衡器標籤",
-        "balancerTagTooltip": "透過其中一個已設定的負載均衡器路由流量"
+        "balancerTagTooltip": "透過其中一個已設定的負載均衡器路由流量",
+        "gatewayCountryGroup": "閘道 · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "該標籤已被其他出站使用",
@@ -2476,7 +2477,8 @@
         "balancerFallbackCycle": "無法將此負載平衡器設定為備用 — 這會建立循環依賴。",
         "balancerFallbackInfo": "流量將透過以下路徑路由：負載平衡器 → Loopback → 伺服器 → 目標負載平衡器 → 出站連線。這會增加一個經過伺服器的額外跳轉，可能會引入輕微延遲。",
         "fallbackBalancerHint": "選擇另一個負載平衡器作為備用",
-        "reservedPrefix": "_bl_ 前綴保留給內部負載均衡器迴圈物件"
+        "reservedPrefix": "_bl_ 前綴保留給內部負載均衡器迴圈物件",
+        "gatewayCountryAll": "{prefix}（{country} 全部閘道出口）"
       },
       "wireguard": {
         "secretKey": "金鑰",
@@ -2672,7 +2674,11 @@
       "defaultOutboundDesc": "未符合任何路由規則的流量走此出站（清單中的第一個出站）。",
       "routingScript": "路由腳本",
       "routingScriptDesc": "定義了 HandleRoute 的 .lua 檔案路徑，可為絕對路徑或相對於 Xray bin 資料夾的路徑。設定後由腳本選擇所有路由，Xray 會忽略全部路由規則，包括面板的 api 規則：請將 api 入站路由到 api 出站，否則流量統計與用戶端變更的即時套用都會停止。檔案不存在或無效時 Xray 無法啟動。",
-      "routingScriptActive": "已在「{section}」中設定路由腳本，因此 Xray 會忽略這些規則。"
+      "routingScriptActive": "已在「{section}」中設定路由腳本，因此 Xray 會忽略這些規則。",
+      "gatewayOutbounds": {
+        "title": "來自閘道（唯讀）",
+        "desc": "執行時期從已啟用的閘道合併的活躍出口中繼。請在閘道頁面管理出口，並在路由規則與負載平衡器中引用對應的 gw-* 標籤。"
+      }
     },
     "hosts": {
       "addHost": "新增 Host",

@@ -84,7 +84,8 @@ export default function GeodataSection({ active, onBusy, onClose }: GeodataSecti
       const subTags = Array.isArray(payload.subscriptionOutboundTags)
         ? payload.subscriptionOutboundTags
         : [];
-      for (const tag of subTags) {
+      const gwTags = Array.isArray(payload.gatewayOutboundTags) ? payload.gatewayOutboundTags : [];
+      for (const tag of [...subTags, ...gwTags]) {
         if (typeof tag === 'string' && tag) tags.add(tag);
       }
       setOutboundTags([...tags]);

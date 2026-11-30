@@ -1536,7 +1536,7 @@
       "createFailed": "The gateway could not be created: {reason}",
       "socks5Pool": {
         "title": "SOCKS5 exit pool",
-        "hint": "One link per line: socks5://user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
+        "hint": "One link per line: socks5:// or https:// user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
         "links": "SOCKS5 links",
         "defaultCountry": "Default country",
         "import": "Add to pool",
@@ -1551,7 +1551,7 @@
         "idle": "Standby",
         "deleteConfirm": "Remove {id} from the pool?",
         "errors": {
-          "invalid_proxy_url": "invalid link (needs socks5://user:pass@host:port)",
+          "invalid_proxy_url": "invalid link (needs socks5:// or https:// user:pass@host:port)",
           "invalid_country": "invalid country code",
           "country_not_enabled": "the bridge does not serve SOCKS5 exits for this country",
           "invalid_region": "invalid state/region code",
@@ -2400,7 +2400,8 @@
         "inboundTags": "Inbound tags",
         "outboundTag": "Outbound tag",
         "balancerTag": "Balancer tag",
-        "balancerTagTooltip": "Routes traffic through one of the configured load balancers"
+        "balancerTagTooltip": "Routes traffic through one of the configured load balancers",
+        "gatewayCountryGroup": "Gateway · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "Tag already used by another outbound",
@@ -2597,7 +2598,8 @@
         "costs": "Costs",
         "costMatch": "Tag pattern",
         "costValue": "Weight",
-        "costRegexp": "Regular expression match"
+        "costRegexp": "Regular expression match",
+        "gatewayCountryAll": "{prefix} (All {country} gateway exits)"
       },
       "wireguard": {
         "secretKey": "Secret Key",
@@ -2793,7 +2795,11 @@
       "defaultOutboundDesc": "Traffic that does not match any routing rule uses this outbound (Xray uses the first outbound in the list).",
       "routingScript": "Routing Script",
       "routingScriptDesc": "Path to a .lua file defining HandleRoute, absolute or relative to the Xray bin folder. The script then picks every route and Xray ignores all routing rules, the panel's api rule included: send the api inbound to the api outbound or traffic stats and live client changes stop. Xray will not start if the file is missing or invalid.",
-      "routingScriptActive": "A routing script is set under {section}, so Xray ignores these rules."
+      "routingScriptActive": "A routing script is set under {section}, so Xray ignores these rules.",
+      "gatewayOutbounds": {
+        "title": "From gateways (read-only)",
+        "desc": "Active gateway exit relays merged at runtime from enabled Gateways. Manage exits on the Gateways page; reference their gw-* tags in routing rules and balancers."
+      }
     },
     "sponsors": {
       "title": "Sponsors",

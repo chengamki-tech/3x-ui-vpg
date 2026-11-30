@@ -130,6 +130,10 @@ func (a *XraySettingController) getXraySetting(c *gin.Context) {
 	if subTags, err := a.OutboundSubscriptionService.AllActiveOutboundTags(); err == nil && len(subTags) > 0 {
 		xrayResponse["subscriptionOutboundTags"] = subTags
 	}
+	if gwObs, gwTags, err := service.GatewayOutboundsInfo(); err == nil && len(gwObs) > 0 {
+		xrayResponse["gatewayOutbounds"] = gwObs
+		xrayResponse["gatewayOutboundTags"] = gwTags
+	}
 	result, err := json.Marshal(xrayResponse)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.settings.toasts.getSettings"), err)

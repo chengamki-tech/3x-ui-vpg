@@ -1292,6 +1292,7 @@ export interface Socks5Exit {
   inUse: boolean;
   port: number;
   region: string;
+  scheme?: string;
 }
 
 export interface Socks5ImportResult {

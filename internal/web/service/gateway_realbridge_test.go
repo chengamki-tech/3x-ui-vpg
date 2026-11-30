@@ -249,25 +249,29 @@ func TestRealBridgeSocks5PoolImportListDelete(t *testing.T) {
 	ctx := context.Background()
 	result, err := svc.AddSocks5Exits(ctx, entity.Socks5ImportRequest{Exits: []entity.Socks5ExitInput{
 		{ProxyUrl: "socks5://tok:x@crisp.example.com:7159", Country: "US", Region: "CA", City: "San Diego"},
+		{ProxyUrl: "https://tok-https:x@crisp.example.com:8443", Country: "US", Region: "WA", City: "Seattle"},
 		{ProxyUrl: "socks5://tok2:x@crisp.example.com:7160", Country: "JP"},
 	}})
 	if err != nil {
 		t.Fatalf("AddSocks5Exits: %v", err)
 	}
-	if fmt.Sprint(result.Added) != "[us-ca-san-diego-01]" || len(result.Rejected) != 1 ||
-		result.Rejected[0] != (entity.Socks5Rejection{Index: 1, Error: "country_not_enabled"}) {
+	if fmt.Sprint(result.Added) != "[us-ca-san-diego-01 us-wa-seattle-01]" || len(result.Rejected) != 1 ||
+		result.Rejected[0] != (entity.Socks5Rejection{Index: 2, Error: "country_not_enabled"}) {
 		t.Fatalf("import result = %+v", result)
 	}
 	exits, err := svc.ListSocks5Exits(ctx)
-	if err != nil || len(exits) != 1 {
+	if err != nil || len(exits) != 2 {
 		t.Fatalf("ListSocks5Exits = %+v, %v", exits, err)
 	}
-	want := entity.Socks5Exit{Id: "us-ca-san-diego-01", Country: "US", Region: "CA", City: "san-diego", Host: "crisp.example.com", Port: 7159}
-	if exits[0] != want {
-		t.Errorf("listed %+v, want %+v", exits[0], want)
+	wantSocks := entity.Socks5Exit{Id: "us-ca-san-diego-01", Country: "US", Region: "CA", City: "san-diego", Host: "crisp.example.com", Port: 7159}
+	wantHttps := entity.Socks5Exit{Id: "us-wa-seattle-01", Country: "US", Region: "WA", City: "seattle", Host: "crisp.example.com", Port: 8443, Scheme: "https"}
+	if exits[0] != wantSocks || exits[1] != wantHttps {
+		t.Errorf("listed %+v, want [%+v, %+v]", exits, wantSocks, wantHttps)
 	}
-	if err := svc.DeleteSocks5Exit(ctx, "us-ca-san-diego-01"); err != nil {
-		t.Fatalf("DeleteSocks5Exit: %v", err)
+	for _, id := range []string{"us-ca-san-diego-01", "us-wa-seattle-01"} {
+		if err := svc.DeleteSocks5Exit(ctx, id); err != nil {
+			t.Fatalf("DeleteSocks5Exit(%s): %v", id, err)
+		}
 	}
 	if exits, _ := svc.ListSocks5Exits(ctx); len(exits) != 0 {
 		t.Errorf("after delete the pool still lists %+v", exits)

@@ -17,7 +17,7 @@
   <a href="https://docs.sanaei.dev"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
 </p>
 
-**GateRoute** 是一个先进的开源 Web 控制面板，用于管理 [Xray-core](https://github.com/XTLS/Xray-core) 服务器。它提供简洁、多语言的界面，用于部署、配置和监控各种代理与 VPN 协议——从单台 VPS 到多节点部署。GateRoute 增加了按国家的 VPN 网关：选一个国家、创建一个网关，通过 VPNGate 中继或 SOCKS5 出口走流量，全部在面板里管理。
+**GateRoute** 是一个先进的开源 Web 控制面板，用于管理 [Xray-core](https://github.com/XTLS/Xray-core) 服务器。它提供简洁、多语言的界面，用于部署、配置和监控各种代理与 VPN 协议——从单台 VPS 到多节点部署。GateRoute 增加了按国家的 VPN 网关：选一个国家、创建网关、管理 SOCKS5/HTTPS 出口池、通过 VPNGate 中继或静态出口（`gw-*` Xray 出站）路由流量，并在面板订阅中统一输出网关出口，全部在面板里管理。
 
 GateRoute 是 [3x-ui](https://github.com/MHSanaei/3x-ui) 的一个分支（fork），保留了 3x-ui 更广泛的协议支持、更好的稳定性、按客户端的流量统计以及许多提升使用体验的功能，并在其上增加了带国家选择的网关创建功能。
 
@@ -26,6 +26,7 @@ GateRoute 是 [3x-ui](https://github.com/MHSanaei/3x-ui) 的一个分支（fork�
 
 ## 功能特性
 
+- **按国家管理 VPN 网关** — 在 Gateways 页面创建、启停、切换与监控 VPNGate 及静态 SOCKS5/HTTPS 代理出口，将活跃的 `gw-*` 中继自动接入 Xray 出站以供路由规则与负载均衡器选用，并将网关出口统一写入客户端订阅。
 - **多协议入站** — VLESS、VMess、Trojan、Shadowsocks、WireGuard、AmneziaWG、TUIC v5、Hysteria2、MTProto、HTTP、SOCKS (Mixed)、Dokodemo-door / Tunnel 和 TUN。
 - **现代传输与安全** — TCP (Raw)、mKCP、WebSocket、gRPC、HTTPUpgrade 和 XHTTP，并通过 TLS、XTLS 和 REALITY 加密。
 - **内置 AmneziaWG** — 抗 DPI 的 WireGuard 直接在面板内的用户态网络栈上运行，无需内核模块、DKMS 或额外软件包。
@@ -172,6 +173,8 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/chengamki-tech/3
 | `NODE_TOKEN_ENCRYPTION` | 节点 API 令牌的静态加密：`off`、`migration` 或 `required`（注意：无 `XUI_` 前缀） | `off` |
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON 密钥环（权限 `0600`），包含活动密钥 ID 及其 base64 编码的 32 字节密钥 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | 单个 base64 编码的 32 字节密钥，仅在无法加载密钥文件时使用 | — |
+| `GATEWAY_BRIDGE_URL` | `vpngate-bridge` 网关管理 API 的本地回环地址 | `http://127.0.0.1:8091` |
+| `GATEWAY_BRIDGE_TOKEN_FILE` | 用于访问 `vpngate-bridge` 管理 API 的 `0600` Bearer Token 文件路径 | `/etc/vpngate-bridge/gateway-api.token` |
 
 完整列表请参阅[环境变量参考](https://docs.sanaei.dev/zh/docs/reference/env-vars)。
 

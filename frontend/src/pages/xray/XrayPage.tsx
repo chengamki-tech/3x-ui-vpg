@@ -67,6 +67,8 @@ export default function XrayPage() {
     clientReverseTags,
     subscriptionOutbounds,
     subscriptionOutboundTags,
+    gatewayOutbounds,
+    gatewayOutboundTags,
     outboundsTraffic,
     outboundTestStates,
     subscriptionTestStates,
@@ -230,6 +232,7 @@ export default function XrayPage() {
             inboundTags={inboundTags}
             clientReverseTags={clientReverseTags}
             subscriptionOutboundTags={subscriptionOutboundTags}
+            gatewayOutboundTags={gatewayOutboundTags}
             isMobile={isMobile}
           />
         );
@@ -245,6 +248,8 @@ export default function XrayPage() {
             inboundTags={inboundTags}
             subscriptionOutbounds={subscriptionOutbounds}
             subscriptionOutboundTags={subscriptionOutboundTags}
+            gatewayOutbounds={gatewayOutbounds}
+            gatewayOutboundTags={gatewayOutboundTags}
             isMobile={isMobile}
             onResetTraffic={resetOutboundsTraffic}
             onTest={onTestOutbound}
@@ -263,6 +268,7 @@ export default function XrayPage() {
             setTemplateSettings={setTemplateSettings}
             clientReverseTags={clientReverseTags}
             subscriptionOutboundTags={subscriptionOutboundTags}
+            gatewayOutboundTags={gatewayOutboundTags}
             isMobile={isMobile}
           />
         );

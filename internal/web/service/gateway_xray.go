@@ -15,6 +15,13 @@ const GatewayOutboundTagPrefix = "gw-"
 // GatewayOutbounds is one SOCKS5 outbound per active exit of an enabled
 // gateway, dialing the bridge's host-local relay (stable across swaps).
 func GatewayOutbounds() ([]any, error) {
+	outbounds, _, err := GatewayOutboundsInfo()
+	return outbounds, err
+}
+
+// GatewayOutboundsInfo returns both the gateway Xray outbounds and their tags
+// from a single query so config generation and the Xray editor stay aligned.
+func GatewayOutboundsInfo() ([]any, []string, error) {
 	var exits []model.Exit
 	err := database.GetDB().Model(&model.Exit{}).
 		Joins("JOIN gateways ON gateways.id = exits.gateway_id").
@@ -22,19 +29,22 @@ func GatewayOutbounds() ([]any, error) {
 			true, ExitStatusActive).
 		Order("exits.exit_id").Find(&exits).Error
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	outbounds := make([]any, 0, len(exits))
+	tags := make([]string, 0, len(exits))
 	for _, e := range exits {
+		tag := GatewayOutboundTagPrefix + e.ExitId
+		tags = append(tags, tag)
 		outbounds = append(outbounds, map[string]any{
-			"tag":      GatewayOutboundTagPrefix + e.ExitId,
+			"tag":      tag,
 			"protocol": "socks",
 			"settings": map[string]any{
 				"servers": []any{map[string]any{"address": e.RelayHost, "port": e.RelayPort}},
 			},
 		})
 	}
-	return outbounds, nil
+	return outbounds, tags, nil
 }
 
 var (

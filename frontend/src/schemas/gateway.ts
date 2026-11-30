@@ -73,6 +73,7 @@ export const Socks5ExitSchema = z
     city: z.string().optional(),
     host: z.string(),
     port: z.number(),
+    scheme: z.string().optional(),
     hintExitIp: z.string().optional(),
     inUse: z.boolean(),
   })

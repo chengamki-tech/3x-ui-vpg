@@ -5678,7 +5678,7 @@ export const SCHEMAS: Record<string, unknown> = {
     "type": "object"
   },
   "Socks5Exit": {
-    "description": "Socks5Exit is one exit in the bridge's SOCKS5 pool. The bridge never\nreturns its credentials, so the panel cannot leak them.",
+    "description": "Socks5Exit is one exit in the bridge's static proxy pool (SOCKS5 or HTTPS).\nThe bridge never returns its credentials, so the panel cannot leak them.",
     "properties": {
       "city": {
         "example": "san-diego",
@@ -5710,6 +5710,10 @@ export const SCHEMAS: Record<string, unknown> = {
       },
       "region": {
         "example": "CA",
+        "type": "string"
+      },
+      "scheme": {
+        "example": "https",
         "type": "string"
       }
     },

@@ -1451,7 +1451,8 @@ export const EXAMPLES: Record<string, unknown> = {
     "id": "us-ca-san-diego-01",
     "inUse": true,
     "port": 7159,
-    "region": "CA"
+    "region": "CA",
+    "scheme": "https"
   },
   "Socks5ImportResult": {
     "added": [

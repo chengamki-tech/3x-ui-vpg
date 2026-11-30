@@ -6,8 +6,14 @@ import {
   GatewayFormSchema,
   GatewayListSchema,
   GatewaySchema,
+  Socks5ExitSchema,
 } from '@/schemas/gateway';
 import type { Exit, Gateway } from '@/schemas/gateway';
+import {
+  gatewayCountryFromTag,
+  gatewayCountrySelectors,
+  groupOutboundTagsByGatewayCountry,
+} from '@/lib/xray/gateway-tags';
 import {
   exitJobState,
   formatLatencyMs,
@@ -305,8 +311,60 @@ describe('parseSocks5Lines', () => {
       },
       {
         line: 4,
-        exit: { proxyUrl: 'socks5h://tok2:x@crisp.example.com:7160', country: 'JP', region: '', city: '' },
+        exit: {
+          proxyUrl: 'socks5h://tok2:x@crisp.example.com:7160',
+          country: 'JP',
+          region: '',
+          city: '',
+        },
       },
+    ]);
+  });
+
+  it('reads https proxy links alongside socks5 links', () => {
+    const parsed = parseSocks5Lines('https://tok:x@proxy.example.com:8443 us wa Seattle', 'JP');
+    expect(parsed).toEqual([
+      {
+        line: 1,
+        exit: {
+          proxyUrl: 'https://tok:x@proxy.example.com:8443',
+          country: 'US',
+          region: 'WA',
+          city: 'Seattle',
+        },
+      },
+    ]);
+    expect(
+      Socks5ExitSchema.parse({
+        id: 'us-wa-seattle-01',
+        country: 'US',
+        host: 'proxy.example.com',
+        port: 8443,
+        scheme: 'https',
+        inUse: false,
+      }).scheme,
+    ).toBe('https');
+  });
+});
+
+describe('gateway outbound tag helpers', () => {
+  it('extracts country codes and groups gw-* tags by country', () => {
+    expect(gatewayCountryFromTag('gw-us-ca-san-diego-01')).toBe('US');
+    expect(gatewayCountryFromTag('gw-jp')).toBe('JP');
+    expect(gatewayCountryFromTag('direct')).toBeNull();
+    expect(gatewayCountryFromTag('gw')).toBeNull();
+
+    const tags = ['direct', 'gw-us-id-boise-01', 'gw-jp', 'gw-us-tx-houston-01', 'blocked'];
+    expect(groupOutboundTagsByGatewayCountry(tags)).toEqual({
+      regular: ['direct', 'blocked'],
+      byCountry: [
+        { country: 'JP', tags: ['gw-jp'] },
+        { country: 'US', tags: ['gw-us-id-boise-01', 'gw-us-tx-houston-01'] },
+      ],
+    });
+    expect(gatewayCountrySelectors(tags)).toEqual([
+      { prefix: 'gw-jp', country: 'JP' },
+      { prefix: 'gw-us', country: 'US' },
     ]);
   });
 });

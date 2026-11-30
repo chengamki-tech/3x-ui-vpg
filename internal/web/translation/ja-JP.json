@@ -1415,7 +1415,7 @@
       "createFailed": "ゲートウェイを作成できませんでした：{reason}",
       "socks5Pool": {
         "title": "SOCKS5 出口プール",
-        "hint": "1 行に 1 リンク：socks5://ユーザー:パスワード@ホスト:ポート。続けて 国 州 都市 を書けます（例：US CA San Diego）。国のない行は既定の国を使います。出口の交換と新しいゲートウェイはこのプールから選ばれ、再起動は不要です。",
+        "hint": "1 行に 1 リンク：socks5:// または https:// ユーザー:パスワード@ホスト:ポート。続けて 国 州 都市 を書けます（例：US CA San Diego）。国のない行は既定の国を使います。出口の交換と新しいゲートウェイはこのプールから選ばれ、再起動は不要です。",
         "links": "SOCKS5 リンク",
         "defaultCountry": "既定の国",
         "import": "プールに追加",
@@ -1430,7 +1430,7 @@
         "idle": "予備",
         "deleteConfirm": "{id} をプールから削除しますか？",
         "errors": {
-          "invalid_proxy_url": "無効なリンク（socks5://ユーザー:パスワード@ホスト:ポート が必要）",
+          "invalid_proxy_url": "無効なリンク（socks5:// または https:// ユーザー:パスワード@ホスト:ポート が必要）",
           "invalid_country": "無効な国コード",
           "country_not_enabled": "ブリッジはこの国の SOCKS5 出口を扱っていません",
           "invalid_region": "無効な州/地域コード",
@@ -2279,7 +2279,8 @@
         "inboundTags": "インバウンドタグ",
         "outboundTag": "アウトバウンドタグ",
         "balancerTag": "バランサータグ",
-        "balancerTagTooltip": "設定済みのロードバランサーの1つを通じてトラフィックをルーティング"
+        "balancerTagTooltip": "設定済みのロードバランサーの1つを通じてトラフィックをルーティング",
+        "gatewayCountryGroup": "ゲートウェイ · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "このタグは他のアウトバウンドで使用されています",
@@ -2476,7 +2477,8 @@
         "balancerFallbackCycle": "このバランサーをフォールバックに設定できません — 循環依存が発生します。",
         "balancerFallbackInfo": "トラフィックは以下のルートで転送されます：バランサー → Loopback → サーバー → ターゲットバランサー → アウトバウンド。これによりサーバーを経由する追加ホップが発生し、多少の遅延が生じる場合があります。",
         "fallbackBalancerHint": "フォールバックとして別のバランサーを選択してください",
-        "reservedPrefix": "プレフィックス _bl_ はバランサーの内部ループバックオブジェクト用に予約されています"
+        "reservedPrefix": "プレフィックス _bl_ はバランサーの内部ループバックオブジェクト用に予約されています",
+        "gatewayCountryAll": "{prefix}（{country} の全ゲートウェイ出口）"
       },
       "wireguard": {
         "secretKey": "シークレットキー",
@@ -2672,7 +2674,11 @@
       "defaultOutboundDesc": "ルーティング規則に一致しないトラフィックはこのアウトバウンドを使います（一覧の先頭）。",
       "routingScript": "ルーティングスクリプト",
       "routingScriptDesc": "HandleRoute を定義した .lua ファイルのパス（絶対パス、または Xray の bin フォルダからの相対パス）。設定するとスクリプトがすべての経路を選び、Xray はパネルの api ルールを含むすべてのルーティングルールを無視します。api インバウンドを api アウトバウンドへ送らないと、トラフィック統計とクライアント変更の即時反映が止まります。ファイルが存在しないか不正な場合、Xray は起動しません。",
-      "routingScriptActive": "{section} でルーティングスクリプトが設定されているため、Xray はこれらのルールを無視します。"
+      "routingScriptActive": "{section} でルーティングスクリプトが設定されているため、Xray はこれらのルールを無視します。",
+      "gatewayOutbounds": {
+        "title": "ゲートウェイから（読み取り専用）",
+        "desc": "有効なゲートウェイから実行時にマージされたアクティブな出口リレーです。出口の管理はゲートウェイページで行い、ルーティングルールやバランサーでは gw-* タグを参照してください。"
+      }
     },
     "hosts": {
       "addHost": "ホストを追加",

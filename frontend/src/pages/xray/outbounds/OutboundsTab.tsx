@@ -92,6 +92,8 @@ interface OutboundsTabProps {
   inboundTags: string[];
   subscriptionOutbounds?: unknown[];
   subscriptionOutboundTags?: string[];
+  gatewayOutbounds?: unknown[];
+  gatewayOutboundTags?: string[];
   isMobile: boolean;
   onResetTraffic: (tag: string) => void;
   onTest: (index: number, mode: string) => void;
@@ -113,6 +115,8 @@ export default function OutboundsTab({
   inboundTags: _inboundTags,
   subscriptionOutbounds,
   subscriptionOutboundTags,
+  gatewayOutbounds,
+  gatewayOutboundTags,
   isMobile,
   onResetTraffic,
   onTest,
@@ -191,8 +195,11 @@ export default function OutboundsTab({
     for (const tag of subscriptionOutboundTags || []) {
       if (tag) tags.add(tag);
     }
+    for (const tag of gatewayOutboundTags || []) {
+      if (tag) tags.add(tag);
+    }
     return [...tags];
-  }, [templateSettings?.outbounds, editingIndex, subscriptionOutboundTags]);
+  }, [templateSettings?.outbounds, editingIndex, subscriptionOutboundTags, gatewayOutboundTags]);
 
   const mutate = useCallback(
     (mutator: (next: XraySettingsValue) => void) => {
@@ -707,6 +714,20 @@ export default function OutboundsTab({
             testMode={testMode}
             isMobile={isMobile}
             onTestSubscription={onTestSubscription}
+          />
+        )}
+
+        {/* Gateway outbounds (read-only, merged at runtime from enabled Gateways) */}
+        {Array.isArray(gatewayOutbounds) && gatewayOutbounds.length > 0 && (
+          <SubscriptionOutbounds
+            subscriptionOutbounds={gatewayOutbounds}
+            outboundsTraffic={outboundsTraffic}
+            subscriptionTestStates={subscriptionTestStates}
+            testMode={testMode}
+            isMobile={isMobile}
+            onTestSubscription={onTestSubscription}
+            title={t('pages.xray.gatewayOutbounds.title')}
+            description={t('pages.xray.gatewayOutbounds.desc')}
           />
         )}
       </Space>

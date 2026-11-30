@@ -95,7 +95,7 @@ export default function Socks5PoolDrawer({ open, onClose }: Socks5PoolDrawerProp
       size="large"
       destroyOnHidden
     >
-      <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+      <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
         <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
           {t('pages.gateways.socks5Pool.hint')}
         </Typography.Paragraph>
@@ -103,7 +103,9 @@ export default function Socks5PoolDrawer({ open, onClose }: Socks5PoolDrawerProp
           aria-label={t('pages.gateways.socks5Pool.links')}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="socks5://user:pass@proxy.example.com:1080 US CA San Diego"
+          placeholder={
+            'socks5://user:pass@proxy.example.com:1080 US CA San Diego\nhttps://user:pass@proxy.example.com:8443 US'
+          }
           autoSize={{ minRows: 4, maxRows: 12 }}
           spellCheck={false}
         />
@@ -156,7 +158,14 @@ export default function Socks5PoolDrawer({ open, onClose }: Socks5PoolDrawerProp
             },
             {
               title: t('pages.gateways.socks5Pool.endpoint'),
-              render: (_, exit) => `${exit.host}:${exit.port}`,
+              render: (_, exit) => (
+                <Space size={6}>
+                  <Tag color={exit.scheme === 'https' ? 'blue' : undefined}>
+                    {(exit.scheme || 'socks5').toUpperCase()}
+                  </Tag>
+                  <span>{`${exit.host}:${exit.port}`}</span>
+                </Space>
+              ),
             },
             {
               title: t('pages.gateways.socks5Pool.state'),

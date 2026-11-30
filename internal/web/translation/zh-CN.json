@@ -1415,7 +1415,7 @@
       "createFailed": "无法创建网关：{reason}",
       "socks5Pool": {
         "title": "SOCKS5 出口池",
-        "hint": "每行一个链接：socks5://用户名:密码@主机:端口，后面可加 国家 州 城市（例：US CA San Diego）。没写国家的行使用默认国家。更换出口和新建网关都从这个池里选，无需重启。",
+        "hint": "每行一个链接：socks5:// 或 https:// 用户名:密码@主机:端口，后面可加 国家 州 城市（例：US CA San Diego）。没写国家的行使用默认国家。更换出口和新建网关都从这个池里选，无需重启。",
         "links": "SOCKS5 链接",
         "defaultCountry": "默认国家",
         "import": "添加到出口池",
@@ -1430,7 +1430,7 @@
         "idle": "备用",
         "deleteConfirm": "从出口池删除 {id}？",
         "errors": {
-          "invalid_proxy_url": "链接无效（需要 socks5://用户名:密码@主机:端口）",
+          "invalid_proxy_url": "链接无效（需要 socks5:// 或 https:// 用户名:密码@主机:端口）",
           "invalid_country": "国家代码无效",
           "country_not_enabled": "桥接服务未为该国家启用 SOCKS5 出口",
           "invalid_region": "州/地区代码无效",
@@ -2279,7 +2279,8 @@
         "inboundTags": "入站标签",
         "outboundTag": "出站标签",
         "balancerTag": "均衡器标签",
-        "balancerTagTooltip": "通过其中一个已配置的负载均衡器路由流量"
+        "balancerTagTooltip": "通过其中一个已配置的负载均衡器路由流量",
+        "gatewayCountryGroup": "网关 · {country}"
       },
       "outboundForm": {
         "tagDuplicate": "该标签已被其他出站使用",
@@ -2476,7 +2477,8 @@
         "balancerFallbackCycle": "无法将此负载均衡器设置为备用 — 这会创建循环依赖。",
         "balancerFallbackInfo": "流量将通过以下路径路由：负载均衡器 → Loopback → 服务器 → 目标负载均衡器 → 出站连接。这会增加一个经过服务器的额外跳转，可能会引入轻微延迟。",
         "fallbackBalancerHint": "选择另一个负载均衡器作为备用",
-        "reservedPrefix": "_bl_ 前缀保留给内部负载均衡器回环对象"
+        "reservedPrefix": "_bl_ 前缀保留给内部负载均衡器回环对象",
+        "gatewayCountryAll": "{prefix}（{country} 全部网关出口）"
       },
       "wireguard": {
         "secretKey": "密钥",
@@ -2672,7 +2674,11 @@
       "defaultOutboundDesc": "未匹配任何路由规则的流量走此出站（列表中的第一个出站）。",
       "routingScript": "路由脚本",
       "routingScriptDesc": "定义了 HandleRoute 的 .lua 文件路径，可为绝对路径或相对于 Xray bin 目录的路径。设置后由脚本选择所有路由，Xray 会忽略全部路由规则，包括面板的 api 规则：请把 api 入站路由到 api 出站，否则流量统计和客户端变更的实时生效都会停止。文件不存在或无效时 Xray 无法启动。",
-      "routingScriptActive": "已在“{section}”中设置路由脚本，因此 Xray 会忽略这些规则。"
+      "routingScriptActive": "已在“{section}”中设置路由脚本，因此 Xray 会忽略这些规则。",
+      "gatewayOutbounds": {
+        "title": "来自网关（只读）",
+        "desc": "运行时从已启用的网关合并的活跃出口中继。请在网关页面管理出口，并在路由规则和负载均衡器中引用对应的 gw-* 标签。"
+      }
     },
     "hosts": {
       "addHost": "添加主机",

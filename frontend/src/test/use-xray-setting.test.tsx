@@ -15,6 +15,8 @@ function xrayPayload(overrides: Record<string, unknown> = {}) {
     outboundTestUrl: 'https://test.example',
     subscriptionOutbounds: [],
     subscriptionOutboundTags: [],
+    gatewayOutbounds: [],
+    gatewayOutboundTags: [],
     ...overrides,
   };
 }
@@ -137,5 +139,40 @@ describe('useXraySetting', () => {
 
     expect(bodies).toHaveLength(1);
     expect(bodies[0].mode).toBe(want);
+  });
+
+  it('exposes gatewayOutbounds and includes them in testAllOutbounds', async () => {
+    const gwOutbound = {
+      tag: 'gw-us-ca-san-diego-01',
+      protocol: 'socks',
+      settings: { servers: [{ address: '127.0.0.1', port: 31080 }] },
+    };
+    const payload = xrayPayload({
+      gatewayOutbounds: [gwOutbound],
+      gatewayOutboundTags: ['gw-us-ca-san-diego-01'],
+    });
+    const testedTags: string[] = [];
+    vi.spyOn(HttpUtil, 'post').mockImplementation(async (url, data) => {
+      if (url === '/panel/api/xray/') return new Msg(true, '', JSON.stringify(payload));
+      const parsed = JSON.parse(String((data as Record<string, unknown>).outbounds)) as Array<{
+        tag: string;
+      }>;
+      testedTags.push(...parsed.map((o) => o.tag));
+      return new Msg(true, '', [{ success: true, delay: 25 }]);
+    });
+    const queryClient = makeTestQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useXraySetting(), { wrapper });
+
+    await waitFor(() => expect(result.current.fetched).toBe(true));
+    expect(result.current.gatewayOutbounds).toEqual([gwOutbound]);
+    expect(result.current.gatewayOutboundTags).toEqual(['gw-us-ca-san-diego-01']);
+
+    await act(async () => {
+      await result.current.testAllOutbounds('tcp');
+    });
+    expect(testedTags).toEqual(['gw-us-ca-san-diego-01']);
   });
 });

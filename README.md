@@ -17,7 +17,7 @@
   <a href="https://docs.sanaei.dev"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
 </p>
 
-**GateRoute** is an advanced, open-source web control panel for managing [Xray-core](https://github.com/XTLS/Xray-core) servers. It provides a clean, multi-language interface for deploying, configuring, and monitoring a wide range of proxy and VPN protocols — from a single VPS to multi-node deployments. GateRoute adds country-based VPN gateways: pick a country, create a gateway, and route traffic through VPNGate relays or SOCKS5 exits, all managed inside the panel.
+**GateRoute** is an advanced, open-source web control panel for managing [Xray-core](https://github.com/XTLS/Xray-core) servers. It provides a clean, multi-language interface for deploying, configuring, and monitoring a wide range of proxy and VPN protocols — from a single VPS to multi-node deployments. GateRoute adds country-based VPN gateways: pick a country, create a gateway, manage a SOCKS5/HTTPS exit pool, route traffic through VPNGate relays or static exits (`gw-*` Xray outbounds), and serve unified client subscriptions, all managed inside the panel.
 
 Built as a fork of [3x-ui](https://github.com/MHSanaei/3x-ui), GateRoute keeps 3x-ui's broader protocol support, improved stability, per-client traffic accounting, and many quality-of-life features, and adds gateway creation with a country picker on top.
 
@@ -26,6 +26,7 @@ Built as a fork of [3x-ui](https://github.com/MHSanaei/3x-ui), GateRoute keeps 3
 
 ## Features
 
+- **Country-based VPN gateways** — create, enable/disable, swap, and monitor VPNGate and static SOCKS5/HTTPS proxy exits from the Gateways page, list active `gw-*` relays as read-only Xray outbounds for routing rules and balancers, and include gateway exits in each client's panel subscription.
 - **Multi-protocol inbounds** — VLESS, VMess, Trojan, Shadowsocks, WireGuard, AmneziaWG, TUIC v5, Hysteria2, MTProto, HTTP, SOCKS (Mixed), Dokodemo-door / Tunnel, and TUN.
 - **Modern transports & security** — TCP (Raw), mKCP, WebSocket, gRPC, HTTPUpgrade, and XHTTP, secured with TLS, XTLS, and REALITY.
 - **AmneziaWG built in** — DPI-resistant WireGuard runs inside the panel on a userspace network stack, with no kernel module, DKMS, or extra packages to install.
@@ -172,6 +173,8 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/chengamki-tech/3
 | `NODE_TOKEN_ENCRYPTION` | Encryption at rest for node API tokens: `off`, `migration`, or `required` (note: no `XUI_` prefix) | `off` |
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON keyring (mode `0600`) holding the active key id and its base64 32-byte keys | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | A single base64 32-byte key, used only when the key file cannot be loaded | — |
+| `GATEWAY_BRIDGE_URL` | Loopback base URL of the `vpngate-bridge` gateway management API | `http://127.0.0.1:8091` |
+| `GATEWAY_BRIDGE_TOKEN_FILE` | Mode `0600` bearer token file for authenticating to `vpngate-bridge` | `/etc/vpngate-bridge/gateway-api.token` |
 
 The complete list is on the [environment variables reference](https://docs.sanaei.dev/docs/reference/env-vars).
 

@@ -78,6 +78,8 @@ export interface UseXraySettingResult {
   clientReverseTags: string[];
   subscriptionOutbounds: unknown[];
   subscriptionOutboundTags: string[];
+  gatewayOutbounds: unknown[];
+  gatewayOutboundTags: string[];
   outboundsTraffic: OutboundTrafficRow[];
   outboundTestStates: Record<number, OutboundTestState>;
   subscriptionTestStates: Record<string, OutboundTestState>;
@@ -159,6 +161,8 @@ export function useXraySetting(): UseXraySettingResult {
     [config],
   );
   const subscriptionOutboundTags = useMemo(() => config?.subscriptionOutboundTags || [], [config]);
+  const gatewayOutbounds = useMemo<unknown[]>(() => config?.gatewayOutbounds || [], [config]);
+  const gatewayOutboundTags = useMemo(() => config?.gatewayOutboundTags || [], [config]);
   const [outboundTestStates, setOutboundTestStates] = useState<Record<number, OutboundTestState>>(
     {},
   );
@@ -176,6 +180,7 @@ export function useXraySetting(): UseXraySettingResult {
   const savedOutboundTestUrlRef = useRef(savedOutboundTestUrl);
   const templateSettingsRef = useRef<XraySettingsValue | null>(null);
   const subscriptionOutboundsRef = useRef<unknown[]>([]);
+  const gatewayOutboundsRef = useRef<unknown[]>([]);
 
   const [syncedConfig, setSyncedConfig] = useState<XrayConfigPayload | undefined>();
 
@@ -186,6 +191,7 @@ export function useXraySetting(): UseXraySettingResult {
     savedOutboundTestUrlRef.current = savedOutboundTestUrl;
     templateSettingsRef.current = templateSettings;
     subscriptionOutboundsRef.current = subscriptionOutbounds;
+    gatewayOutboundsRef.current = gatewayOutbounds;
   });
 
   // Adopt a fetched config during render, so the editor never paints one frame
@@ -368,7 +374,10 @@ export function useXraySetting(): UseXraySettingResult {
       // subscription outbounds aren't in the template, so they key by tag
       // (subscriptionTestStates). Both go through the same probe endpoint.
       const templateList = templateSettingsRef.current?.outbounds || [];
-      const subList = (subscriptionOutboundsRef.current || []) as Array<{
+      const subList = [
+        ...(subscriptionOutboundsRef.current || []),
+        ...(gatewayOutboundsRef.current || []),
+      ] as Array<{
         tag?: string;
         protocol?: string;
       }>;
@@ -514,6 +523,8 @@ export function useXraySetting(): UseXraySettingResult {
       clientReverseTags,
       subscriptionOutbounds,
       subscriptionOutboundTags,
+      gatewayOutbounds,
+      gatewayOutboundTags,
       outboundsTraffic,
       outboundTestStates,
       subscriptionTestStates,
@@ -542,6 +553,8 @@ export function useXraySetting(): UseXraySettingResult {
       clientReverseTags,
       subscriptionOutbounds,
       subscriptionOutboundTags,
+      gatewayOutbounds,
+      gatewayOutboundTags,
       outboundsTraffic,
       outboundTestStates,
       subscriptionTestStates,

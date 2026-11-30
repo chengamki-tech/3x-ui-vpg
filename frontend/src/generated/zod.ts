@@ -1372,6 +1372,7 @@ export const Socks5ExitSchema = z.object({
   inUse: z.boolean(),
   port: z.number().int(),
   region: z.string(),
+  scheme: z.string().optional(),
 });
 export type Socks5Exit = z.infer<typeof Socks5ExitSchema>;
 

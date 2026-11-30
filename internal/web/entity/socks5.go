@@ -1,7 +1,7 @@
 package entity
 
-// Socks5Exit is one exit in the bridge's SOCKS5 pool. The bridge never
-// returns its credentials, so the panel cannot leak them.
+// Socks5Exit is one exit in the bridge's static proxy pool (SOCKS5 or HTTPS).
+// The bridge never returns its credentials, so the panel cannot leak them.
 type Socks5Exit struct {
 	Id         string `json:"id" example:"us-ca-san-diego-01"`
 	Country    string `json:"country" example:"US"`
@@ -9,11 +9,12 @@ type Socks5Exit struct {
 	City       string `json:"city" example:"san-diego"`
 	Host       string `json:"host" example:"proxy.example.com"`
 	Port       int    `json:"port" example:"7159"`
+	Scheme     string `json:"scheme,omitempty" example:"https"`
 	HintExitIp string `json:"hintExitIp" example:"203.0.113.9"`
 	InUse      bool   `json:"inUse" example:"true"`
 }
 
-// Socks5ExitInput is one link to add; region and city only name the exit.
+// Socks5ExitInput is one link (socks5:// or https://) to add; region and city only name the exit.
 type Socks5ExitInput struct {
 	ProxyUrl string `json:"proxyUrl" form:"proxyUrl" validate:"required" example:"socks5://user:pass@proxy.example.com:7159"`
 	Country  string `json:"country" form:"country" validate:"required,len=2" example:"US"`

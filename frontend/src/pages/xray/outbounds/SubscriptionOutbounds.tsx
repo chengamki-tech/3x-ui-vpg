@@ -32,11 +32,12 @@ interface SubscriptionOutboundsProps {
   testMode: OutboundTestMode;
   isMobile: boolean;
   onTestSubscription: (outbound: Record<string, unknown>, mode: string) => void;
+  title?: string;
+  description?: string;
 }
 
-// Read-only view of outbounds imported from active subscriptions. They are not
-// part of the editable template (so no edit/delete/move), but traffic is matched
-// by tag and they can be latency-tested via the same backend endpoint.
+// Read-only view of runtime-merged outbounds (subscriptions or gateways). They are
+// not part of the editable template, but traffic and latency tests match by tag.
 export default function SubscriptionOutbounds({
   subscriptionOutbounds,
   outboundsTraffic,
@@ -44,6 +45,8 @@ export default function SubscriptionOutbounds({
   testMode,
   isMobile,
   onTestSubscription,
+  title,
+  description,
 }: SubscriptionOutboundsProps) {
   const { t } = useTranslation();
 
@@ -137,9 +140,11 @@ export default function SubscriptionOutbounds({
   const header = (
     <div className="subscription-outbounds-head">
       <div className="subscription-outbounds-title">
-        {t('pages.xray.outboundSub.fromSubsTitle')}
+        {title ?? t('pages.xray.outboundSub.fromSubsTitle')}
       </div>
-      <div className="subscription-outbounds-desc">{t('pages.xray.outboundSub.fromSubsDesc')}</div>
+      <div className="subscription-outbounds-desc">
+        {description ?? t('pages.xray.outboundSub.fromSubsDesc')}
+      </div>
     </div>
   );
 

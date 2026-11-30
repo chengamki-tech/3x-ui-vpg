@@ -9,6 +9,7 @@ import { GeoTokenInput } from '@/components/geodata';
 import { FormField } from '@/components/form/rhf';
 import { useClientOptions } from '@/api/queries/useClientOptions';
 import { useInboundOptions } from '@/api/queries/useInboundOptions';
+import { groupOutboundTagsByGatewayCountry } from '@/lib/xray/gateway-tags';
 import { RuleFormSchema, type RuleFormValues } from '@/schemas/xray';
 import { buildRemarkByTag, formatInboundTag, isApiRule } from './helpers';
 
@@ -167,6 +168,19 @@ export default function RuleFormModal({
     }
     onConfirm(out);
   }
+
+  const outboundSelectOptions = useMemo(() => {
+    const { regular, byCountry } = groupOutboundTagsByGatewayCountry(outboundTags);
+    const base = regular.map((tag) => ({ value: tag, label: tag || '(none)' }));
+    if (byCountry.length === 0) return base;
+    return [
+      ...base,
+      ...byCountry.map(({ country, tags }) => ({
+        label: t('pages.xray.ruleForm.gatewayCountryGroup', { country }),
+        options: tags.map((tag) => ({ value: tag, label: tag })),
+      })),
+    ];
+  }, [outboundTags, t]);
 
   const title = isEdit
     ? `${t('edit')} ${t('pages.xray.Routings')}`
@@ -334,7 +348,7 @@ export default function RuleFormModal({
           </FormField>
 
           <FormField name="outboundTag" label={t('pages.xray.ruleForm.outboundTag')}>
-            <Select options={outboundTags.map((tag) => ({ value: tag, label: tag || '(none)' }))} />
+            <Select showSearch options={outboundSelectOptions} />
           </FormField>
 
           <FormField
