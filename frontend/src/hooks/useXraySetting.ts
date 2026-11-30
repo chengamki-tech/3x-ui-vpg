@@ -80,6 +80,7 @@ export interface UseXraySettingResult {
   subscriptionOutboundTags: string[];
   gatewayOutbounds: unknown[];
   gatewayOutboundTags: string[];
+  gatewayBalancerTags: string[];
   outboundsTraffic: OutboundTrafficRow[];
   outboundTestStates: Record<number, OutboundTestState>;
   subscriptionTestStates: Record<string, OutboundTestState>;
@@ -163,6 +164,7 @@ export function useXraySetting(): UseXraySettingResult {
   const subscriptionOutboundTags = useMemo(() => config?.subscriptionOutboundTags || [], [config]);
   const gatewayOutbounds = useMemo<unknown[]>(() => config?.gatewayOutbounds || [], [config]);
   const gatewayOutboundTags = useMemo(() => config?.gatewayOutboundTags || [], [config]);
+  const gatewayBalancerTags = useMemo(() => config?.gatewayBalancerTags || [], [config]);
   const [outboundTestStates, setOutboundTestStates] = useState<Record<number, OutboundTestState>>(
     {},
   );
@@ -525,6 +527,7 @@ export function useXraySetting(): UseXraySettingResult {
       subscriptionOutboundTags,
       gatewayOutbounds,
       gatewayOutboundTags,
+      gatewayBalancerTags,
       outboundsTraffic,
       outboundTestStates,
       subscriptionTestStates,
@@ -555,6 +558,7 @@ export function useXraySetting(): UseXraySettingResult {
       subscriptionOutboundTags,
       gatewayOutbounds,
       gatewayOutboundTags,
+      gatewayBalancerTags,
       outboundsTraffic,
       outboundTestStates,
       subscriptionTestStates,

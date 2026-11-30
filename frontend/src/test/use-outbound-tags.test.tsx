@@ -23,6 +23,7 @@ function mockConfig() {
       ],
     },
     gatewayOutboundTags: ['gw-us-id-boise-01'],
+    gatewayBalancerTags: ['gw-lb-all', 'gw-lb-us'],
   };
   vi.spyOn(HttpUtil, 'post').mockResolvedValue(new Msg(true, '', JSON.stringify(payload)));
 }
@@ -43,7 +44,13 @@ describe('outbound tag pickers', () => {
     });
 
     await waitFor(() => expect(result.current.data).toBeDefined());
-    expect(result.current.data).toEqual(['direct', 'warp', 'gw-us-id-boise-01']);
+    expect(result.current.data).toEqual([
+      'direct',
+      'warp',
+      'gw-us-id-boise-01',
+      'gw-lb-all',
+      'gw-lb-us',
+    ]);
   });
 
   it('keeps the same tag in the grouped picker out of its outbound list', async () => {
@@ -55,6 +62,7 @@ describe('outbound tag pickers', () => {
 
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(result.current.data?.outbounds).toEqual(['direct', 'warp', 'gw-us-id-boise-01']);
+    expect(result.current.data?.balancers).toEqual(['gw-lb-all', 'gw-lb-us']);
   });
 
   it('offers every tag when the caller does not exclude blocks', async () => {
@@ -63,6 +71,13 @@ describe('outbound tag pickers', () => {
     const { result } = renderHook(() => useOutboundTags(), { wrapper: wrapperFor() });
 
     await waitFor(() => expect(result.current.data).toBeDefined());
-    expect(result.current.data).toEqual(['direct', 'blocked', 'warp', 'gw-us-id-boise-01']);
+    expect(result.current.data).toEqual([
+      'direct',
+      'blocked',
+      'warp',
+      'gw-us-id-boise-01',
+      'gw-lb-all',
+      'gw-lb-us',
+    ]);
   });
 });

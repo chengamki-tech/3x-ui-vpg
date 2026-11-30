@@ -245,7 +245,8 @@ func (s *SubJsonService) GetJson(subId string, host string, alwaysReturnArray bo
 	if err := subReq.validateWireguardDevice(); err != nil {
 		return "", "", err
 	}
-	entries = s.appendBalancerEntries(entries, hidden, balancers)
+	gatewayProxies := parsedGatewayOutbounds(externalLinks)
+	entries = s.appendBalancerEntries(entries, hidden, balancers, gatewayProxies)
 
 	// Inbounds arrive sorted by (sub_sort_index, id); balancers interleave by
 	// the same key and, on an equal number, follow the inbound group.
@@ -278,6 +279,11 @@ func (s *SubJsonService) GetJson(subId string, host string, alwaysReturnArray bo
 	}
 	for _, entry := range entries {
 		configArray = append(configArray, entry.configs...)
+	}
+	if len(gatewayProxies) > 1 && !hasGatewaySubBalancer(balancers) {
+		if autoDoc := s.buildGatewayAutoBalancerConfig(gatewayProxies); autoDoc != nil {
+			configArray = append(configArray, autoDoc)
+		}
 	}
 	for _, ext := range externalLinks {
 		if ext.Enable {
@@ -507,9 +513,38 @@ func selectsPresentBalancer(inboundIds []int, sources []subConfigEntry) bool {
 	return false
 }
 
+func parsedGatewayOutbounds(externalLinks []externalLinkEntry) []map[string]any {
+	var out []map[string]any
+	for _, ext := range externalLinks {
+		if ext.Kind != gatewayLinkKind || !ext.Active {
+			continue
+		}
+		for _, el := range expandEntry(ext) {
+			raw := parsedExternalOutbound(el.Link)
+			if raw == nil {
+				continue
+			}
+			var ob map[string]any
+			if json.Unmarshal(raw, &ob) == nil && ob != nil {
+				out = append(out, ob)
+			}
+		}
+	}
+	return out
+}
+
+func hasGatewaySubBalancer(balancers []model.SubBalancer) bool {
+	for i := range balancers {
+		if balancers[i].IncludeGateways {
+			return true
+		}
+	}
+	return false
+}
+
 // appendBalancerEntries appends one entry per balancer that has at least one member outbound
-// among the inbound entries; hidden inbounds' entries are members but never output themselves.
-func (s *SubJsonService) appendBalancerEntries(entries, hidden []subConfigEntry, balancers []model.SubBalancer) []subConfigEntry {
+// among the inbound entries (or gateway exits when IncludeGateways is set).
+func (s *SubJsonService) appendBalancerEntries(entries, hidden []subConfigEntry, balancers []model.SubBalancer, gatewayProxies []map[string]any) []subConfigEntry {
 	if len(balancers) == 0 {
 		return entries
 	}
@@ -528,7 +563,7 @@ func (s *SubJsonService) appendBalancerEntries(entries, hidden []subConfigEntry,
 		}
 	}
 	for i := range balancers {
-		config := s.buildBalancerConfig(&balancers[i], sources, entryProxies)
+		config := s.buildBalancerConfigWithGateways(&balancers[i], sources, entryProxies, gatewayProxies)
 		if config == nil {
 			// Balancers are global, sources are this subscriber's: an empty
 			// intersection is normal, only a present-but-memberless one warns.
@@ -619,58 +654,99 @@ func leastLoadCosts(balancer *model.SubBalancer, members []balMember) []any {
 	return costs
 }
 
+func uniqueRetaggedOutbound(outbound map[string]any, prefix string, usedTags map[string]bool, nextSuffix map[string]int) (string, json_util.RawMessage, bool) {
+	protocol, _ := outbound["protocol"].(string)
+	base := prefix + balancerMemberSuffix(protocol)
+	tag := base
+	suffix := max(nextSuffix[base], 2)
+	for ; usedTags[tag]; suffix++ {
+		tag = fmt.Sprintf("%s-%d", base, suffix)
+	}
+	nextSuffix[base] = suffix
+	usedTags[tag] = true
+	member := maps.Clone(outbound)
+	member["tag"] = tag
+	raw, err := json.MarshalIndent(member, "", "  ")
+	if err != nil {
+		return "", nil, false
+	}
+	return tag, raw, true
+}
+
 // buildBalancerConfig assembles the balancer profile: members retagged under a
 // per-balancer prefix, a routing.balancers entry, and (for leastPing/leastLoad) an observatory.
 func (s *SubJsonService) buildBalancerConfig(balancer *model.SubBalancer, entries []subConfigEntry, entryProxies [][]map[string]any) json_util.RawMessage {
+	return s.buildBalancerConfigWithGateways(balancer, entries, entryProxies, nil)
+}
+
+func (s *SubJsonService) buildBalancerConfigWithGateways(balancer *model.SubBalancer, entries []subConfigEntry, entryProxies [][]map[string]any, gatewayProxies []map[string]any) json_util.RawMessage {
 	prefix := fmt.Sprintf("bal-%d-", balancer.Id)
 	usedTags := make(map[string]bool)
-	// Next suffix to try per base: tags are only ever added, so every lower one
-	// is taken and resuming there keeps a node-sized member list linear.
 	nextSuffix := make(map[string]int)
 	var proxies []json_util.RawMessage
-	// Members in emission order with their owning inbound, so costs[] can
-	// reference the exact retagged tags assigned here.
 	var members []balMember
 	var firstTag string
-	// entryProxies is the pre-extracted proxy outbounds per entry; kind!=0 rows
-	// have none. Clone before retagging so the cached map stays reusable.
 	for i, entry := range entries {
 		if entry.kind != 0 || !slices.Contains(balancer.InboundIds, entry.id) {
 			continue
 		}
 		for _, outbound := range entryProxies[i] {
-			protocol, _ := outbound["protocol"].(string)
-			base := prefix + balancerMemberSuffix(protocol)
-			tag := base
-			suffix := max(nextSuffix[base], 2)
-			for ; usedTags[tag]; suffix++ {
-				tag = fmt.Sprintf("%s-%d", base, suffix)
+			tag, raw, ok := uniqueRetaggedOutbound(outbound, prefix, usedTags, nextSuffix)
+			if !ok {
+				continue
 			}
-			nextSuffix[base] = suffix
-			usedTags[tag] = true
-			member := maps.Clone(outbound)
-			member["tag"] = tag
-			if raw, err := json.MarshalIndent(member, "", "  "); err == nil {
-				members = append(members, balMember{tag: tag, inboundId: entry.id})
-				if firstTag == "" {
-					firstTag = tag
-				}
-				proxies = append(proxies, raw)
+			members = append(members, balMember{tag: tag, inboundId: entry.id})
+			if firstTag == "" {
+				firstTag = tag
 			}
+			proxies = append(proxies, raw)
+		}
+	}
+	if balancer.IncludeGateways {
+		for _, outbound := range gatewayProxies {
+			tag, raw, ok := uniqueRetaggedOutbound(outbound, prefix, usedTags, nextSuffix)
+			if !ok {
+				continue
+			}
+			if firstTag == "" {
+				firstTag = tag
+			}
+			proxies = append(proxies, raw)
 		}
 	}
 	if len(proxies) == 0 {
 		return nil
 	}
+	return s.assembleBalancerDoc(balancer.Remark, balancer.Strategy, prefix, firstTag, leastLoadCosts(balancer, members), proxies)
+}
 
+func (s *SubJsonService) buildGatewayAutoBalancerConfig(gatewayProxies []map[string]any) json_util.RawMessage {
+	const prefix = "gw-sub-"
+	usedTags := make(map[string]bool)
+	nextSuffix := make(map[string]int)
+	var proxies []json_util.RawMessage
+	var firstTag string
+	for _, outbound := range gatewayProxies {
+		tag, raw, ok := uniqueRetaggedOutbound(outbound, prefix, usedTags, nextSuffix)
+		if !ok {
+			continue
+		}
+		if firstTag == "" {
+			firstTag = tag
+		}
+		proxies = append(proxies, raw)
+	}
+	if len(proxies) < 2 {
+		return nil
+	}
+	return s.assembleBalancerDoc("Gateways", "leastPing", prefix, firstTag, nil, proxies)
+}
+
+func (s *SubJsonService) assembleBalancerDoc(remark, strategy, prefix, firstTag string, costs []any, proxies []json_util.RawMessage) json_util.RawMessage {
 	outbounds := append([]json_util.RawMessage{}, proxies...)
 	outbounds = append(outbounds, s.defaultOutbounds...)
 
-	// One template per document: two resolves could straddle a profile refresh
-	// and pair this document's dns with the other revision's routing.
 	template := s.bakedTemplate()
-	// Clone the shared routing subtree (and each rule map) before pointing
-	// rules at the balancer.
 	baseRouting, _ := template["routing"].(map[string]any)
 	routing := make(map[string]any, len(baseRouting)+1)
 	maps.Copy(routing, baseRouting)
@@ -690,9 +766,9 @@ func (s *SubJsonService) buildBalancerConfig(balancer *model.SubBalancer, entrie
 		rules = append(rules, ruleMap)
 	}
 	routing["rules"] = rules
-	isObservatory := balancer.Strategy == "leastPing" || balancer.Strategy == "leastLoad"
-	strategyEntry := map[string]any{"type": balancer.Strategy}
-	if costs := leastLoadCosts(balancer, members); costs != nil {
+	isObservatory := strategy == "leastPing" || strategy == "leastLoad"
+	strategyEntry := map[string]any{"type": strategy}
+	if costs != nil {
 		strategyEntry["settings"] = map[string]any{"costs": costs}
 	}
 	balancerEntry := map[string]any{
@@ -701,8 +777,6 @@ func (s *SubJsonService) buildBalancerConfig(balancer *model.SubBalancer, entrie
 		"strategy": strategyEntry,
 	}
 	if isObservatory && firstTag != "" {
-		// With all probes failing, route to the first member instead of
-		// failing dispatch.
 		balancerEntry["fallbackTag"] = firstTag
 	}
 	routing["balancers"] = []any{balancerEntry}
@@ -710,10 +784,8 @@ func (s *SubJsonService) buildBalancerConfig(balancer *model.SubBalancer, entrie
 	newConfigJson := make(map[string]any, len(template)+2)
 	maps.Copy(newConfigJson, template)
 	newConfigJson["outbounds"] = outbounds
-	newConfigJson["remarks"] = balancer.Remark
+	newConfigJson["remarks"] = remark
 	newConfigJson["routing"] = routing
-	// leastPing/leastLoad require a burst observatory (Xray refuses to start
-	// them without one); fallbackTag above covers the probe-outage case.
 	if isObservatory {
 		newConfigJson["burstObservatory"] = s.balancerObservatory(prefix)
 	}

@@ -59,3 +59,36 @@ func TestGatewayJobColumnsAreAddedToExistingTables(t *testing.T) {
 		t.Errorf("migrated gateway = %+v, want the old row kept with no recorded failure", gateway)
 	}
 }
+
+func TestSubBalancerIncludeGatewaysColumnIsAddedToExistingTable(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x-ui.db")
+	legacy, err := gorm.Open(sqlite.Open(path), &gorm.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ddl := range []string{
+		"CREATE TABLE sub_balancers (id INTEGER PRIMARY KEY, remark TEXT, strategy TEXT, inbound_ids TEXT, member_weights TEXT, sort_order INTEGER, enabled NUMERIC, created_at INTEGER, updated_at INTEGER)",
+		"INSERT INTO sub_balancers (id, remark, strategy, inbound_ids, sort_order, enabled) VALUES (1, 'agg', 'random', '[1]', 1, 1)",
+	} {
+		if err := legacy.Exec(ddl).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	handle, err := legacy.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = handle.Close()
+	if err := InitDB(path); err != nil {
+		t.Fatalf("InitDB over legacy sub_balancers: %v", err)
+	}
+	t.Cleanup(func() { _ = CloseDB() })
+
+	var bal model.SubBalancer
+	if err := db.First(&bal, 1).Error; err != nil {
+		t.Fatalf("load migrated sub_balancer: %v", err)
+	}
+	if bal.Remark != "agg" || bal.IncludeGateways {
+		t.Errorf("migrated sub_balancer = %+v, want IncludeGateways=false", bal)
+	}
+}

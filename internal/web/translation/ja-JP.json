@@ -1895,7 +1895,10 @@
           "httpMethod": "HTTP メソッド",
           "httpMethodDesc": "プローブ要求に使う HTTP メソッド。",
           "note": "leastPing/leastLoad バランサーは常に burstObservatory を持ちます。このスイッチはプローブパラメータをカスタマイズします — オフにすると組み込みのデフォルトを使います。変更はパネルの再起動後に反映されます。"
-        }
+        },
+        "includeGateways": "ゲートウェイ出口を含める",
+        "includeGatewaysHelp": "選択したインバウンドに加えて、ユーザーの有効なゲートウェイ出口もこのバランサーに集約します。",
+        "gatewaysMember": "ゲートウェイ"
       },
       "subCalendarExpireInclusive": "Month-end subscription expiry display",
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",

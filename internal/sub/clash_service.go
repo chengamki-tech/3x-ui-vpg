@@ -123,6 +123,7 @@ func (s *SubClashService) getClash(subId string, host string, legacy bool) (stri
 	if err := subReq.validateWireguardDevice(); err != nil {
 		return "", "", err
 	}
+	gatewayIdx := make(map[int]bool)
 	for _, ext := range externalLinks {
 		if ext.Enable {
 			hasEnabledClient = true
@@ -140,6 +141,9 @@ func (s *SubClashService) getClash(subId string, host string, legacy bool) (stri
 				name = ext.Email
 			}
 			if proxy := s.clashProxyFromExternal(el.Link, name); proxy != nil {
+				if ext.Kind == gatewayLinkKind {
+					gatewayIdx[len(proxies)] = true
+				}
 				proxies = append(proxies, proxy)
 			}
 		}
@@ -150,6 +154,7 @@ func (s *SubClashService) getClash(subId string, host string, legacy bool) (stri
 	}
 	if legacy {
 		proxies = legacyClashProxies(proxies)
+		gatewayIdx = nil
 		if len(proxies) == 0 {
 			return "", "", errNoLegacyClashProxies
 		}
@@ -168,8 +173,14 @@ func (s *SubClashService) getClash(subId string, host string, legacy bool) (stri
 		dummyProxy := (statusNode{remark: remark}).clashProxy()
 		if mode == infoNodeExpired || mode == infoNodeDepleted {
 			proxies = []map[string]any{dummyProxy}
+			gatewayIdx = nil
 		} else {
 			proxies = append([]map[string]any{dummyProxy}, proxies...)
+			shifted := make(map[int]bool, len(gatewayIdx))
+			for idx := range gatewayIdx {
+				shifted[idx+1] = true
+			}
+			gatewayIdx = shifted
 		}
 	}
 
@@ -177,7 +188,7 @@ func (s *SubClashService) getClash(subId string, host string, legacy bool) (stri
 		return "", header, nil
 	}
 
-	config := newClashConfig(proxies, true)
+	config := newClashConfigWithGateways(proxies, gatewayIdx, true)
 
 	// Custom Clash routing can inject Mihomo-only groups, rules, providers or a
 	// top-level proxies key — exactly what the legacy filter just removed.
@@ -203,28 +214,52 @@ func (s *SubClashService) getClash(subId string, host string, legacy bool) (stri
 }
 
 func newClashConfig(proxies []map[string]any, allowDirect bool) map[string]any {
+	return newClashConfigWithGateways(proxies, nil, allowDirect)
+}
+
+func newClashConfigWithGateways(proxies []map[string]any, gatewayIdx map[int]bool, allowDirect bool) map[string]any {
 	ensureUniqueProxyNames(proxies)
-	proxyNames := make([]string, 0, len(proxies)+1)
-	for _, proxy := range proxies {
+	proxyNames := make([]string, 0, len(proxies)+2)
+	gatewayNames := make([]string, 0, len(gatewayIdx))
+	for i, proxy := range proxies {
 		if isDummyProxy(proxy) && len(proxies) > 1 {
 			continue
 		}
 		if name, ok := proxy["name"].(string); ok && name != "" {
 			proxyNames = append(proxyNames, name)
+			if gatewayIdx[i] {
+				gatewayNames = append(gatewayNames, name)
+			}
 		}
 	}
+	groups := make([]map[string]any, 0, 2)
+	selectProxies := proxyNames
+	if len(gatewayNames) > 0 {
+		selectProxies = append([]string{"Gateways"}, proxyNames...)
+	}
 	if allowDirect {
-		proxyNames = append(proxyNames, "DIRECT")
+		selectProxies = append(selectProxies, "DIRECT")
+	}
+	groups = append(groups, map[string]any{
+		"name":    "PROXY",
+		"type":    "select",
+		"proxies": selectProxies,
+	})
+	if len(gatewayNames) > 0 {
+		groups = append(groups, map[string]any{
+			"name":      "Gateways",
+			"type":      "url-test",
+			"url":       "https://www.gstatic.com/generate_204",
+			"interval":  300,
+			"tolerance": 50,
+			"proxies":   gatewayNames,
+		})
 	}
 
 	config := map[string]any{
-		"proxies": proxies,
-		"proxy-groups": []map[string]any{{
-			"name":    "PROXY",
-			"type":    "select",
-			"proxies": proxyNames,
-		}},
-		"rules": []string{"MATCH,PROXY"},
+		"proxies":      proxies,
+		"proxy-groups": groups,
+		"rules":        []string{"MATCH,PROXY"},
 	}
 
 	if !allowDirect {

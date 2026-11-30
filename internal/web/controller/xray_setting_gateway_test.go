@@ -58,6 +58,7 @@ func TestXraySettingListsGatewayOutbounds(t *testing.T) {
 			Protocol string `json:"protocol"`
 		} `json:"gatewayOutbounds"`
 		GatewayOutboundTags []string `json:"gatewayOutboundTags"`
+		GatewayBalancerTags []string `json:"gatewayBalancerTags"`
 	}
 	if err := json.Unmarshal([]byte(envelope.Obj), &payload); err != nil {
 		t.Fatalf("decode obj: %v", err)
@@ -67,5 +68,8 @@ func TestXraySettingListsGatewayOutbounds(t *testing.T) {
 	}
 	if len(payload.GatewayOutboundTags) != 1 || payload.GatewayOutboundTags[0] != "gw-us-ca-san-diego-01" {
 		t.Errorf("gatewayOutboundTags = %v, want [gw-us-ca-san-diego-01]", payload.GatewayOutboundTags)
+	}
+	if len(payload.GatewayBalancerTags) != 2 || payload.GatewayBalancerTags[0] != "gw-lb-all" || payload.GatewayBalancerTags[1] != "gw-lb-us" {
+		t.Errorf("gatewayBalancerTags = %v, want [gw-lb-all gw-lb-us]", payload.GatewayBalancerTags)
 	}
 }

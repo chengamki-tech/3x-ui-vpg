@@ -100,3 +100,15 @@ func TestSubBalancerController_UpdatePreservesEnabledWhenAbsent(t *testing.T) {
 		t.Fatalf("enabled=true -> %v, want true", bal["enabled"])
 	}
 }
+
+func TestSubBalancerController_IncludeGatewaysAllowsEmptyInbounds(t *testing.T) {
+	router := setupSubBalancerRouter(t)
+	resp := subBalancerPost(t, router, "/panel/api/sub-balancers", "remark=gw-only&strategy=leastPing&sortOrder=1&includeGateways=true")
+	if !strings.Contains(resp.Body.String(), `"success":true`) {
+		t.Fatalf("create gateway-only balancer: %s", resp.Body.String())
+	}
+	bal := responseObj(t, resp.Body.String())["obj"].(map[string]any)
+	if bal["includeGateways"] != true {
+		t.Fatalf("includeGateways = %v, want true", bal["includeGateways"])
+	}
+}

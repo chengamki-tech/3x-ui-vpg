@@ -35,8 +35,8 @@ func (s *SubBalancerService) validate(b *model.SubBalancer) error {
 	if _, ok := subBalancerStrategies[b.Strategy]; !ok {
 		return common.NewError("invalid balancer strategy:", b.Strategy)
 	}
-	if len(b.InboundIds) == 0 {
-		return common.NewError("balancer must select at least one inbound")
+	if len(b.InboundIds) == 0 && !b.IncludeGateways {
+		return common.NewError("balancer must select at least one inbound or include gateways")
 	}
 	if err := s.validateWeights(b); err != nil {
 		return err
@@ -113,6 +113,7 @@ func (s *SubBalancerService) Update(id int, balancer *model.SubBalancer, enabled
 	current.Remark = balancer.Remark
 	current.Strategy = balancer.Strategy
 	current.InboundIds = balancer.InboundIds
+	current.IncludeGateways = balancer.IncludeGateways
 	current.MemberWeights = balancer.MemberWeights
 	current.SortOrder = balancer.SortOrder
 	if enabled != nil {

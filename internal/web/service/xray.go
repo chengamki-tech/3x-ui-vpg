@@ -454,6 +454,11 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 	} else {
 		mergeSubscriptionOutbounds(xrayConfig, nil, gatewayOutbounds)
 	}
+	if gwBalancers, _, err := GatewayBalancersInfo(); err != nil {
+		logger.Warning("gateway balancers left out of the Xray routing:", err)
+	} else {
+		mergeGatewayBalancers(xrayConfig, gwBalancers)
+	}
 
 	// Route opted-in local mtproto inbounds through the core's router. Each one
 	// gets a loopback SOCKS bridge — tagged with the inbound's own tag so it is

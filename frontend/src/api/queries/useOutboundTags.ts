@@ -36,6 +36,9 @@ export function useOutboundTags(opts?: { excludeBlackhole?: boolean }) {
       for (const b of balancers ?? []) {
         if (b?.tag) tags.add(b.tag);
       }
+      for (const b of data?.gatewayBalancerTags ?? []) {
+        if (b) tags.add(b);
+      }
       return [...tags];
     },
   });
@@ -75,6 +78,9 @@ export function useOutboundTagGroups(opts?: { excludeBlackhole?: boolean }) {
       )?.balancers;
       for (const b of bal ?? []) {
         if (b?.tag && !outbounds.has(b.tag)) balancers.push(b.tag);
+      }
+      for (const b of data?.gatewayBalancerTags ?? []) {
+        if (b && !outbounds.has(b) && !balancers.includes(b)) balancers.push(b);
       }
       return { outbounds: [...outbounds], balancers };
     },

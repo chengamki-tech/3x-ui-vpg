@@ -84,10 +84,48 @@ func TestSubscriptionServesTheClientsGatewayExits(t *testing.T) {
 	if err != nil || !strings.Contains(jsonOut, `"address": "gw.example.com"`) || !strings.Contains(jsonOut, "US-CA-San-Diego-01-VLESS") {
 		t.Errorf("GetJson = %.300q, %v; want the gateway exits as outbounds", jsonOut, err)
 	}
+	// Multiple gateway exits auto-aggregate into a "Gateways" balancer doc in JSON.
+	if !strings.Contains(jsonOut, `"remarks": "Gateways"`) || !strings.Contains(jsonOut, `"gw-sub-"`) {
+		t.Errorf("GetJson missing auto-aggregated Gateways balancer:\n%s", jsonOut)
+	}
 
 	clash, _, err := NewSubClashService(false, "", false, NewSubService("")).GetClash("alice-sub", "sub.example.com")
 	if err != nil || !strings.Contains(clash, "US-CA-San-Diego-01-Hysteria2") {
 		t.Errorf("GetClash = %q, %v; want the gateway exits as proxies", clash, err)
+	}
+	if !strings.Contains(clash, "name: Gateways") || !strings.Contains(clash, "type: url-test") {
+		t.Errorf("GetClash missing aggregated Gateways url-test group:\n%s", clash)
+	}
+}
+
+// A SubBalancer with IncludeGateways=true combines accelerated panel inbounds
+// and the subscriber's gateway exits into a single Xray balancer config.
+func TestSubscriptionBalancerAggregatesInboundsAndGateways(t *testing.T) {
+	initSubDB(t)
+	startGatewayBridge(t, map[string][]string{"alice@x": {gwVless, gwHy2}})
+	if err := database.GetDB().Create(&model.Gateway{Country: "US", Sources: "socks5", TargetExits: 1, Enable: true}).Error; err != nil {
+		t.Fatalf("seed gateway: %v", err)
+	}
+	inb := seedSubInbound(t, "alice-sub", "accel-node", 4801, 1, wsTLSStream)
+	if err := database.GetDB().Create(&model.ClientRecord{Email: "alice@x", SubID: "alice-sub", UUID: "bf000d23-0752-40b4-affe-68f7707a9661", Enable: true}).Error; err != nil {
+		t.Fatalf("seed gateway client record: %v", err)
+	}
+	seedSubBalancer(t, &model.SubBalancer{
+		Remark: "VIP-Aggregate", Strategy: "leastPing", InboundIds: []int{inb.Id}, IncludeGateways: true, SortOrder: 1, Enabled: true,
+	})
+
+	jsonOut, _, err := NewSubJsonService("", "", "", "", NewSubService("")).GetJson("alice-sub", "sub.example.com", true)
+	if err != nil {
+		t.Fatalf("GetJson: %v", err)
+	}
+	docs := parseSubJsonDocs(t, jsonOut)
+	agg := findDocByRemarks(docs, "VIP-Aggregate")
+	if agg == nil {
+		t.Fatalf("VIP-Aggregate balancer doc missing:\n%s", jsonOut)
+	}
+	tags := docOutboundTags(agg)
+	if strings.Join(tags, ",") != "bal-1-vless,bal-1-vless-2,bal-1-hysteria,direct,block" {
+		t.Fatalf("aggregated outbound tags = %v, want panel inbound + gateway VLESS + gateway Hysteria2", tags)
 	}
 }
 

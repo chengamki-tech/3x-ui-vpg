@@ -1895,7 +1895,10 @@
           "httpMethod": "HTTP 方法",
           "httpMethodDesc": "探活请求使用的 HTTP 方法。",
           "note": "leastPing/leastLoad 均衡器始终带有 burstObservatory。此开关自定义其探活参数 — 关闭以使用内置默认值。更改在面板重启后生效。"
-        }
+        },
+        "includeGateways": "包含网关出口",
+        "includeGatewaysHelp": "将该订阅用户的所有活跃网关出口与已选入站节点一起聚合到此负载均衡配置中。",
+        "gatewaysMember": "网关出口"
       },
       "subCalendarExpireInclusive": "订阅到期日期显示为月底",
       "subCalendarExpireInclusiveDesc": "默认关闭。对于按每月 1 日续期、且到期时间为面板时区午夜的客户端，订阅到期时间报告为上月最后一秒。真实截止时间和续期不变。客户端使用自身时区，可能提前一秒显示过期。",

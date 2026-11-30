@@ -110,6 +110,14 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
           const tag = (b as Record<string, unknown>).tag;
           if (typeof tag === 'string' && tag && !tags.has(tag)) balancerTags.push(tag);
         }
+        const gwBalTags = Array.isArray(payload.gatewayBalancerTags)
+          ? payload.gatewayBalancerTags
+          : [];
+        for (const tag of gwBalTags) {
+          if (typeof tag === 'string' && tag && !tags.has(tag) && !balancerTags.includes(tag)) {
+            balancerTags.push(tag);
+          }
+        }
         setOutboundTagList([...tags]);
         setBalancerTagList(balancerTags);
       } catch {

@@ -69,6 +69,7 @@ export default function XrayPage() {
     subscriptionOutboundTags,
     gatewayOutbounds,
     gatewayOutboundTags,
+    gatewayBalancerTags,
     outboundsTraffic,
     outboundTestStates,
     subscriptionTestStates,
@@ -233,6 +234,7 @@ export default function XrayPage() {
             clientReverseTags={clientReverseTags}
             subscriptionOutboundTags={subscriptionOutboundTags}
             gatewayOutboundTags={gatewayOutboundTags}
+            gatewayBalancerTags={gatewayBalancerTags}
             isMobile={isMobile}
           />
         );
@@ -269,6 +271,7 @@ export default function XrayPage() {
             clientReverseTags={clientReverseTags}
             subscriptionOutboundTags={subscriptionOutboundTags}
             gatewayOutboundTags={gatewayOutboundTags}
+            gatewayBalancerTags={gatewayBalancerTags}
             isMobile={isMobile}
           />
         );

@@ -17,6 +17,7 @@ function xrayPayload(overrides: Record<string, unknown> = {}) {
     subscriptionOutboundTags: [],
     gatewayOutbounds: [],
     gatewayOutboundTags: [],
+    gatewayBalancerTags: [],
     ...overrides,
   };
 }
@@ -150,6 +151,7 @@ describe('useXraySetting', () => {
     const payload = xrayPayload({
       gatewayOutbounds: [gwOutbound],
       gatewayOutboundTags: ['gw-us-ca-san-diego-01'],
+      gatewayBalancerTags: ['gw-lb-all', 'gw-lb-us'],
     });
     const testedTags: string[] = [];
     vi.spyOn(HttpUtil, 'post').mockImplementation(async (url, data) => {
@@ -169,6 +171,7 @@ describe('useXraySetting', () => {
     await waitFor(() => expect(result.current.fetched).toBe(true));
     expect(result.current.gatewayOutbounds).toEqual([gwOutbound]);
     expect(result.current.gatewayOutboundTags).toEqual(['gw-us-ca-san-diego-01']);
+    expect(result.current.gatewayBalancerTags).toEqual(['gw-lb-all', 'gw-lb-us']);
 
     await act(async () => {
       await result.current.testAllOutbounds('tcp');

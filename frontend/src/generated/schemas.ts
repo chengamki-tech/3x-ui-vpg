@@ -5973,6 +5973,11 @@ export const SCHEMAS: Record<string, unknown> = {
         },
         "type": "array"
       },
+      "includeGateways": {
+        "description": "IncludeGateways aggregates the subscriber's active gateway exits into this\nbalancer alongside (or instead of) the selected panel inbounds.",
+        "example": false,
+        "type": "boolean"
+      },
       "memberWeights": {
         "additionalProperties": {
           "type": "number"
@@ -6011,6 +6016,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "enabled",
       "id",
       "inboundIds",
+      "includeGateways",
       "remark",
       "sortOrder",
       "strategy",
@@ -6072,6 +6078,11 @@ export const SCHEMAS: Record<string, unknown> = {
         },
         "type": "array"
       },
+      "includeGateways": {
+        "description": "IncludeGateways aggregates the subscriber's active gateway exits into this\nbalancer alongside (or instead of) the selected panel inbounds.",
+        "example": false,
+        "type": "boolean"
+      },
       "memberWeights": {
         "additionalProperties": {
           "type": "number"
@@ -6116,6 +6127,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "enabled",
       "id",
       "inboundIds",
+      "includeGateways",
       "problems",
       "remark",
       "sortOrder",

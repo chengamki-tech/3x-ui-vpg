@@ -109,6 +109,7 @@ describe('SubBalancerFormModal', () => {
       remark: 'auto',
       strategy: 'random',
       inboundIds: [1],
+      includeGateways: false,
       sortOrder: 1,
       enabled: true,
     });
@@ -130,6 +131,7 @@ describe('SubBalancerFormModal', () => {
       remark: 'existing',
       strategy: 'leastPing',
       inboundIds: [2],
+      includeGateways: false,
       sortOrder: 3,
       enabled: false,
     });
@@ -187,6 +189,24 @@ describe('SubBalancerFormModal', () => {
       remark: 'plain',
       strategy: 'random',
       inboundIds: [1],
+      includeGateways: false,
+      sortOrder: 1,
+      enabled: true,
+    });
+  });
+
+  it('allows saving with no inbounds when includeGateways is enabled', async () => {
+    const { onConfirm } = renderModal(null);
+    fireEvent.change(remarkInput(), { target: { value: 'gw-only' } });
+    const switches = document.querySelectorAll('.ant-modal button[role="switch"]');
+    fireEvent.click(switches[0]);
+    fireEvent.click(primaryButton());
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
+    expect(onConfirm).toHaveBeenCalledWith({
+      remark: 'gw-only',
+      strategy: 'random',
+      inboundIds: [],
+      includeGateways: true,
       sortOrder: 1,
       enabled: true,
     });

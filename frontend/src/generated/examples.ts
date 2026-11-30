@@ -1540,6 +1540,7 @@ export const EXAMPLES: Record<string, unknown> = {
       1,
       3
     ],
+    "includeGateways": false,
     "memberWeights": {},
     "remark": "auto-fastest",
     "sortOrder": 1,
@@ -1562,6 +1563,7 @@ export const EXAMPLES: Record<string, unknown> = {
       1,
       3
     ],
+    "includeGateways": false,
     "memberWeights": {},
     "problems": [
       {

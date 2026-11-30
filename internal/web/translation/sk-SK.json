@@ -2016,7 +2016,10 @@
           "httpMethod": "Metóda HTTP",
           "httpMethodDesc": "Metóda požiadaviek pri meraní.",
           "note": "Vyvažovanie leastPing/leastLoad vždy obsahuje burst observatory. Tento prepínač umožní vlastné parametre merania. Vypnutý použije vstavané hodnoty. Zmeny sa použijú po reštarte panelu."
-        }
+        },
+        "includeGateways": "Include gateway exits",
+        "includeGatewaysHelp": "Aggregate the subscriber’s active gateway exits into this balancer alongside any selected inbounds.",
+        "gatewaysMember": "Gateways"
       },
       "subCalendarExpireInclusive": "Zobrazenie konca mesačnej platnosti v odbere",
       "subCalendarExpireInclusiveDesc": "Predvolene vypnuté. Pri obnove v 1. deň mesiaca o polnoci v pásme panelu hlási hlavička odberu ako koniec platnosti poslednú sekundu predchádzajúceho mesiaca. Skutočné ukončenie a obnovovanie sa nemení. Klienti používajú vlastné časové pásmo a môžu odber považovať za neplatný o sekundu skôr.",

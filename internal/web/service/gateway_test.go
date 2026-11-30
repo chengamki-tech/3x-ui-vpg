@@ -825,6 +825,13 @@ func TestGatewayExitsBecomeXraySocksOutbounds(t *testing.T) {
 	if err != nil || len(obs) != 1 || fmt.Sprint(tags) != "[gw-us-ca-san-diego-01]" {
 		t.Fatalf("GatewayOutboundsInfo = %d obs, tags=%v, err=%v", len(obs), tags, err)
 	}
+	bals, balTags, err := GatewayBalancersInfo()
+	if err != nil || len(bals) != 2 || fmt.Sprint(balTags) != "[gw-lb-all gw-lb-us]" {
+		t.Fatalf("GatewayBalancersInfo = %d bals, tags=%v, err=%v", len(bals), balTags, err)
+	}
+	if got := gatewayBalancersInXray(t); got != "gw-lb-all=[gw-],gw-lb-us=[gw-us]" {
+		t.Fatalf("gateway balancers in Xray config = %q, want gw-lb-all and gw-lb-us", got)
+	}
 	if err := svc.SetEnable(context.Background(), g.Id, false); err != nil {
 		t.Fatalf("disable gateway: %v", err)
 	}
@@ -837,9 +844,38 @@ func TestGatewayExitsBecomeXraySocksOutbounds(t *testing.T) {
 	if got := gatewayOutboundsInXray(t); got != "" {
 		t.Errorf("gateway outbounds after disabling = %q, want none", got)
 	}
+	if got := gatewayBalancersInXray(t); got != "" {
+		t.Errorf("gateway balancers after disabling = %q, want none", got)
+	}
 	if obs, tags, err := GatewayOutboundsInfo(); err != nil || len(obs) != 0 || len(tags) != 0 {
 		t.Errorf("GatewayOutboundsInfo after disabling = %d obs, tags=%v, err=%v", len(obs), tags, err)
 	}
+}
+
+func gatewayBalancersInXray(t *testing.T) string {
+	t.Helper()
+	cfg, err := (&XrayService{}).GetXrayConfig()
+	if err != nil {
+		t.Fatalf("GetXrayConfig: %v", err)
+	}
+	var router struct {
+		Balancers []struct {
+			Tag      string   `json:"tag"`
+			Selector []string `json:"selector"`
+		} `json:"balancers"`
+	}
+	if len(cfg.RouterConfig) > 0 {
+		if err := json.Unmarshal(cfg.RouterConfig, &router); err != nil {
+			t.Fatalf("router: %v", err)
+		}
+	}
+	var found []string
+	for _, b := range router.Balancers {
+		if strings.HasPrefix(b.Tag, GatewayBalancerTagPrefix) {
+			found = append(found, fmt.Sprintf("%s=%v", b.Tag, b.Selector))
+		}
+	}
+	return strings.Join(found, ",")
 }
 
 func gatewayOutboundsInXray(t *testing.T) string {

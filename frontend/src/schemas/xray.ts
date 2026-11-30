@@ -59,6 +59,7 @@ export const XrayConfigPayloadSchema = z
     subscriptionOutboundTags: z.array(z.string()).optional(),
     gatewayOutbounds: z.array(z.unknown()).optional(),
     gatewayOutboundTags: z.array(z.string()).optional(),
+    gatewayBalancerTags: z.array(z.string()).optional(),
     geodataSources: z.array(z.object({ url: z.string(), file: z.string() })).optional(),
   })
   .loose();

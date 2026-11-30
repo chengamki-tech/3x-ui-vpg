@@ -110,6 +110,7 @@ export default function SubscriptionBalancersTab({
       remark: balancer.remark,
       strategy: balancer.strategy,
       inboundIds: balancer.inboundIds,
+      includeGateways: balancer.includeGateways ?? false,
       memberWeights: balancer.memberWeights ?? undefined,
       sortOrder: balancer.sortOrder,
       enabled: !balancer.enabled,
@@ -162,9 +163,18 @@ export default function SubscriptionBalancersTab({
       render: (_: unknown, r: SubBalancer) => {
         const labels = r.inboundIds.map((id) => inboundLabels.get(id) ?? `#${id}`);
         return (
-          <Tooltip title={labels.join(', ')}>
-            <span>{t('pages.settings.subBalancers.inboundsCount', { count: labels.length })}</span>
-          </Tooltip>
+          <Space size={4} wrap>
+            {labels.length > 0 && (
+              <Tooltip title={labels.join(', ')}>
+                <span>
+                  {t('pages.settings.subBalancers.inboundsCount', { count: labels.length })}
+                </span>
+              </Tooltip>
+            )}
+            {r.includeGateways && (
+              <Tag color="cyan">{t('pages.settings.subBalancers.gatewaysMember')}</Tag>
+            )}
+          </Space>
         );
       },
     },

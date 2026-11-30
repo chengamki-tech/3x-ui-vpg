@@ -40,6 +40,7 @@ function initialState(balancer: SubBalancer | null): SubBalancerFormValues {
     remark: balancer?.remark ?? '',
     strategy: balancer?.strategy ?? 'random',
     inboundIds: [...(balancer?.inboundIds ?? [])],
+    includeGateways: balancer?.includeGateways ?? false,
     memberWeights: balancer?.memberWeights ? { ...balancer.memberWeights } : undefined,
     sortOrder: balancer?.sortOrder ?? 1,
     enabled: balancer?.enabled ?? true,
@@ -70,6 +71,7 @@ export default function SubBalancerFormModal({
   }, [open, balancer, methods]);
 
   const inboundIds = useWatch({ control: methods.control, name: 'inboundIds' });
+  const includeGateways = useWatch({ control: methods.control, name: 'includeGateways' });
   const strategy = useWatch({ control: methods.control, name: 'strategy' });
   // Weights only make sense for leastLoad; the fields hide but keep their
   // values so an accidental toggle away and back loses nothing until submit.
@@ -162,8 +164,13 @@ export default function SubBalancerFormModal({
           <FormField
             label={t('pages.settings.subBalancers.inbounds')}
             name="inboundIds"
-            required
-            rules={{ validate: rhfZodValidate(SubBalancerFormSchema.shape.inboundIds) }}
+            required={!includeGateways}
+            rules={{
+              validate: (value: number[]) =>
+                (Array.isArray(value) && value.length > 0) ||
+                methods.getValues('includeGateways') ||
+                t('pages.settings.subBalancers.errInboundsRequired'),
+            }}
           >
             <Select
               mode="multiple"
@@ -178,6 +185,15 @@ export default function SubBalancerFormModal({
             value={inboundIds || []}
             onChange={(v) => methods.setValue('inboundIds', v, { shouldDirty: true })}
           />
+
+          <FormField
+            label={t('pages.settings.subBalancers.includeGateways')}
+            name="includeGateways"
+            tooltip={t('pages.settings.subBalancers.includeGatewaysHelp')}
+            valueProp="checked"
+          >
+            <Switch />
+          </FormField>
 
           {showWeights && (inboundIds ?? []).length > 0 && (
             <Form.Item

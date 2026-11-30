@@ -63,6 +63,7 @@ interface BalancersTabProps {
   clientReverseTags: string[];
   subscriptionOutboundTags?: string[];
   gatewayOutboundTags?: string[];
+  gatewayBalancerTags?: string[];
   isMobile: boolean;
 }
 
@@ -91,6 +92,7 @@ export default function BalancersTab({
   clientReverseTags,
   subscriptionOutboundTags,
   gatewayOutboundTags,
+  gatewayBalancerTags,
   isMobile,
 }: BalancersTabProps) {
   const { t } = useTranslation();
@@ -149,8 +151,12 @@ export default function BalancersTab({
   }, [rows, editingIndex]);
 
   const balancerTags = useMemo(() => {
-    return otherTags.filter((tg) => !isBalancerLoopbackTag(tg));
-  }, [otherTags]);
+    const tags = new Set(otherTags.filter((tg) => !isBalancerLoopbackTag(tg)));
+    for (const b of gatewayBalancerTags || []) {
+      if (b && b !== editingBalancer?.tag) tags.add(b);
+    }
+    return [...tags];
+  }, [otherTags, gatewayBalancerTags, editingBalancer?.tag]);
 
   const overrideOptions: Array<{ value: string; label: React.ReactNode }> = useMemo(() => {
     return outboundTags.map((tag) => ({ value: tag, label: tag }));

@@ -1355,6 +1355,7 @@ export interface SubBalancer {
   enabled: boolean;
   id: number;
   inboundIds: number[];
+  includeGateways: boolean;
   memberWeights?: Record<number, number>;
   remark: string;
   sortOrder: number;
@@ -1373,6 +1374,7 @@ export interface SubBalancerWithProblems {
   enabled: boolean;
   id: number;
   inboundIds: number[];
+  includeGateways: boolean;
   memberWeights?: Record<number, number>;
   problems: SubBalancerProblem[];
   remark: string;

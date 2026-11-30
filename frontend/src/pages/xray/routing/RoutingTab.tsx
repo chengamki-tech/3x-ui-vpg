@@ -35,6 +35,7 @@ interface RoutingTabProps {
   clientReverseTags: string[];
   subscriptionOutboundTags?: string[];
   gatewayOutboundTags?: string[];
+  gatewayBalancerTags?: string[];
   isMobile: boolean;
 }
 
@@ -45,6 +46,7 @@ export default function RoutingTab({
   clientReverseTags,
   subscriptionOutboundTags,
   gatewayOutboundTags,
+  gatewayBalancerTags,
   isMobile,
 }: RoutingTabProps) {
   const { t } = useTranslation();
@@ -159,12 +161,15 @@ export default function RoutingTab({
   ]);
 
   const balancerTagOptions = useMemo(() => {
-    const out: string[] = [''];
+    const out = new Set<string>(['']);
     for (const b of (templateSettings?.routing?.balancers as Array<{ tag?: string }>) || []) {
-      if (b?.tag) out.push(b.tag);
+      if (b?.tag) out.add(b.tag);
     }
-    return out;
-  }, [templateSettings?.routing?.balancers]);
+    for (const b of gatewayBalancerTags || []) {
+      if (b) out.add(b);
+    }
+    return [...out];
+  }, [templateSettings?.routing?.balancers, gatewayBalancerTags]);
 
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);

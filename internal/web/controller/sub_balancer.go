@@ -48,10 +48,19 @@ func parseSubBalancerForm(c *gin.Context) (*model.SubBalancer, *bool, error) {
 		}
 		enabled = &v
 	}
+	includeGateways := false
+	if raw, ok := c.GetPostForm("includeGateways"); ok && strings.TrimSpace(raw) != "" {
+		v, err := strconv.ParseBool(raw)
+		if err != nil {
+			return nil, nil, fmt.Errorf("invalid includeGateways %q: %w", raw, err)
+		}
+		includeGateways = v
+	}
 	balancer := &model.SubBalancer{
-		Remark:    form.Remark,
-		Strategy:  form.Strategy,
-		SortOrder: form.SortOrder,
+		Remark:          form.Remark,
+		Strategy:        form.Strategy,
+		IncludeGateways: includeGateways,
+		SortOrder:       form.SortOrder,
 	}
 	for _, raw := range c.PostFormArray("inboundIds") {
 		id, err := strconv.Atoi(raw)

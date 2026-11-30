@@ -134,6 +134,9 @@ func (a *XraySettingController) getXraySetting(c *gin.Context) {
 		xrayResponse["gatewayOutbounds"] = gwObs
 		xrayResponse["gatewayOutboundTags"] = gwTags
 	}
+	if _, gwBalTags, err := service.GatewayBalancersInfo(); err == nil && len(gwBalTags) > 0 {
+		xrayResponse["gatewayBalancerTags"] = gwBalTags
+	}
 	result, err := json.Marshal(xrayResponse)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.settings.toasts.getSettings"), err)

@@ -64,9 +64,14 @@ func (s *SubBalancerService) ListWithProblems() ([]*SubBalancerWithProblems, err
 	if err != nil {
 		return nil, err
 	}
+	var activeGatewayCount int64
+	_ = database.GetDB().Model(&model.Exit{}).
+		Joins("JOIN gateways ON gateways.id = exits.gateway_id").
+		Where("gateways.enable = ? AND exits.status = ?", true, ExitStatusActive).
+		Count(&activeGatewayCount).Error
 	out := make([]*SubBalancerWithProblems, 0, len(balancers))
 	for _, b := range balancers {
-		problems := diagnoseSubBalancer(b, byID, clientCounts, hostsClosed)
+		problems := diagnoseSubBalancerWithGateways(b, byID, clientCounts, hostsClosed, int(activeGatewayCount))
 		out = append(out, &SubBalancerWithProblems{SubBalancer: *b, Problems: problems})
 	}
 	return out, nil
@@ -139,6 +144,10 @@ func loadBalancerMemberInbounds(ids []int) (map[int]*model.Inbound, map[int]int,
 // diagnoseSubBalancer groups per-inbound problems by code in selection order,
 // then appends no_members when nothing could be emitted.
 func diagnoseSubBalancer(b *model.SubBalancer, byID map[int]*model.Inbound, clientCounts map[int]int, hostsClosed map[int]bool) []SubBalancerProblem {
+	return diagnoseSubBalancerWithGateways(b, byID, clientCounts, hostsClosed, 0)
+}
+
+func diagnoseSubBalancerWithGateways(b *model.SubBalancer, byID map[int]*model.Inbound, clientCounts map[int]int, hostsClosed map[int]bool, activeGatewayExits int) []SubBalancerProblem {
 	unknown := []int{}
 	disabled := []int{}
 	incapable := []int{}
@@ -146,6 +155,9 @@ func diagnoseSubBalancer(b *model.SubBalancer, byID map[int]*model.Inbound, clie
 	closedHosts := []int{}
 	incapableDetail := ""
 	contributing := 0
+	if b.IncludeGateways && activeGatewayExits > 0 {
+		contributing += activeGatewayExits
+	}
 	for _, id := range b.InboundIds {
 		ib, ok := byID[id]
 		if !ok {

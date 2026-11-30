@@ -5999,6 +5999,11 @@
             },
             "type": "array"
           },
+          "includeGateways": {
+            "description": "IncludeGateways aggregates the subscriber's active gateway exits into this\nbalancer alongside (or instead of) the selected panel inbounds.",
+            "example": false,
+            "type": "boolean"
+          },
           "memberWeights": {
             "additionalProperties": {
               "type": "number"
@@ -6037,6 +6042,7 @@
           "enabled",
           "id",
           "inboundIds",
+          "includeGateways",
           "remark",
           "sortOrder",
           "strategy",
@@ -6098,6 +6104,11 @@
             },
             "type": "array"
           },
+          "includeGateways": {
+            "description": "IncludeGateways aggregates the subscriber's active gateway exits into this\nbalancer alongside (or instead of) the selected panel inbounds.",
+            "example": false,
+            "type": "boolean"
+          },
           "memberWeights": {
             "additionalProperties": {
               "type": "number"
@@ -6142,6 +6153,7 @@
           "enabled",
           "id",
           "inboundIds",
+          "includeGateways",
           "problems",
           "remark",
           "sortOrder",
@@ -19463,6 +19475,7 @@
                         1,
                         3
                       ],
+                      "includeGateways": false,
                       "memberWeights": {},
                       "problems": [
                         {
@@ -19575,6 +19588,7 @@
                       1,
                       3
                     ],
+                    "includeGateways": false,
                     "memberWeights": {},
                     "remark": "auto-fastest",
                     "sortOrder": 1,
@@ -19689,6 +19703,7 @@
                       1,
                       3
                     ],
+                    "includeGateways": false,
                     "memberWeights": {},
                     "remark": "auto-fastest",
                     "sortOrder": 1,
@@ -19747,6 +19762,7 @@
                       1,
                       3
                     ],
+                    "includeGateways": false,
                     "memberWeights": {},
                     "remark": "auto-fastest",
                     "sortOrder": 1,
@@ -19807,6 +19823,7 @@
                       1,
                       3
                     ],
+                    "includeGateways": false,
                     "memberWeights": {},
                     "remark": "auto-fastest",
                     "sortOrder": 1,
