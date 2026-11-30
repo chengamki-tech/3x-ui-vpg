@@ -709,6 +709,7 @@ func TestGatewayCreateLostJobMarksGatewayFailedWhenStale(t *testing.T) {
 		t.Errorf("status = %q for a stale gateway with no job, want failed", got.Status)
 	}
 }
+
 func TestGatewayCreateAdoptsExistingBridgeGateway(t *testing.T) {
 	svc, fb := setupGatewayTest(t)
 	fb.mu.Lock()
@@ -765,5 +766,27 @@ func TestGatewayReconcileAllSkipsBridgeWithoutEnabledGateways(t *testing.T) {
 	transitions, err := absent.ReconcileAll(context.Background())
 	if err != nil || len(transitions) != 0 {
 		t.Fatalf("ReconcileAll = %v, %v; want no transitions and no error", transitions, err)
+	}
+}
+
+// The panel must not show an exit as online once its gateway is disabled and
+// the bridge has torn it down; reconcile skips disabled gateways, so it never would.
+func TestGatewayDisableTakesExitsOffline(t *testing.T) {
+	svc, _ := setupGatewayTest(t)
+	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	if err := svc.SetEnable(context.Background(), g.Id, false); err != nil {
+		t.Fatalf("SetEnable(false): %v", err)
+	}
+	exits, err := svc.ListExits(g.Id)
+	if err != nil || len(exits) != 2 {
+		t.Fatalf("ListExits = %d exits, %v; want the 2 recorded exits kept", len(exits), err)
+	}
+	for _, e := range exits {
+		if e.Status != ExitStatusDisabled {
+			t.Errorf("exit %s status = %q after the gateway was disabled, want %q", e.ExitId, e.Status, ExitStatusDisabled)
+		}
 	}
 }

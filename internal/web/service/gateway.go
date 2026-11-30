@@ -266,7 +266,7 @@ func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) err
 	if err != nil {
 		return err
 	}
-	if g.Enable == enable && !(enable && g.Status == GatewayStatusFailed) {
+	if g.Enable == enable && (!enable || g.Status != GatewayStatusFailed) {
 		return nil
 	}
 	db := database.GetDB()
@@ -274,7 +274,12 @@ func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) err
 		if err := s.bridge.DeleteGateway(ctx, g.Country); err != nil && !isBridgeNotFound(err) {
 			return err
 		}
-		return db.Model(g).Updates(map[string]any{"enable": false, "status": GatewayStatusDown}).Error
+		return db.Transaction(func(tx *gorm.DB) error {
+			if err := tx.Model(g).Updates(map[string]any{"enable": false, "status": GatewayStatusDown}).Error; err != nil {
+				return err
+			}
+			return tx.Model(&model.Exit{}).Where("gateway_id = ?", id).Update("status", ExitStatusDisabled).Error
+		})
 	}
 	if _, err := s.bridge.CreateGatewayJob(ctx, gateway.CreateGatewayRequest{
 		Country: g.Country,
