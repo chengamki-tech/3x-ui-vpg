@@ -1409,9 +1409,35 @@
         "exit_limit_reached": "ブリッジの出口数の上限に達しました",
         "exit_source_unavailable": "出口の一覧を読み取れませんでした",
         "job_lost": "ブリッジがこの操作を認識していません（再起動した可能性があります）",
-        "unrecognized": "ブリッジのエラー：{code}"
+        "unrecognized": "ブリッジのエラー：{code}",
+        "cancelled": "編集または削除により取り消されました"
       },
-      "createFailed": "ゲートウェイを作成できませんでした：{reason}"
+      "createFailed": "ゲートウェイを作成できませんでした：{reason}",
+      "socks5Pool": {
+        "title": "SOCKS5 出口プール",
+        "hint": "1 行に 1 リンク：socks5://ユーザー:パスワード@ホスト:ポート。続けて 国 州 都市 を書けます（例：US CA San Diego）。国のない行は既定の国を使います。出口の交換と新しいゲートウェイはこのプールから選ばれ、再起動は不要です。",
+        "links": "SOCKS5 リンク",
+        "defaultCountry": "既定の国",
+        "import": "プールに追加",
+        "importResult": "{added} 件追加、{rejected} 件拒否",
+        "rejectedLine": "{line} 行目：{reason}",
+        "noLinks": "リンクを 1 つ以上入力してください",
+        "exitId": "出口 ID",
+        "location": "場所",
+        "endpoint": "プロキシ",
+        "state": "状態",
+        "inUse": "使用中",
+        "idle": "予備",
+        "deleteConfirm": "{id} をプールから削除しますか？",
+        "errors": {
+          "invalid_proxy_url": "無効なリンク（socks5://ユーザー:パスワード@ホスト:ポート が必要）",
+          "invalid_country": "無効な国コード",
+          "country_not_enabled": "ブリッジはこの国の SOCKS5 出口を扱っていません",
+          "invalid_region": "無効な州/地域コード",
+          "duplicate_endpoint": "このプロキシはすでにプールにあります",
+          "invalid_exit": "形式が正しくありません"
+        }
+      }
     },
     "settings": {
       "defaultTag": "デフォルト",

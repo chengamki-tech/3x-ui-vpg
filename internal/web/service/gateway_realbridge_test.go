@@ -14,6 +14,7 @@ import (
 
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/gateway"
 )
 
@@ -218,5 +219,57 @@ func TestRealBridgeDisableTakesExitsOffline(t *testing.T) {
 		if strings.HasPrefix(v, "active/") {
 			t.Errorf("exit %s still %q after the gateway was disabled", id, v)
 		}
+	}
+}
+
+// Regression: editing a gateway while its create was still probing answered
+// "context deadline exceeded" on DELETE /gateways/TW, as the scan held the lock.
+func TestRealBridgeEditWhileCreatingAnswersPromptly(t *testing.T) {
+	svc := startRealBridge(t, 12*time.Second)
+	g := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 1}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	time.Sleep(500 * time.Millisecond) // the create job is now scanning
+	start := time.Now()
+	edit := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 2}
+	if err := svc.Update(context.Background(), g.Id, edit); err != nil {
+		t.Fatalf("Update while creating: %v", err)
+	}
+	if took := time.Since(start); took > 3*time.Second {
+		t.Errorf("Update took %v, want it answered while the old scan runs", took)
+	}
+	settle(t, svc, "US rebuilt with the edited 2 exits", func() bool {
+		return len(exitSummary(t, svc, g.Id)) == 2
+	})
+}
+
+func TestRealBridgeSocks5PoolImportListDelete(t *testing.T) {
+	svc := startRealBridge(t, 0)
+	ctx := context.Background()
+	result, err := svc.AddSocks5Exits(ctx, entity.Socks5ImportRequest{Exits: []entity.Socks5ExitInput{
+		{ProxyUrl: "socks5://tok:x@crisp.example.com:7159", Country: "US", Region: "CA", City: "San Diego"},
+		{ProxyUrl: "socks5://tok2:x@crisp.example.com:7160", Country: "JP"},
+	}})
+	if err != nil {
+		t.Fatalf("AddSocks5Exits: %v", err)
+	}
+	if fmt.Sprint(result.Added) != "[us-ca-san-diego-01]" || len(result.Rejected) != 1 ||
+		result.Rejected[0] != (entity.Socks5Rejection{Index: 1, Error: "country_not_enabled"}) {
+		t.Fatalf("import result = %+v", result)
+	}
+	exits, err := svc.ListSocks5Exits(ctx)
+	if err != nil || len(exits) != 1 {
+		t.Fatalf("ListSocks5Exits = %+v, %v", exits, err)
+	}
+	want := entity.Socks5Exit{Id: "us-ca-san-diego-01", Country: "US", Region: "CA", City: "san-diego", Host: "crisp.example.com", Port: 7159}
+	if exits[0] != want {
+		t.Errorf("listed %+v, want %+v", exits[0], want)
+	}
+	if err := svc.DeleteSocks5Exit(ctx, "us-ca-san-diego-01"); err != nil {
+		t.Fatalf("DeleteSocks5Exit: %v", err)
+	}
+	if exits, _ := svc.ListSocks5Exits(ctx); len(exits) != 0 {
+		t.Errorf("after delete the pool still lists %+v", exits)
 	}
 }

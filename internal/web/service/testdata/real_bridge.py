@@ -52,11 +52,15 @@ class FakeGateways:
 
 
 state_dir.mkdir(parents=True, exist_ok=True)
+socks5_path = state_dir / 'socks5-exits.json'
+socks5_path.write_text('[]')
+os.chmod(socks5_path, 0o600)
 pool = GatewayPool(FakeGateways(), PortRegistry(state_dir / 'ports.sqlite', 41000, 41999, set()), None, 0,
                    lambda routes: None, max_exits=0, max_exits_per_country=0)
 manager = GatewayManager(pool, Blacklist(state_dir / 'blacklist.sqlite'),
                          fetcher=lambda: {}, socks5_loader=lambda: list(EXITS),
-                         subscription_provider=lambda: {'client@example.com': 'base64-links'})
+                         subscription_provider=lambda: {'client@example.com': 'base64-links'},
+                         socks5_path=socks5_path, socks5_countries={'US'})
 token = load_or_create_token(state_dir / 'gateway-api.token')
 server = gateway_api_server(port, token, manager)
 

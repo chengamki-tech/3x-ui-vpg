@@ -65,6 +65,34 @@ export const GatewayFormSchema = z.object({
   enable: z.boolean(),
 });
 
+export const Socks5ExitSchema = z
+  .object({
+    id: z.string(),
+    country: z.string(),
+    region: z.string().optional(),
+    city: z.string().optional(),
+    host: z.string(),
+    port: z.number(),
+    hintExitIp: z.string().optional(),
+    inUse: z.boolean(),
+  })
+  .loose();
+export const Socks5ExitListSchema = z.array(Socks5ExitSchema);
+
+export const Socks5ExitInputSchema = z.object({
+  proxyUrl: z.string(),
+  country: z.string(),
+  region: z.string(),
+  city: z.string(),
+});
+
+export const Socks5ImportResultSchema = z
+  .object({
+    added: z.array(z.string()).nullable(),
+    rejected: z.array(z.object({ index: z.number(), error: z.string() })).nullable(),
+  })
+  .loose();
+
 export type GatewaySources = z.infer<typeof GatewaySourcesSchema>;
 export type GatewayStatus = z.infer<typeof GatewayStatusSchema>;
 export type ExitKind = z.infer<typeof ExitKindSchema>;
@@ -73,3 +101,6 @@ export type Exit = z.infer<typeof ExitSchema>;
 export type Gateway = z.infer<typeof GatewaySchema>;
 export type ExitTestResult = z.infer<typeof ExitTestResultSchema>;
 export type GatewayFormValues = z.infer<typeof GatewayFormSchema>;
+export type Socks5Exit = z.infer<typeof Socks5ExitSchema>;
+export type Socks5ExitInput = z.infer<typeof Socks5ExitInputSchema>;
+export type Socks5ImportResult = z.infer<typeof Socks5ImportResultSchema>;

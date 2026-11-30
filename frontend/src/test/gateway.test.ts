@@ -10,6 +10,7 @@ import {
 import type { Exit, Gateway } from '@/schemas/gateway';
 import {
   exitJobState,
+  formatLatencyMs,
   formatSpeedBps,
   gatewayCountries,
   gatewayExitDeleteUrl,
@@ -17,6 +18,7 @@ import {
   gatewayExitSwapUrl,
   gatewayExitTestUrl,
   jobErrorMessageKey,
+  parseSocks5Lines,
   sortExitsByExitId,
 } from '@/pages/gateways/gatewayUtils';
 
@@ -268,5 +270,43 @@ describe('bridge job state on gateways and exits', () => {
     expect(jobErrorMessageKey('no_standby')).toBe('pages.gateways.jobErrors.no_standby');
     expect(jobErrorMessageKey('job_lost')).toBe('pages.gateways.jobErrors.job_lost');
     expect(jobErrorMessageKey('something_new')).toBe('pages.gateways.jobErrors.unrecognized');
+  });
+});
+
+describe('formatLatencyMs', () => {
+  // Regression: an exit the bridge never measured (latencyMs null -> 0) showed "0 ms".
+  it('shows "-" for an unmeasured exit and rounds a real one', () => {
+    expect(formatLatencyMs(0)).toBe('-');
+    expect(formatLatencyMs(undefined)).toBe('-');
+    expect(formatLatencyMs(42)).toBe('42 ms');
+  });
+});
+
+describe('parseSocks5Lines', () => {
+  it('reads link, country, region and a multi-word city; keeps source line numbers', () => {
+    const parsed = parseSocks5Lines(
+      [
+        '# ur.io batch',
+        'socks5://tok:x@crisp.example.com:7159 us ca San Diego',
+        '',
+        'socks5h://tok2:x@crisp.example.com:7160',
+      ].join('\n'),
+      'jp',
+    );
+    expect(parsed).toEqual([
+      {
+        line: 2,
+        exit: {
+          proxyUrl: 'socks5://tok:x@crisp.example.com:7159',
+          country: 'US',
+          region: 'CA',
+          city: 'San Diego',
+        },
+      },
+      {
+        line: 4,
+        exit: { proxyUrl: 'socks5h://tok2:x@crisp.example.com:7160', country: 'JP', region: '', city: '' },
+      },
+    ]);
   });
 });

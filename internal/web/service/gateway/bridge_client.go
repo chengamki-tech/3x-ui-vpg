@@ -13,6 +13,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
 )
 
 // Wire contract: vpngate_bridge/gateway_api.py (design §3.3). The panel only
@@ -86,9 +88,10 @@ func (e *BridgeExit) UnmarshalJSON(raw []byte) error {
 
 // BridgeGateway is one gateway as reported by the bridge, with its exits.
 type BridgeGateway struct {
-	Country string       `json:"country"`
-	Sources []string     `json:"sources"`
-	Exits   []BridgeExit `json:"exits"`
+	Country     string       `json:"country"`
+	Sources     []string     `json:"sources"`
+	TargetCount int          `json:"targetCount"`
+	Exits       []BridgeExit `json:"exits"`
 }
 
 // BridgeJob is one slow bridge mutation (create/swap/enable): the bridge
@@ -328,4 +331,30 @@ func (c *Client) Subscription(ctx context.Context) (json.RawMessage, error) {
 		return nil, err
 	}
 	return raw, nil
+}
+
+// ListSocks5Exits returns the bridge's SOCKS5 exit pool, credentials removed.
+func (c *Client) ListSocks5Exits(ctx context.Context) ([]entity.Socks5Exit, error) {
+	var body struct {
+		Exits []entity.Socks5Exit `json:"exits"`
+	}
+	if err := c.do(ctx, http.MethodGet, "/socks5-exits", nil, &body); err != nil {
+		return nil, err
+	}
+	return body.Exits, nil
+}
+
+// AddSocks5Exits adds links to the pool; the bridge validates each one and
+// re-reads the pool on its next scan, so no restart is needed.
+func (c *Client) AddSocks5Exits(ctx context.Context, req entity.Socks5ImportRequest) (*entity.Socks5ImportResult, error) {
+	var result entity.Socks5ImportResult
+	if err := c.do(ctx, http.MethodPost, "/socks5-exits", req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// DeleteSocks5Exit removes an exit no gateway is using (409 exit_in_use otherwise).
+func (c *Client) DeleteSocks5Exit(ctx context.Context, id string) error {
+	return c.do(ctx, http.MethodDelete, "/socks5-exits/"+url.PathEscape(id), nil, nil)
 }

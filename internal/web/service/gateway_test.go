@@ -766,6 +766,36 @@ func TestGatewayCreateAdoptsExistingBridgeGateway(t *testing.T) {
 	}
 }
 
+// Regression: the US gateway adopted from the bridge kept the form's "both / 4"
+// while the bridge ran socks5 with 1 exit, so the card showed a wrong source and 1/4.
+func TestGatewayReconcileTakesSourcesAndTargetFromTheBridge(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.mu.Lock()
+	fb.gateways["US"] = &gateway.BridgeGateway{
+		Country: "US", Sources: []string{"socks5"}, TargetCount: 1,
+		Exits: []gateway.BridgeExit{{ExitId: "us-id-boise-02", Kind: "socks5", Country: "US", Status: "active"}},
+	}
+	fb.mu.Unlock()
+	g := &model.Gateway{Country: "US", Sources: "vpngate", TargetExits: 4}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	got, _ := svc.GetById(g.Id)
+	if got.Sources != "socks5" || got.TargetExits != 1 {
+		t.Fatalf("adopted sources/target = %q/%d, want socks5/1", got.Sources, got.TargetExits)
+	}
+	fb.mu.Lock()
+	fb.gateways["US"].Sources, fb.gateways["US"].TargetCount = []string{"socks5", "vpngate"}, 3
+	fb.mu.Unlock()
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	got, _ = svc.GetById(g.Id)
+	if got.Sources != "both" || got.TargetExits != 3 {
+		t.Errorf("reconciled sources/target = %q/%d, want both/3", got.Sources, got.TargetExits)
+	}
+}
+
 func TestGatewayReconcileJobsUsesLatestJob(t *testing.T) {
 	svc, fb := setupGatewayTest(t)
 	fb.failCreateJob = true

@@ -77,6 +77,9 @@ func run(root, outDir string) error {
 				"AllSettingView",
 				"HostGroup",
 				"PanelRestart",
+				"Socks5Exit",
+				"Socks5ImportResult",
+				"Socks5Rejection",
 			),
 		},
 		{

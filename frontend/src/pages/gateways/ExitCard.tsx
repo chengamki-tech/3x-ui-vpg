@@ -9,7 +9,7 @@ import {
 } from '@ant-design/icons';
 
 import type { Exit } from '@/schemas/gateway';
-import { exitJobState, formatSpeedBps, jobErrorMessageKey } from './gatewayUtils';
+import { exitJobState, formatLatencyMs, formatSpeedBps, jobErrorMessageKey } from './gatewayUtils';
 
 interface ExitCardProps {
   exit: Exit;
@@ -88,8 +88,7 @@ export default function ExitCard({
             {t('pages.gateways.exitIp')}: {exit.exitIp || '-'}
           </span>
           <span>
-            {t('pages.gateways.latency')}:{' '}
-            {typeof exit.latencyMs === 'number' ? `${exit.latencyMs} ms` : '-'}
+            {t('pages.gateways.latency')}: {formatLatencyMs(exit.latencyMs)}
           </span>
           <span>
             {t('pages.gateways.speed')}: {formatSpeedBps(exit.speedBps)}

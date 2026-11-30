@@ -1441,6 +1441,31 @@ export const EXAMPLES: Record<string, unknown> = {
     "key": "",
     "value": ""
   },
+  "Socks5Exit": {
+    "city": "san-diego",
+    "country": "US",
+    "hintExitIp": "203.0.113.9",
+    "host": "proxy.example.com",
+    "id": "us-ca-san-diego-01",
+    "inUse": true,
+    "port": 7159,
+    "region": "CA"
+  },
+  "Socks5ImportResult": {
+    "added": [
+      ""
+    ],
+    "rejected": [
+      {
+        "error": "duplicate_endpoint",
+        "index": 1
+      }
+    ]
+  },
+  "Socks5Rejection": {
+    "error": "duplicate_endpoint",
+    "index": 1
+  },
   "Sponsor": {
     "enable": true,
     "from": "2026-10-01T00:00:00Z",

@@ -1361,6 +1361,30 @@ export const SettingSchema = z.object({
 });
 export type Setting = z.infer<typeof SettingSchema>;
 
+export const Socks5ExitSchema = z.object({
+  city: z.string(),
+  country: z.string(),
+  hintExitIp: z.string(),
+  host: z.string(),
+  id: z.string(),
+  inUse: z.boolean(),
+  port: z.number().int(),
+  region: z.string(),
+});
+export type Socks5Exit = z.infer<typeof Socks5ExitSchema>;
+
+export const Socks5ImportResultSchema = z.object({
+  added: z.array(z.string()),
+  rejected: z.array(z.lazy(() => Socks5RejectionSchema)),
+});
+export type Socks5ImportResult = z.infer<typeof Socks5ImportResultSchema>;
+
+export const Socks5RejectionSchema = z.object({
+  error: z.string(),
+  index: z.number().int(),
+});
+export type Socks5Rejection = z.infer<typeof Socks5RejectionSchema>;
+
 export const SponsorSchema = z.object({
   enable: z.boolean().nullable().optional(),
   from: z.string().nullable().optional(),

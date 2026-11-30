@@ -12,6 +12,7 @@ import (
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/gateway"
 
 	"gorm.io/gorm"
@@ -68,6 +69,9 @@ type BridgeClient interface {
 	GetJob(ctx context.Context, jobID string) (*gateway.BridgeJob, error)
 	ListJobs(ctx context.Context) ([]gateway.BridgeJob, error)
 	Subscription(ctx context.Context) (json.RawMessage, error)
+	ListSocks5Exits(ctx context.Context) ([]entity.Socks5Exit, error)
+	AddSocks5Exits(ctx context.Context, req entity.Socks5ImportRequest) (*entity.Socks5ImportResult, error)
+	DeleteSocks5Exit(ctx context.Context, id string) error
 }
 
 // GatewayService validates intents, records them, and has the bridge execute
@@ -191,6 +195,9 @@ func (s *GatewayService) adoptGateway(ctx context.Context, g *model.Gateway) err
 		return err
 	}
 	g.Status = deriveBridgeGatewayStatus(bg.Exits)
+	if sources, target, ok := intentFromBridge(bg); ok {
+		g.Sources, g.TargetExits = sources, target
+	}
 	return database.GetDB().Transaction(func(tx *gorm.DB) error {
 		if err := tx.Create(g).Error; err != nil {
 			return err
@@ -417,6 +424,20 @@ func (s *GatewayService) GetSubscription(ctx context.Context) (json.RawMessage, 
 	return s.bridge.Subscription(ctx)
 }
 
+// ListSocks5Exits, AddSocks5Exits and DeleteSocks5Exit manage the bridge's
+// SOCKS5 pool, the standbys that swaps and new gateways draw from.
+func (s *GatewayService) ListSocks5Exits(ctx context.Context) ([]entity.Socks5Exit, error) {
+	return s.bridge.ListSocks5Exits(ctx)
+}
+
+func (s *GatewayService) AddSocks5Exits(ctx context.Context, req entity.Socks5ImportRequest) (*entity.Socks5ImportResult, error) {
+	return s.bridge.AddSocks5Exits(ctx, req)
+}
+
+func (s *GatewayService) DeleteSocks5Exit(ctx context.Context, id string) error {
+	return s.bridge.DeleteSocks5Exit(ctx, id)
+}
+
 // SyncGateway reconciles one gateway on demand; a bridge 404 counts as one
 // miss for every exit, as in the periodic pass.
 func (s *GatewayService) SyncGateway(ctx context.Context, id int) (*GatewayTransition, error) {
@@ -594,6 +615,9 @@ func (s *GatewayService) reconcileGateway(g *model.Gateway, bg *gateway.BridgeGa
 		if err := s.reconcileExits(db, g, exits, bg); err != nil {
 			return nil, err
 		}
+		if err := adoptBridgeIntent(db, g, bg); err != nil {
+			return nil, err
+		}
 	}
 	// Re-read: reconcile may have inserted exits the status derives from.
 	fresh, err := s.ListExits(g.Id)
@@ -737,6 +761,28 @@ func bridgeExitPatch(be *gateway.BridgeExit) map[string]any {
 		"speed_bps": be.SpeedBps, "hosting": be.Hosting,
 		"last_probe_at": be.LastProbeAt, "miss_streak": 0,
 	}
+}
+
+// intentFromBridge is what the bridge actually runs; the panel shows that,
+// not a form value it was never built with (e.g. an adopted CLI gateway).
+func intentFromBridge(bg *gateway.BridgeGateway) (string, int, bool) {
+	if len(bg.Sources) == 0 || bg.TargetCount <= 0 {
+		return "", 0, false
+	}
+	sources := "both"
+	if len(bg.Sources) == 1 && (bg.Sources[0] == "vpngate" || bg.Sources[0] == "socks5") {
+		sources = bg.Sources[0]
+	}
+	return sources, bg.TargetCount, true
+}
+
+func adoptBridgeIntent(db *gorm.DB, g *model.Gateway, bg *gateway.BridgeGateway) error {
+	sources, target, ok := intentFromBridge(bg)
+	if !ok || (sources == g.Sources && target == g.TargetExits) {
+		return nil
+	}
+	g.Sources, g.TargetExits = sources, target
+	return db.Model(g).Updates(map[string]any{"sources": sources, "target_exits": target}).Error
 }
 
 func deriveBridgeGatewayStatus(exits []gateway.BridgeExit) string {

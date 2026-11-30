@@ -5693,6 +5693,94 @@
         ],
         "type": "object"
       },
+      "Socks5Exit": {
+        "description": "Socks5Exit is one exit in the bridge's SOCKS5 pool. The bridge never\nreturns its credentials, so the panel cannot leak them.",
+        "properties": {
+          "city": {
+            "example": "san-diego",
+            "type": "string"
+          },
+          "country": {
+            "example": "US",
+            "type": "string"
+          },
+          "hintExitIp": {
+            "example": "203.0.113.9",
+            "type": "string"
+          },
+          "host": {
+            "example": "proxy.example.com",
+            "type": "string"
+          },
+          "id": {
+            "example": "us-ca-san-diego-01",
+            "type": "string"
+          },
+          "inUse": {
+            "example": true,
+            "type": "boolean"
+          },
+          "port": {
+            "example": 7159,
+            "type": "integer"
+          },
+          "region": {
+            "example": "CA",
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "country",
+          "hintExitIp",
+          "host",
+          "id",
+          "inUse",
+          "port",
+          "region"
+        ],
+        "type": "object"
+      },
+      "Socks5ImportResult": {
+        "description": "Socks5ImportResult lists the ids the bridge added and the lines it refused.",
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/Socks5Rejection"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "rejected"
+        ],
+        "type": "object"
+      },
+      "Socks5Rejection": {
+        "description": "Socks5Rejection names a refused input line by its index in the request.",
+        "properties": {
+          "error": {
+            "example": "duplicate_endpoint",
+            "type": "string"
+          },
+          "index": {
+            "example": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "error",
+          "index"
+        ],
+        "type": "object"
+      },
       "Sponsor": {
         "description": "Sponsor is one paid placement published in the repo's sponsors.json.",
         "properties": {
@@ -15444,6 +15532,163 @@
                     "status": "active",
                     "targetExits": 4,
                     "updatedAt": 1700000000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/gateways/socks5/list": {
+      "get": {
+        "tags": [
+          "Gateways"
+        ],
+        "summary": "List the bridge SOCKS5 exit pool that swaps and new gateways draw from. Credentials never leave the bridge; inUse marks exits serving a gateway.",
+        "operationId": "get_panel_api_gateways_socks5_list",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Socks5Exit"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "city": "san-diego",
+                      "country": "US",
+                      "hintExitIp": "203.0.113.9",
+                      "host": "proxy.example.com",
+                      "id": "us-ca-san-diego-01",
+                      "inUse": true,
+                      "port": 7159,
+                      "region": "CA"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/gateways/socks5/add": {
+      "post": {
+        "tags": [
+          "Gateways"
+        ],
+        "summary": "Add SOCKS5 links to the pool (socks5:// or socks5h:// with user and password). Each link is accepted or rejected on its own; rejected entries name their index and reason. No bridge restart is needed.",
+        "operationId": "post_panel_api_gateways_socks5_add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "exits": [
+                  {
+                    "proxyUrl": "socks5://user:pass@proxy.example.com:7159",
+                    "country": "US",
+                    "region": "CA",
+                    "city": "San Diego"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/Socks5ImportResult"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "added": [
+                      ""
+                    ],
+                    "rejected": [
+                      {
+                        "error": "duplicate_endpoint",
+                        "index": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/gateways/socks5/del/{exitId}": {
+      "post": {
+        "tags": [
+          "Gateways"
+        ],
+        "summary": "Remove an idle exit from the SOCKS5 pool; an exit serving a gateway is refused.",
+        "operationId": "post_panel_api_gateways_socks5_del_exitId",
+        "parameters": [
+          {
+            "name": "exitId",
+            "in": "path",
+            "required": true,
+            "description": "Pool exit id, e.g. us-ca-san-diego-01.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
                   }
                 }
               }
