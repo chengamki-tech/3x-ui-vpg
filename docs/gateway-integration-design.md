@@ -8,7 +8,7 @@
 
 ### 現況（2026-11-29，服務已上線）
 
-- 出口住在另外的服務 `vpngate-bridge`（Python）：它拉 VPNGate 清單、探測、起 Docker OpenVPN 網關、sing-box 橋接（VLESS + Hysteria2）、healer 每 10 分鐘檢查、訂閱端點 `bridge.example.com/sub/<token>`。現役 4 個美國 SOCKS5 出口（Boise / Hutchinson / Mt Pleasant / Houston），VPNGate 美國中繼全部驗證死亡。
+- 出口住在另外的服務 `vpngate-bridge`（Python）：它拉 VPNGate 清單、探測、起 Docker OpenVPN 網關、sing-box 橋接（VLESS + Hysteria2）、healer 定期檢查、訂閱端點 `https://<你的網域>/sub/<token>`。出口可以是 VPNGate 中繼或靜態 SOCKS5 代理，按國家分組。
 - 3x-ui 面板只管客戶端名冊、流量帳本、配額、到期、訂閱（自己的 `internal/sub`）。面板的 Outbounds 頁面（`/panel/panel/outbound`）只看到 `direct`（freedom）與 `blocked`（blackhole）——那是 Xray 設定檔編輯器，不是出口管理器。
 - 國家只能靠服務啟動參數 `--countries US` 指定，沒有「選國家、點創建」的操作面。
 
@@ -20,7 +20,7 @@
 
 - 不重寫 bridge 的探測、評分、黑名單、healer——它們已經跑穩了，面板只管「意圖」（建哪國、幾個、開關），bridge 繼續當執行者。
 - 不把 bridge 的 Python 邏輯搬進 Go——那是整個服務的重寫，不在 fork 的範圍內。
-- 不動現役服務與現役面板：fork 的開發與測試在另外的環境做，現役 `<production-host>` 上的服務與面板不碰，直到切換那天。
+- 不動正式環境：fork 的開發與測試在隔離環境做，正式環境的服務與面板不碰，直到切換那天。
 - 不承諾「家寬」保證：探測的 `hosting=false` 只是「非機房分類」，不是住宅所有權證明，這一點不變。
 
 ## 1. 架構總覽：控制面 vs 資料面
@@ -212,9 +212,9 @@ Bridge 今天只有 CLI 參數（`service.py` 的 `--countries`、`--socks5-exit
 
 ### Slice 1：不動訂閱（最重要的一條）
 
-- 客戶的訂閱連結（`https://bridge.example.com/sub/<token>`，bridge 的 `subscription_http.py`，port 8080，nginx `/sub/`）**不變**。Bridge 繼續按現有邏輯產生內容：每活躍出口一組 VLESS + Hysteria2，標籤是出口 slug（`#US-TX-Houston-01-VLESS`）。
+- 已發出的訂閱連結（`https://<你的網域>/sub/<token>`，bridge 的 `subscription_http.py`，port 8080，nginx `/sub/`）**不變**。Bridge 繼續按現有邏輯產生內容：每活躍出口一組 VLESS + Hysteria2，標籤是出口 slug（`#US-TX-Houston-01-VLESS`）。
 - 面板 Gateways 頁只**顯示**訂閱連結（從 bridge 的 `GET /subscription` 拿，或面板已知的 token 格式），不重新產生。使用者在面板建／換出口後，bridge 的訂閱內容自動更新，客戶端下次拉取就拿到新出口，連結本身不換、客戶不斷線。
-- 這條是為了保護已經交給客戶的連結（the first customer 的連結已經發出去了）。任何會換連結的改動都必須是獨立的決定，不能藏在 Slice 1 裡。
+- 這條是為了保護已經發給使用者的連結。任何會換連結的改動都必須是獨立的決定，不能藏在 Slice 1 裡。
 
 ### Slice 2：訂閱統一進面板（以後再議）
 
@@ -284,7 +284,7 @@ Bridge 今天只有 CLI 參數（`service.py` 的 `--countries`、`--socks5-exit
 6. **Bridge 管理 API 的端口與 token 存放**：`127.0.0.1:8091`、token 放 `/etc/vpngate-bridge/gateway-api.token`（0600），可以嗎？
 7. **本地 VPNGate 節點列表 API 的 9 個問題**（見 `local-vpngate-api-design.md` §11：抓取頻率、Tier-1 範圍、UDP 靜默、保留期限、PublicVPNList、儀表板、過期閾值、鏡像備援、SOCKS5 是否進同一份清單）——這些決定了 Slice 3 的做法。
 8. **Fork 的名字與公開性**：倉庫就叫 `chengamki-tech/3x-ui`（公開，AGPL-3.0），可以嗎？還是要另外取名字？（任務要求不自創品牌名，這裡先用 `3x-ui`。）
-9. **測試環境**：實作時用哪台機器跑測試版面板（不要用現役 `<production-host>`）？
+9. **測試環境**：實作時用哪台機器跑測試版面板（不要用正式環境）？
 
 ## 附錄：Fork 的現況（2026-11-29）
 
