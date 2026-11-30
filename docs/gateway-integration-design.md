@@ -1,4 +1,4 @@
-# 3x-ui 客製化 fork：Gateway（VPNGate + SOCKS5 出口）整合設計
+# GateRoute（3x-ui 客製化 fork）：Gateway（VPNGate + SOCKS5 出口）整合設計
 
 **狀態：設計稿，未實作。** 2026-11-29。Fork 來源：`MHSanaei/3x-ui`，本地 clone `~/workspace/3x-ui-fork`，上游 `main` HEAD `22fe0c4c`（2026-11-29）。相關文件：本地 VPNGate 節點列表 API 設計（`vpngate-bridge-git/docs/local-vpngate-api-design.md`）、aimili 對比（`~/workspace/aimili-vpngate-comparison.md`）、SOCKS5 出口設計（`vpngate-bridge-git/docs/socks5-exits-design.md`）。
 

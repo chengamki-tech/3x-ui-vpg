@@ -11,9 +11,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wirecodec"
 )
 
 // fakeNodeHTTP emulates a node panel over real HTTP, so the master's Remote

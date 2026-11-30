@@ -58,7 +58,7 @@ func TestClientHealth(t *testing.T) {
 	}
 }
 
-func TestClientCreateGateway(t *testing.T) {
+func TestClientCreateGatewayJob(t *testing.T) {
 	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		requireAuth(t, r)
 		if r.Method != http.MethodPost || r.URL.Path != "/gateways" {
@@ -71,27 +71,18 @@ func TestClientCreateGateway(t *testing.T) {
 		if req.Country != "US" || len(req.Sources) != 2 || req.Count != 4 {
 			t.Errorf("request = %+v, want {US [vpngate socks5] 4}", req)
 		}
-		writeJSON(t, w, http.StatusCreated, BridgeGateway{
-			Country: "US",
-			Sources: []string{"vpngate", "socks5"},
-			Exits: []BridgeExit{{
-				ExitId: "us-tx-houston-01", Kind: "socks5", Label: "US-TX-Houston-01",
-				Country: "US", Region: "TX", City: "Houston", ExitIP: "1.2.3.4",
-				VlessPort: 10001, Hy2Port: 10002, Status: "active", LatencyMs: 42,
-			}},
+		writeJSON(t, w, http.StatusAccepted, BridgeJob{
+			JobID: "job-001", Kind: "create", Country: "US", Status: "pending",
 		})
 	})
-	gw, err := c.CreateGateway(context.Background(), CreateGatewayRequest{
+	job, err := c.CreateGatewayJob(context.Background(), CreateGatewayRequest{
 		Country: "US", Sources: []string{"vpngate", "socks5"}, Count: 4,
 	})
 	if err != nil {
-		t.Fatalf("CreateGateway: %v", err)
+		t.Fatalf("CreateGatewayJob: %v", err)
 	}
-	if gw.Country != "US" || len(gw.Exits) != 1 || gw.Exits[0].ExitId != "us-tx-houston-01" {
-		t.Errorf("gateway = %+v, want US with us-tx-houston-01", gw)
-	}
-	if gw.Exits[0].LatencyMs != 42 || gw.Exits[0].VlessPort != 10001 {
-		t.Errorf("exit = %+v, want latency 42 port 10001", gw.Exits[0])
+	if job.JobID != "job-001" || job.Kind != "create" || job.Country != "US" || job.Status != "pending" {
+		t.Errorf("job = %+v, want job-001 create/US pending", job)
 	}
 }
 
@@ -99,11 +90,11 @@ func TestClientCreateGatewayConflictMapsToErrNoQualifiedExit(t *testing.T) {
 	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(t, w, http.StatusConflict, map[string]string{"error": "no_qualified_exit"})
 	})
-	_, err := c.CreateGateway(context.Background(), CreateGatewayRequest{
+	_, err := c.CreateGatewayJob(context.Background(), CreateGatewayRequest{
 		Country: "JP", Sources: []string{"vpngate"}, Count: 4,
 	})
 	if err == nil {
-		t.Fatal("CreateGateway on 409: got nil error")
+		t.Fatal("CreateGatewayJob on 409: got nil error")
 	}
 	if !errors.Is(err, ErrNoQualifiedExit) {
 		t.Errorf("err = %v, want it to wrap ErrNoQualifiedExit", err)
@@ -190,17 +181,33 @@ func TestClientExitEndpoints(t *testing.T) {
 		case r.Method == http.MethodDelete && r.URL.Path == "/gateways/US":
 			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/swap"):
-			writeJSON(t, w, http.StatusOK, BridgeExit{ExitId: "us-tx-dallas-01", Kind: "socks5", Status: "active"})
+			writeJSON(t, w, http.StatusAccepted, BridgeJob{
+				JobID: "job-swap-1", Kind: "swap", Country: "US",
+				ExitID: "us-tx-houston-01", Status: "pending",
+			})
 		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/enable"):
 			var req ExitEnableRequest
 			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 				t.Fatalf("decode enable request: %v", err)
 			}
-			status := "active"
 			if !req.Enable {
-				status = "disabled"
+				writeJSON(t, w, http.StatusOK, BridgeExit{ExitId: "us-tx-houston-01", Status: "disabled"})
+				return
 			}
-			writeJSON(t, w, http.StatusOK, BridgeExit{ExitId: "us-tx-houston-01", Status: status})
+			writeJSON(t, w, http.StatusAccepted, BridgeJob{
+				JobID: "job-enable-1", Kind: "enable", Country: "US",
+				ExitID: "us-tx-houston-01", Status: "pending",
+			})
+		case r.Method == http.MethodGet && r.URL.Path == "/jobs/job-swap-1":
+			writeJSON(t, w, http.StatusOK, BridgeJob{
+				JobID: "job-swap-1", Kind: "swap", Country: "US",
+				ExitID: "us-tx-houston-01", Status: "done",
+				Result: json.RawMessage(`{"exitId": "us-tx-dallas-01", "status": "active"}`),
+			})
+		case r.Method == http.MethodGet && r.URL.Path == "/jobs":
+			writeJSON(t, w, http.StatusOK, map[string][]BridgeJob{"jobs": {
+				{JobID: "job-swap-1", Kind: "swap", Country: "US", Status: "done"},
+			}})
 		case r.Method == http.MethodGet && r.URL.Path == "/subscription":
 			writeJSON(t, w, http.StatusOK, map[string]any{"links": []string{"vless://example"}})
 		default:
@@ -230,20 +237,44 @@ func TestClientExitEndpoints(t *testing.T) {
 		t.Fatalf("DeleteGateway: %v", err)
 	}
 
-	swapped, err := c.SwapExit(ctx, "US", "us-tx-houston-01")
+	swapped, err := c.SwapExitJob(ctx, "US", "us-tx-houston-01")
 	if err != nil {
-		t.Fatalf("SwapExit: %v", err)
+		t.Fatalf("SwapExitJob: %v", err)
 	}
-	if swapped.ExitId != "us-tx-dallas-01" {
-		t.Errorf("SwapExit = %q, want us-tx-dallas-01", swapped.ExitId)
+	if swapped.JobID != "job-swap-1" || swapped.Kind != "swap" || swapped.Status != "pending" {
+		t.Errorf("SwapExitJob = %+v, want job-swap-1 swap pending", swapped)
 	}
 
-	disabled, err := c.SetExitEnable(ctx, "US", "us-tx-houston-01", false)
+	disabled, err := c.DisableExit(ctx, "US", "us-tx-houston-01")
 	if err != nil {
-		t.Fatalf("SetExitEnable: %v", err)
+		t.Fatalf("DisableExit: %v", err)
 	}
 	if disabled.Status != "disabled" {
-		t.Errorf("SetExitEnable(false) status = %q, want disabled", disabled.Status)
+		t.Errorf("DisableExit status = %q, want disabled", disabled.Status)
+	}
+
+	enabled, err := c.EnableExitJob(ctx, "US", "us-tx-houston-01")
+	if err != nil {
+		t.Fatalf("EnableExitJob: %v", err)
+	}
+	if enabled.JobID != "job-enable-1" || enabled.Kind != "enable" {
+		t.Errorf("EnableExitJob = %+v, want job-enable-1 enable", enabled)
+	}
+
+	job, err := c.GetJob(ctx, "job-swap-1")
+	if err != nil {
+		t.Fatalf("GetJob: %v", err)
+	}
+	if job.Status != "done" || !strings.Contains(string(job.Result), "us-tx-dallas-01") {
+		t.Errorf("GetJob = %+v, want the done swap job with the dallas result", job)
+	}
+
+	jobs, err := c.ListJobs(ctx)
+	if err != nil {
+		t.Fatalf("ListJobs: %v", err)
+	}
+	if len(jobs) != 1 || jobs[0].JobID != "job-swap-1" {
+		t.Errorf("ListJobs = %+v, want one job-swap-1", jobs)
 	}
 
 	sub, err := c.Subscription(ctx)
@@ -282,6 +313,10 @@ func writeRaw(w http.ResponseWriter, status int, body string) {
 
 func TestClientDecodesBridgeWireFormat(t *testing.T) {
 	gatewayBody := `{"country": "US", "sources": ["socks5", "vpngate"], "targetCount": 4, "exits": [` + bridgeWireExit + `]}`
+	// A job body copied from vpngate_bridge/gateway_api.py (_job_json):
+	// result carries the mutation's old synchronous reply, nulls stay null.
+	jobBody := `{"jobId": "a6c8e1f9a6c845cdb8b8e4a3f0b6e2d1", "kind": "swap", "country": "US", ` +
+		`"exitId": "us-tx-houston-01", "status": "done", "result": ` + bridgeWireExit + `, "error": null, "statusCode": null}`
 	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/gateways":
@@ -289,7 +324,7 @@ func TestClientDecodesBridgeWireFormat(t *testing.T) {
 		case r.Method == http.MethodGet && r.URL.Path == "/gateways/US":
 			writeRaw(w, http.StatusOK, gatewayBody)
 		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/swap"):
-			writeRaw(w, http.StatusOK, bridgeWireExit)
+			writeRaw(w, http.StatusAccepted, jobBody)
 		default:
 			writeRaw(w, http.StatusNotFound, `{"error": "not_found"}`)
 		}
@@ -313,9 +348,16 @@ func TestClientDecodesBridgeWireFormat(t *testing.T) {
 	if gw.Exits[0].ExitIP != "198.51.100.7" || gw.Exits[0].VlessPort != 20001 {
 		t.Errorf("GetGateway = %+v, want exit IP 198.51.100.7 on vless port 20001", gw)
 	}
-	exit, err := c.SwapExit(ctx, "US", "us-tx-houston-01")
+	job, err := c.SwapExitJob(ctx, "US", "us-tx-houston-01")
 	if err != nil {
-		t.Fatalf("SwapExit: %v", err)
+		t.Fatalf("SwapExitJob: %v", err)
+	}
+	if job.JobID != "a6c8e1f9a6c845cdb8b8e4a3f0b6e2d1" || job.Status != "done" || job.Error != "" || job.StatusCode != 0 {
+		t.Errorf("job = %+v, want the done swap job with no error", job)
+	}
+	var exit BridgeExit
+	if err := json.Unmarshal(job.Result, &exit); err != nil {
+		t.Fatalf("decode job result: %v", err)
 	}
 	if exit.SpeedBps != 0 || exit.Hosting {
 		t.Errorf("null speedBps/hosting decoded as %d/%v, want 0/false", exit.SpeedBps, exit.Hosting)
@@ -337,7 +379,7 @@ func TestClientConflictOnlyNoQualifiedExitIsErrNoQualifiedExit(t *testing.T) {
 			c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 				writeRaw(w, http.StatusConflict, `{"error": "`+tc.reason+`", "country": "US"}`)
 			})
-			_, err := c.SwapExit(context.Background(), "US", "us-tx-houston-01")
+			_, err := c.SwapExitJob(context.Background(), "US", "us-tx-houston-01")
 			if got := errors.Is(err, ErrNoQualifiedExit); got != tc.want {
 				t.Errorf("errors.Is(%v, ErrNoQualifiedExit) = %v, want %v", err, got, tc.want)
 			}

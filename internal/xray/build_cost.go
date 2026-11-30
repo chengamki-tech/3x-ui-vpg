@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
 
 	"github.com/xtls/xray-core/common/platform"
 	"github.com/xtls/xray-core/infra/conf"

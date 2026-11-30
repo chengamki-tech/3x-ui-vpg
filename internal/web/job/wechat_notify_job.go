@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service/wechat"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/wechat"
 )
 
 type WechatNotifyJob struct {

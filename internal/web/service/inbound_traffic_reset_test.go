@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wirecodec"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/runtime"
 )
 
 func TestNormalizeTrafficResetDay(t *testing.T) {

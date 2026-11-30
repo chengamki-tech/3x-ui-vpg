@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
 )
 
 // Rows for clients absent from the online scan are never rewritten, so the

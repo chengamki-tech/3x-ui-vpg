@@ -19,13 +19,13 @@ import (
 	"google.golang.org/grpc"
 	"gorm.io/gorm"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/testpg"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/global"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/websocket"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/testpg"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/global"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/websocket"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
 )
 
 type trafficRetryStats struct {

@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/crypto"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/crypto"
 )
 
 func setupAPITokenTestDB(t *testing.T) {

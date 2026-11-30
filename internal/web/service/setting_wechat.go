@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/eventbus"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/cronspec"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/netsafe"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/eventbus"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/cronspec"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/netsafe"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
 )
 
 func (s *SettingService) GetWechatEnable() (bool, error) { return s.getBool("wechatEnable") }

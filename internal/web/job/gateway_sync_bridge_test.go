@@ -12,9 +12,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service/gateway"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/gateway"
 )
 
 // gatewaySyncTestBridge is an in-memory bridge: the test flips exit statuses
@@ -22,11 +22,13 @@ import (
 type gatewaySyncTestBridge struct {
 	mu       sync.Mutex
 	gateways map[string]*gateway.BridgeGateway
+	jobs     map[string]*gateway.BridgeJob
+	jobSeq   int
 }
 
 func newGatewaySyncTestBridge(t *testing.T) (*gatewaySyncTestBridge, *service.GatewayService) {
 	t.Helper()
-	b := &gatewaySyncTestBridge{gateways: map[string]*gateway.BridgeGateway{}}
+	b := &gatewaySyncTestBridge{gateways: map[string]*gateway.BridgeGateway{}, jobs: map[string]*gateway.BridgeJob{}}
 	srv := httptest.NewServer(http.HandlerFunc(b.handle))
 	t.Cleanup(srv.Close)
 	tokenPath := filepath.Join(t.TempDir(), "gateway-api.token")
@@ -67,8 +69,21 @@ func (b *gatewaySyncTestBridge) handle(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 		b.gateways[req.Country] = gw
-		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(gw)
+		b.jobSeq++
+		raw, _ := json.Marshal(gw)
+		job := &gateway.BridgeJob{
+			JobID: fmt.Sprintf("job-%03d", b.jobSeq), Kind: "create",
+			Country: req.Country, Status: "done", Result: raw,
+		}
+		b.jobs[job.JobID] = job
+		w.WriteHeader(http.StatusAccepted)
+		_ = json.NewEncoder(w).Encode(job)
+	case r.Method == http.MethodGet && r.URL.Path == "/jobs":
+		list := make([]gateway.BridgeJob, 0, len(b.jobs))
+		for _, job := range b.jobs {
+			list = append(list, *job)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"jobs": list})
 	case r.Method == http.MethodGet && len(parts) == 2 && parts[0] == "gateways":
 		gw, ok := b.gateways[parts[1]]
 		if !ok {

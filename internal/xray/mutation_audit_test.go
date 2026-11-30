@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
 )
 
 // ---------------------------------------------------------------------------

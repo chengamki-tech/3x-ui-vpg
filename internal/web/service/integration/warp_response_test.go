@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
 )
 
 func TestDoWarpRequestCapsResponseBody(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/eventbus"
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/eventbus"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
 )
 
 // GatewaySyncJob reconciles bridge exit state into the panel DB every 30s;
@@ -40,6 +40,13 @@ func (j *GatewaySyncJob) Run() {
 		return
 	}
 	j.publishTransitions(transitions)
+	// Jobs run after the exit pass, and a failure here must never swallow
+	// the transitions above: a gateway the bridge did build already has
+	// exits and is no longer "creating", so only a genuinely stuck gateway
+	// is marked failed here.
+	if err := j.gatewayService.ReconcileJobs(ctx); err != nil {
+		logger.Warning("gateway sync: reconcile jobs failed:", err)
+	}
 }
 
 func (j *GatewaySyncJob) publishTransitions(transitions []service.GatewayTransition) {

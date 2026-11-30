@@ -91,6 +91,22 @@ type BridgeGateway struct {
 	Exits   []BridgeExit `json:"exits"`
 }
 
+// BridgeJob is one slow bridge mutation (create/swap/enable): the bridge
+// answers 202 at once and the job finishes in the background. Result holds
+// the mutation's old synchronous reply (a gateway or an exit) once done;
+// Error/StatusCode name the failure once failed. The bridge only tracks
+// jobs for an hour, so a missing job means it is gone, not running.
+type BridgeJob struct {
+	JobID      string          `json:"jobId"`
+	Kind       string          `json:"kind"`
+	Country    string          `json:"country"`
+	ExitID     string          `json:"exitId"`
+	Status     string          `json:"status"`
+	Result     json.RawMessage `json:"result"`
+	Error      string          `json:"error"`
+	StatusCode int             `json:"statusCode"`
+}
+
 // CreateGatewayRequest is the POST /gateways body.
 type CreateGatewayRequest struct {
 	Country string   `json:"country"`
@@ -225,13 +241,15 @@ func (c *Client) ListGateways(ctx context.Context) ([]BridgeGateway, error) {
 	return body.Gateways, nil
 }
 
-// CreateGateway asks the bridge to build a gateway for a country.
-func (c *Client) CreateGateway(ctx context.Context, req CreateGatewayRequest) (*BridgeGateway, error) {
-	var gw BridgeGateway
-	if err := c.do(ctx, http.MethodPost, "/gateways", req, &gw); err != nil {
+// CreateGatewayJob asks the bridge to build a gateway for a country. The
+// bridge answers 202 with the job at once (the probe runs behind it);
+// validation and duplicate errors still surface here, synchronously.
+func (c *Client) CreateGatewayJob(ctx context.Context, req CreateGatewayRequest) (*BridgeJob, error) {
+	var job BridgeJob
+	if err := c.do(ctx, http.MethodPost, "/gateways", req, &job); err != nil {
 		return nil, err
 	}
-	return &gw, nil
+	return &job, nil
 }
 
 // GetGateway returns one country's gateway and its exits.
@@ -248,24 +266,58 @@ func (c *Client) DeleteGateway(ctx context.Context, country string) error {
 	return c.do(ctx, http.MethodDelete, "/gateways/"+url.PathEscape(country), nil, nil)
 }
 
-// SwapExit asks the bridge to replace one exit with a same-country substitute.
-func (c *Client) SwapExit(ctx context.Context, country, exitID string) (*BridgeExit, error) {
-	var exit BridgeExit
+// SwapExitJob asks the bridge to replace one exit with a same-country
+// substitute. The bridge answers 202 with the job at once; the replacement
+// shows up in the next reconcile pass.
+func (c *Client) SwapExitJob(ctx context.Context, country, exitID string) (*BridgeJob, error) {
+	var job BridgeJob
 	path := "/gateways/" + url.PathEscape(country) + "/exits/" + url.PathEscape(exitID) + "/swap"
-	if err := c.do(ctx, http.MethodPost, path, nil, &exit); err != nil {
+	if err := c.do(ctx, http.MethodPost, path, nil, &job); err != nil {
+		return nil, err
+	}
+	return &job, nil
+}
+
+// DisableExit disables one exit on the bridge. Disabling never probes, so
+// it stays synchronous and returns the exit.
+func (c *Client) DisableExit(ctx context.Context, country, exitID string) (*BridgeExit, error) {
+	var exit BridgeExit
+	path := "/gateways/" + url.PathEscape(country) + "/exits/" + url.PathEscape(exitID) + "/enable"
+	if err := c.do(ctx, http.MethodPost, path, ExitEnableRequest{Enable: false}, &exit); err != nil {
 		return nil, err
 	}
 	return &exit, nil
 }
 
-// SetExitEnable disables or re-enables one exit on the bridge.
-func (c *Client) SetExitEnable(ctx context.Context, country, exitID string, enable bool) (*BridgeExit, error) {
-	var exit BridgeExit
+// EnableExitJob re-enables one exit on the bridge. The bridge re-probes the
+// exit, so it answers 202 with the job at once.
+func (c *Client) EnableExitJob(ctx context.Context, country, exitID string) (*BridgeJob, error) {
+	var job BridgeJob
 	path := "/gateways/" + url.PathEscape(country) + "/exits/" + url.PathEscape(exitID) + "/enable"
-	if err := c.do(ctx, http.MethodPost, path, ExitEnableRequest{Enable: enable}, &exit); err != nil {
+	if err := c.do(ctx, http.MethodPost, path, ExitEnableRequest{Enable: true}, &job); err != nil {
 		return nil, err
 	}
-	return &exit, nil
+	return &job, nil
+}
+
+// GetJob returns one job by id.
+func (c *Client) GetJob(ctx context.Context, jobID string) (*BridgeJob, error) {
+	var job BridgeJob
+	if err := c.do(ctx, http.MethodGet, "/jobs/"+url.PathEscape(jobID), nil, &job); err != nil {
+		return nil, err
+	}
+	return &job, nil
+}
+
+// ListJobs returns every job the bridge still tracks (the last hour).
+func (c *Client) ListJobs(ctx context.Context) ([]BridgeJob, error) {
+	var body struct {
+		Jobs []BridgeJob `json:"jobs"`
+	}
+	if err := c.do(ctx, http.MethodGet, "/jobs", nil, &body); err != nil {
+		return nil, err
+	}
+	return body.Jobs, nil
 }
 
 // Subscription returns the bridge's current subscription document verbatim;

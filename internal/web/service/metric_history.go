@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/config"
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/config"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
 )
 
 // MetricSample is one point of any time-series we keep in memory.

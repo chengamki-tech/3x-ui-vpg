@@ -12,30 +12,54 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service/gateway"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/gateway"
 
 	"gorm.io/gorm"
 )
 
 // fakeBridge records the panel's calls; its state is what reconcile reads
-// back.
+// back. Slow mutations answer 202 with an already-done job, like the real
+// bridge would once its probe finishes; the panel only learns the outcome
+// through reconcile, never from the 202.
 type fakeBridge struct {
 	mu       sync.Mutex
 	gateways map[string]*gateway.BridgeGateway
+	jobs     map[string]*gateway.BridgeJob
+	jobOrder []string
+	jobSeq   int
 	// failCreate, when non-zero, makes POST /gateways answer with that status.
 	failCreate int
-	deleted    []string
-	disabled   []string
-	swapped    []string
+	// failCreateJob makes POST /gateways answer 202 with a failed job and
+	// creates nothing, like a probe that found no qualified exit.
+	failCreateJob bool
+	// dropJobs makes GET /jobs answer with no jobs, like a bridge that lost
+	// them (e.g. it restarted).
+	dropJobs bool
+	deleted  []string
+	disabled []string
+	swapped  []string
+}
+
+func (fb *fakeBridge) newJob(kind, country, exitID, status string, result any, errStr string, statusCode int) *gateway.BridgeJob {
+	fb.jobSeq++
+	raw, _ := json.Marshal(result)
+	job := &gateway.BridgeJob{
+		JobID: fmt.Sprintf("job-%03d", fb.jobSeq), Kind: kind, Country: country,
+		ExitID: exitID, Status: status, Result: raw, Error: errStr, StatusCode: statusCode,
+	}
+	fb.jobs[job.JobID] = job
+	fb.jobOrder = append(fb.jobOrder, job.JobID)
+	return job
 }
 
 func newFakeBridge(t *testing.T) (*fakeBridge, *httptest.Server, string) {
 	t.Helper()
-	fb := &fakeBridge{gateways: map[string]*gateway.BridgeGateway{}}
+	fb := &fakeBridge{gateways: map[string]*gateway.BridgeGateway{}, jobs: map[string]*gateway.BridgeJob{}}
 	srv := httptest.NewServer(http.HandlerFunc(fb.handle))
 	t.Cleanup(srv.Close)
 	tokenPath := filepath.Join(t.TempDir(), "gateway-api.token")
@@ -79,6 +103,16 @@ func (fb *fakeBridge) handle(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
+		if fb.gateways[req.Country] != nil {
+			w.WriteHeader(http.StatusConflict)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "gateway_exists"})
+			return
+		}
+		if fb.failCreateJob {
+			w.WriteHeader(http.StatusAccepted)
+			_ = json.NewEncoder(w).Encode(fb.newJob("create", req.Country, "", "failed", nil, "no_qualified_exit", http.StatusConflict))
+			return
+		}
 		gw := &gateway.BridgeGateway{Country: req.Country, Sources: req.Sources}
 		for i := 0; i < req.Count; i++ {
 			gw.Exits = append(gw.Exits, gateway.BridgeExit{
@@ -90,8 +124,24 @@ func (fb *fakeBridge) handle(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 		fb.gateways[req.Country] = gw
-		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(gw)
+		w.WriteHeader(http.StatusAccepted)
+		_ = json.NewEncoder(w).Encode(fb.newJob("create", req.Country, "", "done", gw, "", 0))
+	case r.Method == http.MethodGet && r.URL.Path == "/jobs":
+		list := make([]gateway.BridgeJob, 0, len(fb.jobOrder))
+		if !fb.dropJobs {
+			for _, id := range fb.jobOrder {
+				list = append(list, *fb.jobs[id])
+			}
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"jobs": list})
+	case r.Method == http.MethodGet && len(parts) == 2 && parts[0] == "jobs":
+		job, ok := fb.jobs[parts[1]]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "job_not_found"})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(job)
 	case r.Method == http.MethodGet && len(parts) == 2 && parts[0] == "gateways":
 		gw, ok := fb.gateways[parts[1]]
 		if !ok {
@@ -111,17 +161,23 @@ func (fb *fakeBridge) handle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		fb.swapped = append(fb.swapped, parts[3])
+		// A swap keeps the exit id and ports (the same slot, re-pointed at
+		// a fresh proxy); only the exit IP changes. The fake must model
+		// the real bridge, not invent a new id or new ports.
 		replacement := gateway.BridgeExit{
-			ExitId: parts[3] + "-replacement", Kind: "socks5",
+			ExitId: parts[3], Kind: "socks5",
 			Label: "REPLACEMENT", Country: parts[1], Region: "TX", City: "Dallas",
-			ExitIP: "5.6.7.8", VlessPort: 10099, Hy2Port: 20099, Status: "active", LatencyMs: 30,
+			ExitIP: "5.6.7.8", Status: "active", LatencyMs: 30,
 		}
 		for i := range gw.Exits {
 			if gw.Exits[i].ExitId == parts[3] {
+				replacement.VlessPort = gw.Exits[i].VlessPort
+				replacement.Hy2Port = gw.Exits[i].Hy2Port
 				gw.Exits[i] = replacement
 			}
 		}
-		_ = json.NewEncoder(w).Encode(replacement)
+		w.WriteHeader(http.StatusAccepted)
+		_ = json.NewEncoder(w).Encode(fb.newJob("swap", parts[1], parts[3], "done", replacement, "", 0))
 	case r.Method == http.MethodPost && len(parts) == 5 && parts[0] == "gateways" && parts[2] == "exits" && parts[4] == "enable":
 		gw, ok := fb.gateways[parts[1]]
 		if !ok {
@@ -141,7 +197,12 @@ func (fb *fakeBridge) handle(w http.ResponseWriter, r *http.Request) {
 		for i := range gw.Exits {
 			if gw.Exits[i].ExitId == parts[3] {
 				gw.Exits[i].Status = status
-				_ = json.NewEncoder(w).Encode(gw.Exits[i])
+				if !req.Enable {
+					_ = json.NewEncoder(w).Encode(gw.Exits[i])
+					return
+				}
+				w.WriteHeader(http.StatusAccepted)
+				_ = json.NewEncoder(w).Encode(fb.newJob("enable", parts[1], parts[3], "done", gw.Exits[i], "", 0))
 				return
 			}
 		}
@@ -211,7 +272,19 @@ func TestGatewayCreateNormalizesCountryAndDefaults(t *testing.T) {
 	if g.Status != GatewayStatusCreating {
 		t.Errorf("Status = %q, want creating", g.Status)
 	}
+	// Create only starts the job: no exits are recorded until reconcile
+	// reads the bridge's report.
 	exits, err := svc.ListExits(g.Id)
+	if err != nil {
+		t.Fatalf("ListExits: %v", err)
+	}
+	if len(exits) != 0 {
+		t.Errorf("exits = %d right after Create, want 0 (the job has not been reconciled yet)", len(exits))
+	}
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	exits, err = svc.ListExits(g.Id)
 	if err != nil {
 		t.Fatalf("ListExits: %v", err)
 	}
@@ -262,15 +335,23 @@ func TestGatewayCreateBridgeConflictLeavesNoRow(t *testing.T) {
 func TestGatewaySwapExit(t *testing.T) {
 	svc, fb := setupGatewayTest(t)
 	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
 	swapped, err := svc.SwapExit(context.Background(), g.Id, "us-exit-01")
 	if err != nil {
 		t.Fatalf("SwapExit: %v", err)
 	}
-	if swapped.ExitId != "us-exit-01-replacement" {
-		t.Errorf("swapped ExitId = %q, want us-exit-01-replacement", swapped.ExitId)
+	// Swap only starts the job: the row returned is the one being swapped.
+	if swapped.ExitId != "us-exit-01" {
+		t.Errorf("swapped ExitId = %q, want the recorded us-exit-01 until reconcile", swapped.ExitId)
 	}
 	if len(fb.swapped) != 1 || fb.swapped[0] != "us-exit-01" {
 		t.Errorf("bridge swaps = %v, want [us-exit-01]", fb.swapped)
+	}
+	// The replacement (same exit id, new exit IP) shows up in reconcile.
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
 	}
 	exits, err := svc.ListExits(g.Id)
 	if err != nil {
@@ -280,8 +361,8 @@ func TestGatewaySwapExit(t *testing.T) {
 		t.Fatalf("exits = %d, want 2 (swap replaces, not adds)", len(exits))
 	}
 	for _, e := range exits {
-		if e.ExitId == "us-exit-01" {
-			t.Errorf("old exit us-exit-01 is still recorded after swap")
+		if e.ExitId == "us-exit-01" && e.ExitIP != "5.6.7.8" {
+			t.Errorf("us-exit-01 exit IP = %q, want 5.6.7.8 after swap", e.ExitIP)
 		}
 	}
 }
@@ -289,6 +370,9 @@ func TestGatewaySwapExit(t *testing.T) {
 func TestGatewaySetExitEnable(t *testing.T) {
 	svc, fb := setupGatewayTest(t)
 	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
 	disabled, err := svc.SetExitEnable(context.Background(), g.Id, "us-exit-01", false)
 	if err != nil {
 		t.Fatalf("SetExitEnable: %v", err)
@@ -298,6 +382,24 @@ func TestGatewaySetExitEnable(t *testing.T) {
 	}
 	if len(fb.disabled) != 1 {
 		t.Errorf("bridge disables = %v, want one call", fb.disabled)
+	}
+	// Re-enabling starts a job; the row stays disabled until reconcile
+	// reads the bridge's report.
+	reenabled, err := svc.SetExitEnable(context.Background(), g.Id, "us-exit-01", true)
+	if err != nil {
+		t.Fatalf("SetExitEnable(true): %v", err)
+	}
+	if reenabled.Status != "disabled" {
+		t.Errorf("status = %q right after re-enable, want disabled until reconcile", reenabled.Status)
+	}
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	exits, _ := svc.ListExits(g.Id)
+	for _, e := range exits {
+		if e.ExitId == "us-exit-01" && e.Status != "active" {
+			t.Errorf("after reconcile: status=%q, want active", e.Status)
+		}
 	}
 }
 
@@ -445,6 +547,9 @@ func TestGatewayReconcileReturnsTransitions(t *testing.T) {
 func TestGatewayDeleteExit(t *testing.T) {
 	svc, fb := setupGatewayTest(t)
 	g := mustCreateGateway(t, svc, "US")
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
 	if err := svc.DeleteExit(context.Background(), g.Id, "us-exit-01"); err != nil {
 		t.Fatalf("DeleteExit: %v", err)
 	}
@@ -504,6 +609,10 @@ func TestGatewaySetEnable(t *testing.T) {
 	if !got.Enable {
 		t.Errorf("after re-enable: enable=%v, want true", got.Enable)
 	}
+	// Re-enable only starts the job: the rebuild is recorded by reconcile.
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
 	exits, _ := svc.ListExits(g.Id)
 	if len(exits) != 2 {
 		t.Errorf("exits = %d after re-enable, want the bridge rebuild recorded", len(exits))
@@ -523,8 +632,129 @@ func TestExitUniqueExitId(t *testing.T) {
 	}
 }
 
-// A panel with no enabled gateway must not dial the bridge: most installs run
-// no bridge, and the 30s sync job would log a failure on every tick.
+// A create job that fails must mark the gateway failed, and reconcile must
+// leave it there until it is re-enabled.
+func TestGatewayCreateJobFailureMarksGatewayFailed(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.failCreateJob = true
+	g := &model.Gateway{Country: "JP", Sources: "both", TargetExits: 2}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	got, _ := svc.GetById(g.Id)
+	if got.Status != GatewayStatusCreating {
+		t.Fatalf("status = %q, want creating", got.Status)
+	}
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	if err := svc.ReconcileJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileJobs: %v", err)
+	}
+	got, _ = svc.GetById(g.Id)
+	if got.Status != GatewayStatusFailed {
+		t.Errorf("status = %q, want failed after the job failed", got.Status)
+	}
+	// Reconcile must leave a failed gateway alone, not drag it back to
+	// "creating" from its empty exit list.
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	got, _ = svc.GetById(g.Id)
+	if got.Status != GatewayStatusFailed {
+		t.Errorf("status = %q after reconcile, want failed to stick", got.Status)
+	}
+	// Re-enabling starts a fresh job and recovers the gateway, even though
+	// it was never disabled.
+	fb.failCreateJob = false
+	if err := svc.SetEnable(context.Background(), g.Id, true); err != nil {
+		t.Fatalf("SetEnable(true): %v", err)
+	}
+	got, _ = svc.GetById(g.Id)
+	if got.Status != GatewayStatusCreating {
+		t.Errorf("status = %q after re-enable, want creating", got.Status)
+	}
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	got, _ = svc.GetById(g.Id)
+	if got.Status != GatewayStatusActive {
+		t.Errorf("status = %q after the fresh job, want active", got.Status)
+	}
+}
+
+// A "creating" gateway whose job vanished (bridge restarted) is failed only
+// once it has sat creating longer than a probe could take; a fresh one is
+// left alone.
+func TestGatewayCreateLostJobMarksGatewayFailedWhenStale(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.dropJobs = true
+	g := mustCreateGateway(t, svc, "US")
+	if err := svc.ReconcileJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileJobs: %v", err)
+	}
+	got, _ := svc.GetById(g.Id)
+	if got.Status != GatewayStatusCreating {
+		t.Errorf("status = %q for a fresh gateway with no job, want creating", got.Status)
+	}
+	stale := time.Now().Add(-10 * time.Minute).UnixMilli()
+	if err := database.GetDB().Model(g).UpdateColumn("updated_at", stale).Error; err != nil {
+		t.Fatalf("age the gateway: %v", err)
+	}
+	if err := svc.ReconcileJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileJobs: %v", err)
+	}
+	got, _ = svc.GetById(g.Id)
+	if got.Status != GatewayStatusFailed {
+		t.Errorf("status = %q for a stale gateway with no job, want failed", got.Status)
+	}
+}
+func TestGatewayCreateAdoptsExistingBridgeGateway(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.mu.Lock()
+	fb.gateways["US"] = &gateway.BridgeGateway{
+		Country: "US",
+		Sources: []string{"socks5"},
+		Exits: []gateway.BridgeExit{{
+			ExitId: "us-ca-san-diego-01", Kind: "socks5", Label: "US-CA-San-Diego-01",
+			Country: "US", Region: "CA", City: "San Diego", ExitIP: "198.51.100.7",
+			VlessPort: 41000, Hy2Port: 41001, Status: "active", LatencyMs: 42,
+		}},
+	}
+	fb.mu.Unlock()
+	g := &model.Gateway{Country: "US", Sources: "both", TargetExits: 4}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create on existing bridge gateway: %v", err)
+	}
+	got, _ := svc.GetById(g.Id)
+	if got.Status != GatewayStatusActive {
+		t.Errorf("status = %q, want active after adopting", got.Status)
+	}
+	exits, err := svc.ListExits(g.Id)
+	if err != nil || len(exits) != 1 || exits[0].ExitId != "us-ca-san-diego-01" {
+		t.Errorf("exits = %+v, %v; want adopted us-ca-san-diego-01", exits, err)
+	}
+}
+
+func TestGatewayReconcileJobsUsesLatestJob(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.failCreateJob = true
+	g := &model.Gateway{Country: "JP", Sources: "both", TargetExits: 2}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	fb.mu.Lock()
+	fb.newJob("create", "JP", "", "running", nil, "", 0)
+	fb.mu.Unlock()
+	if err := svc.ReconcileJobs(context.Background()); err != nil {
+		t.Fatalf("ReconcileJobs: %v", err)
+	}
+	got, _ := svc.GetById(g.Id)
+	if got.Status != GatewayStatusCreating {
+		t.Errorf("status = %q, want creating while a newer create job is running", got.Status)
+	}
+}
+
 func TestGatewayReconcileAllSkipsBridgeWithoutEnabledGateways(t *testing.T) {
 	svc, _ := setupGatewayTest(t)
 	g := mustCreateGateway(t, svc, "US")

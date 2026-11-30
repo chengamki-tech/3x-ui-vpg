@@ -17,11 +17,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/config"
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/version"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/global"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/config"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/version"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/global"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
 )
 
 // PanelService provides business logic for panel management operations.
