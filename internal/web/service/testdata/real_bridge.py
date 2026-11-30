@@ -73,7 +73,7 @@ pool = GatewayPool(FakeGateways(), PortRegistry(state_dir / 'ports.sqlite', 4100
 manager = GatewayManager(pool, Blacklist(state_dir / 'blacklist.sqlite'),
                          fetcher=lambda: {}, socks5_loader=lambda: list(EXITS),
                          subscription_provider=render_subscriptions,
-                         socks5_path=socks5_path, socks5_countries={'US'})
+                         socks5_path=socks5_path)
 token = load_or_create_token(state_dir / 'gateway-api.token')
 server = gateway_api_server(port, token, manager)
 

@@ -255,20 +255,20 @@ func TestRealBridgeSocks5PoolImportListDelete(t *testing.T) {
 	if err != nil {
 		t.Fatalf("AddSocks5Exits: %v", err)
 	}
-	if fmt.Sprint(result.Added) != "[us-ca-san-diego-01 us-wa-seattle-01]" || len(result.Rejected) != 1 ||
-		result.Rejected[0] != (entity.Socks5Rejection{Index: 2, Error: "country_not_enabled"}) {
+	// A bridge started for one country still pools exits of any other.
+	if fmt.Sprint(result.Added) != "[us-ca-san-diego-01 us-wa-seattle-01 jp-01]" || len(result.Rejected) != 0 {
 		t.Fatalf("import result = %+v", result)
 	}
 	exits, err := svc.ListSocks5Exits(ctx)
-	if err != nil || len(exits) != 2 {
+	if err != nil || len(exits) != 3 {
 		t.Fatalf("ListSocks5Exits = %+v, %v", exits, err)
 	}
 	wantSocks := entity.Socks5Exit{Id: "us-ca-san-diego-01", Country: "US", Region: "CA", City: "san-diego", Host: "crisp.example.com", Port: 7159}
 	wantHttps := entity.Socks5Exit{Id: "us-wa-seattle-01", Country: "US", Region: "WA", City: "seattle", Host: "crisp.example.com", Port: 8443, Scheme: "https"}
-	if exits[0] != wantSocks || exits[1] != wantHttps {
+	if exits[0] != wantSocks || exits[1] != wantHttps || exits[2].Id != "jp-01" || exits[2].Country != "JP" {
 		t.Errorf("listed %+v, want [%+v, %+v]", exits, wantSocks, wantHttps)
 	}
-	for _, id := range []string{"us-ca-san-diego-01", "us-wa-seattle-01"} {
+	for _, id := range []string{"us-ca-san-diego-01", "us-wa-seattle-01", "jp-01"} {
 		if err := svc.DeleteSocks5Exit(ctx, id); err != nil {
 			t.Fatalf("DeleteSocks5Exit(%s): %v", id, err)
 		}

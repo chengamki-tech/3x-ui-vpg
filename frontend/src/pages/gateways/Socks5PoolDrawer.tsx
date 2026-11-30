@@ -18,7 +18,6 @@ import { parseSocks5Lines } from './gatewayUtils';
 const KNOWN_REJECTIONS = [
   'invalid_proxy_url',
   'invalid_country',
-  'country_not_enabled',
   'invalid_region',
   'duplicate_endpoint',
   'invalid_exit',

@@ -1432,7 +1432,6 @@
         "errors": {
           "invalid_proxy_url": "連結無效（需要 socks5:// 或 https:// 使用者名稱:密碼@主機:連接埠）",
           "invalid_country": "國家代碼無效",
-          "country_not_enabled": "橋接服務未為該國家啟用 SOCKS5 出口",
           "invalid_region": "州/地區代碼無效",
           "duplicate_endpoint": "此代理已在出口池中",
           "invalid_exit": "格式錯誤"

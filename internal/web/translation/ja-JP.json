@@ -1432,7 +1432,6 @@
         "errors": {
           "invalid_proxy_url": "無効なリンク（socks5:// または https:// ユーザー:パスワード@ホスト:ポート が必要）",
           "invalid_country": "無効な国コード",
-          "country_not_enabled": "ブリッジはこの国の SOCKS5 出口を扱っていません",
           "invalid_region": "無効な州/地域コード",
           "duplicate_endpoint": "このプロキシはすでにプールにあります",
           "invalid_exit": "形式が正しくありません"

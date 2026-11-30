@@ -1553,7 +1553,6 @@
         "errors": {
           "invalid_proxy_url": "invalid link (needs socks5:// or https:// user:pass@host:port)",
           "invalid_country": "invalid country code",
-          "country_not_enabled": "the bridge does not serve SOCKS5 exits for this country",
           "invalid_region": "invalid state/region code",
           "duplicate_endpoint": "this proxy is already in the pool",
           "invalid_exit": "malformed line"
