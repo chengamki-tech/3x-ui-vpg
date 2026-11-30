@@ -294,7 +294,10 @@ export default function GatewaysPage() {
                           </Button>
                         </Col>
                         <Col>
-                          <Button icon={<ApiOutlined aria-hidden />} onClick={() => setPoolOpen(true)}>
+                          <Button
+                            icon={<ApiOutlined aria-hidden />}
+                            onClick={() => setPoolOpen(true)}
+                          >
                             {t('pages.gateways.socks5Pool.title')}
                           </Button>
                         </Col>

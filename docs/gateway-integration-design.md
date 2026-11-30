@@ -27,11 +27,11 @@
 
 三個服務，各司其職，不互相取代：
 
-| 服務 | 角色 | 現在的狀態 |
-|---|---|---|
-| **Fork 版 3x-ui 面板**（Go + React） | **控制面**：Gateway 的建立／開關／換出口／刪除、客戶端／流量／訂閱、Xray 設定檔 | 本設計要做的 |
-| **vpngate-bridge**（Python） | **資料面／執行者**：拉清單、探測、Docker OpenVPN 網關、sing-box 橋接、healer、訂閱端點 | 已上線，需新增一個小型管理 API（§3.3） |
-| **本地 VPNGate 節點列表 API**（設計已完成，未實作） | **VPNGate 出口來源**：每 5 分鐘抓官方 CSV、SQLite、監控分三層、`127.0.0.1:8090` | 設計稿在 `local-vpngate-api-design.md` |
+| 服務                                                | 角色                                                                                   | 現在的狀態                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------- |
+| **Fork 版 3x-ui 面板**（Go + React）                | **控制面**：Gateway 的建立／開關／換出口／刪除、客戶端／流量／訂閱、Xray 設定檔        | 本設計要做的                           |
+| **vpngate-bridge**（Python）                        | **資料面／執行者**：拉清單、探測、Docker OpenVPN 網關、sing-box 橋接、healer、訂閱端點 | 已上線，需新增一個小型管理 API（§3.3） |
+| **本地 VPNGate 節點列表 API**（設計已完成，未實作） | **VPNGate 出口來源**：每 5 分鐘抓官方 CSV、SQLite、監控分三層、`127.0.0.1:8090`        | 設計稿在 `local-vpngate-api-design.md` |
 
 關鍵原則：**面板不直接碰 Docker、不直接撥 OpenVPN、不自己探測節點。** 面板只發「意圖」給 bridge（建一個 US gateway、換掉某個出口），bridge 執行並回報狀態。這和面板對 Xray 的關係一模一樣：面板是控制面，Xray 是執行者（`internal/xray/` 監管子進程、gRPC 下指令）。
 
@@ -55,34 +55,34 @@
 
 ### `Gateway`——一個國家的出口意圖
 
-| 欄位 | 說明 |
-|---|---|
-| `Id` | 主鍵，自動遞增 |
-| `Country` | 兩碼國家，例 `US`、`JP`；唯一索引（一個國家一個 Gateway，避免重複建） |
-| `Label` | 顯示名，例 `美國加寬`（用戶給客戶的方案名可放這裡） |
-| `Sources` | 出口來源，`vpngate` / `socks5` / `both`（JSON 陣列） |
-| `TargetExits` | 目標出口數，例 4（每用戶連線帶 5–10 個節點是訂閱層面的事，這裡是該國要維持幾個活躍出口） |
-| `Enable` | 開關；關掉 = 整個國家的出口下線（bridge 停掉該國的 gateway，端口釋放） |
-| `Status` | 衍生狀態：`active` / `degraded`（部分出口活著） / `down`（全死） / `creating` |
-| `CreatedAt`、`UpdatedAt` | 時間戳 |
+| 欄位                     | 說明                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `Id`                     | 主鍵，自動遞增                                                                           |
+| `Country`                | 兩碼國家，例 `US`、`JP`；唯一索引（一個國家一個 Gateway，避免重複建）                    |
+| `Label`                  | 顯示名，例 `美國加寬`（用戶給客戶的方案名可放這裡）                                      |
+| `Sources`                | 出口來源，`vpngate` / `socks5` / `both`（JSON 陣列）                                     |
+| `TargetExits`            | 目標出口數，例 4（每用戶連線帶 5–10 個節點是訂閱層面的事，這裡是該國要維持幾個活躍出口） |
+| `Enable`                 | 開關；關掉 = 整個國家的出口下線（bridge 停掉該國的 gateway，端口釋放）                   |
+| `Status`                 | 衍生狀態：`active` / `degraded`（部分出口活著） / `down`（全死） / `creating`            |
+| `CreatedAt`、`UpdatedAt` | 時間戳                                                                                   |
 
 ### `Exit`——一個實際在跑的出口（隧道）
 
-| 欄位 | 說明 |
-|---|---|
-| `Id` | 主鍵 |
-| `GatewayId` | 外鍵 → `Gateway.Id` |
-| `ExitId` | bridge 的出口 slug，例 `us-tx-houston-01`；唯一（bridge 側的穩定身份） |
-| `Kind` | `vpngate` 或 `socks5` |
-| `Label` | 訂閱裡的標籤，例 `US-TX-Houston-01`（沿用 bridge `label_from_slug` 的規則） |
-| `Country`、`Region`、`City` | 國家／州／城市（訂閱標籤與卡片顯示用） |
-| `ExitIP` | 出口 IP（顯示與診斷用；不當作機密，但也不主動對外公開） |
-| `VlessPort`、`Hy2Port` | sing-box 的 VLESS / Hysteria2 端口（訂閱連結用，bridge 回報） |
-| `Status` | `active` / `probing` / `failed` / `disabled` |
-| `LatencyMs`、`SpeedBps` | 最近一次探測的延遲／速度（bridge 回報，面板只顯示不重算） |
-| `Hosting` | 最近一次探測的 hosting 分類（`false` 才合格；面板只顯示） |
-| `LastProbeAt` | 最近一次探測時間 |
-| `CreatedAt`、`UpdatedAt` | 時間戳 |
+| 欄位                        | 說明                                                                        |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `Id`                        | 主鍵                                                                        |
+| `GatewayId`                 | 外鍵 → `Gateway.Id`                                                         |
+| `ExitId`                    | bridge 的出口 slug，例 `us-tx-houston-01`；唯一（bridge 側的穩定身份）      |
+| `Kind`                      | `vpngate` 或 `socks5`                                                       |
+| `Label`                     | 訂閱裡的標籤，例 `US-TX-Houston-01`（沿用 bridge `label_from_slug` 的規則） |
+| `Country`、`Region`、`City` | 國家／州／城市（訂閱標籤與卡片顯示用）                                      |
+| `ExitIP`                    | 出口 IP（顯示與診斷用；不當作機密，但也不主動對外公開）                     |
+| `VlessPort`、`Hy2Port`      | sing-box 的 VLESS / Hysteria2 端口（訂閱連結用，bridge 回報）               |
+| `Status`                    | `active` / `probing` / `failed` / `disabled`                                |
+| `LatencyMs`、`SpeedBps`     | 最近一次探測的延遲／速度（bridge 回報，面板只顯示不重算）                   |
+| `Hosting`                   | 最近一次探測的 hosting 分類（`false` 才合格；面板只顯示）                   |
+| `LastProbeAt`               | 最近一次探測時間                                                            |
+| `CreatedAt`、`UpdatedAt`    | 時間戳                                                                      |
 
 ### 身份與同步規則
 
@@ -96,14 +96,14 @@
 
 `Node` 是最接近的先例：一個外部實體（子面板），有 CRUD、探測、健康檢查、前端頁面。`Gateway` 照同一個骨架做：
 
-| 層 | 檔案（新增） | 對照的現有檔案 |
-|---|---|---|
-| Model | `internal/database/model/model.go`（加 `Gateway`、`Exit`） | `Node`（同檔案，約第 888 行） |
-| Service | `internal/web/service/gateway.go`（GatewayService：CRUD、建／刪／開關／換出口、對帳） | `internal/web/service/node.go`（NodeService，約 1.1k 行） |
-| Controller | `internal/web/controller/gateway.go`（路由註冊在檔案頂部） | `internal/web/controller/node.go` |
-| Job | `internal/web/job/gateway_sync_job.go`（每 30 秒向 bridge 拉狀態，對帳＋更新 `Exit`） | `internal/web/job/node_heartbeat_job.go`（每 5 秒） |
-| Bridge 客戶端 | `internal/web/service/gateway/bridge_client.go`（loopback HTTP + Bearer token） | `internal/web/runtime/remote.go`（對子面板的 HTTPS 呼叫）+ `internal/web/runtime/tls_client.go` |
-| 事件 | 經 `internal/eventbus/` 發 `gateway.down` / `gateway.up`（沿用現有 `outbound.down\|up` 的事件形狀） | `internal/eventbus/` |
+| 層            | 檔案（新增）                                                                                        | 對照的現有檔案                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Model         | `internal/database/model/model.go`（加 `Gateway`、`Exit`）                                          | `Node`（同檔案，約第 888 行）                                                                   |
+| Service       | `internal/web/service/gateway.go`（GatewayService：CRUD、建／刪／開關／換出口、對帳）               | `internal/web/service/node.go`（NodeService，約 1.1k 行）                                       |
+| Controller    | `internal/web/controller/gateway.go`（路由註冊在檔案頂部）                                          | `internal/web/controller/node.go`                                                               |
+| Job           | `internal/web/job/gateway_sync_job.go`（每 30 秒向 bridge 拉狀態，對帳＋更新 `Exit`）               | `internal/web/job/node_heartbeat_job.go`（每 5 秒）                                             |
+| Bridge 客戶端 | `internal/web/service/gateway/bridge_client.go`（loopback HTTP + Bearer token）                     | `internal/web/runtime/remote.go`（對子面板的 HTTPS 呼叫）+ `internal/web/runtime/tls_client.go` |
+| 事件          | 經 `internal/eventbus/` 發 `gateway.down` / `gateway.up`（沿用現有 `outbound.down\|up` 的事件形狀） | `internal/eventbus/`                                                                            |
 
 路由（`controller/gateway.go` 頂部註冊，路徑風格照 `Node`）：
 
@@ -137,16 +137,16 @@ Bridge 今天只有 CLI 參數（`service.py` 的 `--countries`、`--socks5-exit
 - **格式**：JSON；錯誤回 `{"error": "..."}` 配 HTTP 狀態碼。
 - **端點**：
 
-| 端點 | 說明 |
-|---|---|
-| `GET /health` | 存活檢查 |
-| `GET /gateways` | 全部 gateway 及其出口（含狀態、延遲、速度、端口、標籤） |
-| `POST /gateways` | 建一個 gateway：`{country, sources, count}`；bridge 挑候選、探測、啟用，回出口清單 |
-| `GET /gateways/{country}` | 單一國家的 gateway 與出口 |
-| `DELETE /gateways/{country}` | 下線一個國家的 gateway（停 Docker 網關、釋放端口、清掉該國出口） |
-| `POST /gateways/{country}/exits/{exitId}/swap` | 換掉一個出口（bridge 找同國替補，優先同 region；換完端口不變，見 §2） |
-| `POST /gateways/{country}/exits/{exitId}/enable` | 停用／啟用一個出口 |
-| `GET /subscription` | 目前訂閱內容（每客戶的連結清單，供面板顯示與核對，不含憑證以外的機密） |
+| 端點                                             | 說明                                                                               |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `GET /health`                                    | 存活檢查                                                                           |
+| `GET /gateways`                                  | 全部 gateway 及其出口（含狀態、延遲、速度、端口、標籤）                            |
+| `POST /gateways`                                 | 建一個 gateway：`{country, sources, count}`；bridge 挑候選、探測、啟用，回出口清單 |
+| `GET /gateways/{country}`                        | 單一國家的 gateway 與出口                                                          |
+| `DELETE /gateways/{country}`                     | 下線一個國家的 gateway（停 Docker 網關、釋放端口、清掉該國出口）                   |
+| `POST /gateways/{country}/exits/{exitId}/swap`   | 換掉一個出口（bridge 找同國替補，優先同 region；換完端口不變，見 §2）              |
+| `POST /gateways/{country}/exits/{exitId}/enable` | 停用／啟用一個出口                                                                 |
+| `GET /subscription`                              | 目前訂閱內容（每客戶的連結清單，供面板顯示與核對，不含憑證以外的機密）             |
 
 - **行為約束**：建 gateway 時 bridge 沿用現有的探測與評分（`probe.py` + `selection.py`），不過就換下一個候選，不放寬標準；healer 繼續每 10 分鐘檢查、連續 2 次失敗換替補（現有規則不變）；bridge 的管理 API 只接受面板的意圖，不接受「直接指定某個 IP 當出口」（避免繞過探測；要鎖定指定節點時走 `swap` 的候選流程，由 bridge 驗證後才啟用）。
 - **失敗語意**：某國沒有任何候選通過探測時，`POST /gateways` 回 `409` + 原因（例 `no_qualified_exit`），面板顯示「該國目前沒有可用出口」，不建空 gateway、不寫假狀態。
@@ -172,15 +172,15 @@ Bridge 今天只有 CLI 參數（`service.py` 的 `--countries`、`--socks5-exit
 
 新頁面落點：
 
-| 項目 | 檔案（新增） | 對照的現有檔案 |
-|---|---|---|
-| 路由 | `frontend/src/routes/panelRoutes.tsx` 加一條 `{ path: '/gateways', titleKey: 'menu.gateways', icon: GlobalOutlined, component: GatewaysPage }` | 同檔案（`/nodes` 那條） |
-| 頁面 | `frontend/src/pages/gateways/GatewaysPage.tsx`（國家列表＋每國卡片） | `frontend/src/pages/nodes/NodesPage.tsx` |
-| 卡片 | `frontend/src/pages/gateways/GatewayCard.tsx`（每國一張卡片：國家、來源、目標數、活躍出口數、狀態、開關） | `frontend/src/pages/xray/outbounds/OutboundCardList.tsx`（每 outbound 一張卡片的互動） |
-| 出口卡片 | `frontend/src/pages/gateways/ExitCard.tsx`（每出口一張小卡：標籤、城市、IP、延遲、速度、狀態、換／停／刪／測試） | 同上 |
-| 創建表單 | `frontend/src/pages/gateways/GatewayFormModal.tsx`（選國家 → 選來源 → 設目標數 → 創建） | `frontend/src/pages/nodes/NodeFormModal.tsx` |
-| 資料層 | `frontend/src/api/queries/useGatewaysQuery.ts`（TanStack Query hook） | `frontend/src/api/queries/useNodesQuery.ts` |
-| 型別 | 經 `tools/openapigen` 從 Go 生成（`frontend/src/generated/`，不要手改） | 見 CLAUDE.md §5.5 |
+| 項目     | 檔案（新增）                                                                                                                                   | 對照的現有檔案                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 路由     | `frontend/src/routes/panelRoutes.tsx` 加一條 `{ path: '/gateways', titleKey: 'menu.gateways', icon: GlobalOutlined, component: GatewaysPage }` | 同檔案（`/nodes` 那條）                                                                |
+| 頁面     | `frontend/src/pages/gateways/GatewaysPage.tsx`（國家列表＋每國卡片）                                                                           | `frontend/src/pages/nodes/NodesPage.tsx`                                               |
+| 卡片     | `frontend/src/pages/gateways/GatewayCard.tsx`（每國一張卡片：國家、來源、目標數、活躍出口數、狀態、開關）                                      | `frontend/src/pages/xray/outbounds/OutboundCardList.tsx`（每 outbound 一張卡片的互動） |
+| 出口卡片 | `frontend/src/pages/gateways/ExitCard.tsx`（每出口一張小卡：標籤、城市、IP、延遲、速度、狀態、換／停／刪／測試）                               | 同上                                                                                   |
+| 創建表單 | `frontend/src/pages/gateways/GatewayFormModal.tsx`（選國家 → 選來源 → 設目標數 → 創建）                                                        | `frontend/src/pages/nodes/NodeFormModal.tsx`                                           |
+| 資料層   | `frontend/src/api/queries/useGatewaysQuery.ts`（TanStack Query hook）                                                                          | `frontend/src/api/queries/useNodesQuery.ts`                                            |
+| 型別     | 經 `tools/openapigen` 從 Go 生成（`frontend/src/generated/`，不要手改）                                                                        | 見 CLAUDE.md §5.5                                                                      |
 
 路由註冊後，側邊欄（`frontend/src/layouts/AppSidebar.tsx`，它直接讀 `PANEL_ROUTES`）會自動出現「Gateways」選單，不用另外加選單。
 
@@ -197,14 +197,14 @@ Bridge 今天只有 CLI 參數（`service.py` 的 `--countries`、`--socks5-exit
 
 值得借的互動（做法，不是代碼）：
 
-| 互動 | 來源 | 落點 |
-|---|---|---|
-| 數量＋國家過濾＋僅住宅 → 應用，拉起 N 條隧道 | aimili 多出口面板 | Gateways 頁的創建表單 |
-| 每槽位一張卡片：國家／IP／ISP／端口／狀態，停／啟／刪／換 IP／指派指定節點 | aimili 槽位卡片 | `ExitCard.tsx` |
-| 分層測速（TCP 粗篩 → 完整精驗） | aimili 關鍵機制 | bridge 側，Slice 2 |
-| 逐槽位出口實測＋壞節點冷卻 | aimili 健康檢查 | bridge healer（現有）＋面板測試按鈕 |
-| 切換後強制下游重連 | aimili 關鍵機制 | bridge sing-box 側，Slice 2 |
-| 刪除中間槽位不重排端口 | aimili 關鍵機制 | §2 的端口規則 |
+| 互動                                                                       | 來源              | 落點                                |
+| -------------------------------------------------------------------------- | ----------------- | ----------------------------------- |
+| 數量＋國家過濾＋僅住宅 → 應用，拉起 N 條隧道                               | aimili 多出口面板 | Gateways 頁的創建表單               |
+| 每槽位一張卡片：國家／IP／ISP／端口／狀態，停／啟／刪／換 IP／指派指定節點 | aimili 槽位卡片   | `ExitCard.tsx`                      |
+| 分層測速（TCP 粗篩 → 完整精驗）                                            | aimili 關鍵機制   | bridge 側，Slice 2                  |
+| 逐槽位出口實測＋壞節點冷卻                                                 | aimili 健康檢查   | bridge healer（現有）＋面板測試按鈕 |
+| 切換後強制下游重連                                                         | aimili 關鍵機制   | bridge sing-box 側，Slice 2         |
+| 刪除中間槽位不重排端口                                                     | aimili 關鍵機制   | §2 的端口規則                       |
 
 **絕對不抄的東西**（aimili 是 GPL-3.0，我們的 bridge 是 MIT，fork 是 AGPL-3.0——直接複製它的代碼會把授權義務帶進來，而且它的實作有已知問題）：一鍵安裝的 curl 管道執行、不驗證證書／明文 HTTP 拉節點、確定性會話令牌（固定鹽 SHA256）、明文 HTTP 管理後台綁所有網卡、把 6,877 行邏輯加 HTML 全塞一個檔案。**只借鑑互動設計與機制，不複製任何一行代碼。**
 

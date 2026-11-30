@@ -2309,7 +2309,12 @@ export const sections: readonly Section[] = [
         path: '/panel/api/gateways/socks5/del/:exitId',
         summary: 'Remove an idle exit from the SOCKS5 pool; an exit serving a gateway is refused.',
         params: [
-          { name: 'exitId', in: 'path', type: 'string', desc: 'Pool exit id, e.g. us-ca-san-diego-01.' },
+          {
+            name: 'exitId',
+            in: 'path',
+            type: 'string',
+            desc: 'Pool exit id, e.g. us-ca-san-diego-01.',
+          },
         ],
       },
     ],
