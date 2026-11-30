@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -908,6 +909,40 @@ func gatewayOutboundsInXray(t *testing.T) string {
 		found = append(found, fmt.Sprintf("%s=%s:%d", ob.Tag, ob.Settings.Servers[0].Address, ob.Settings.Servers[0].Port))
 	}
 	return strings.Join(found, ",")
+}
+
+// A country's first VPNGate slot is the bare upper-case code ("JP"); its outbound
+// must still fall under the gw-lb-jp selector with the country's other exits.
+func TestGatewayCountryBalancerSelectsTheFirstVPNGateSlot(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.mu.Lock()
+	fb.gateways["JP"] = &gateway.BridgeGateway{
+		Country: "JP", Sources: []string{"vpngate"}, TargetCount: 2,
+		Exits: []gateway.BridgeExit{
+			{ExitId: "JP", Kind: "vpngate", Country: "JP", Status: "active", RelayHost: "172.18.0.1", RelayPort: 31080},
+			{ExitId: "jp-vg-02", Kind: "vpngate", Country: "JP", Status: "active", RelayHost: "172.18.0.1", RelayPort: 31081},
+		},
+	}
+	fb.mu.Unlock()
+	if err := svc.Create(context.Background(), &model.Gateway{Country: "JP", Sources: "vpngate", TargetExits: 2}); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	_, tags, err := GatewayOutboundsInfo()
+	if err != nil || len(tags) != 2 {
+		t.Fatalf("gateway outbound tags = %v, %v", tags, err)
+	}
+	balancers, _, _ := GatewayBalancersInfo()
+	var selector []string
+	for _, raw := range balancers {
+		if b := raw.(map[string]any); b["tag"] == "gw-lb-jp" {
+			selector = b["selector"].([]string)
+		}
+	}
+	for _, tag := range tags {
+		if !slices.ContainsFunc(selector, func(prefix string) bool { return strings.HasPrefix(tag, prefix) }) {
+			t.Errorf("gw-lb-jp selector %q leaves out outbound %s", selector, tag)
+		}
+	}
 }
 
 func TestGatewayReconcileJobsUsesLatestJob(t *testing.T) {

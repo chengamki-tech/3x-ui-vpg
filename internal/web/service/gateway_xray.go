@@ -49,7 +49,8 @@ func GatewayOutboundsInfo() ([]any, []string, error) {
 	outbounds := make([]any, 0, len(exits))
 	tags := make([]string, 0, len(exits))
 	for _, e := range exits {
-		tag := GatewayOutboundTagPrefix + e.ExitId
+		// Lower-cased so a country's bare VPNGate slot ("JP") shares the gw-<cc> prefix.
+		tag := GatewayOutboundTagPrefix + strings.ToLower(e.ExitId)
 		tags = append(tags, tag)
 		outbounds = append(outbounds, map[string]any{
 			"tag":      tag,
