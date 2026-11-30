@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	xuilogger "github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
+	xuilogger "github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
 
 	"github.com/op/go-logging"
 	"github.com/xtls/xray-core/proxy/shadowsocks"

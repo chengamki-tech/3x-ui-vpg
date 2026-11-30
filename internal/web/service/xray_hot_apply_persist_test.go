@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // The empty-diff branch of tryHotApply makes no gRPC call, so it can prove the

@@ -7,9 +7,9 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/crypto/nodetoken"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/crypto/nodetoken"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 // enableNodeTokenEncryption installs a test keyring and restores off mode so

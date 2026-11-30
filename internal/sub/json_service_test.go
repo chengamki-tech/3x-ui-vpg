@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 )
 
 func hasDirectOutOutbound(svc *SubJsonService) bool {

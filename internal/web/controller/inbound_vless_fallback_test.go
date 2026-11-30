@@ -14,11 +14,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/xtls/xray-core/infra/conf"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/crypto"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/runtime"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/crypto"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/runtime"
 )
 
 func TestVlessFallbackHTTPAndImportValidation(t *testing.T) {

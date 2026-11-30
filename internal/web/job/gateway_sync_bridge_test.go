@@ -12,9 +12,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/gateway"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/gateway"
 )
 
 // gatewaySyncTestBridge is an in-memory bridge: the test flips exit statuses

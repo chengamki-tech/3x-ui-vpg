@@ -17,8 +17,8 @@ import (
 	"github.com/gin-gonic/gin"
 	yaml "github.com/goccy/go-yaml"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
 )
 
 func mergeRemoteClashRulesYAML(base map[string]any, raw string, allowClientConfig bool) error {

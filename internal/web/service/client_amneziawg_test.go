@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 // AmneziaWG's own kernel interface Address is exactly the configured

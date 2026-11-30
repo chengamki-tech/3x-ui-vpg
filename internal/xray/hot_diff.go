@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"maps"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
 )
 
 // HotDiff describes the gRPC API operations needed to bring a running Xray

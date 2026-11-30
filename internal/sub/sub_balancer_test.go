@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
 )
 
 func seedSubBalancer(t *testing.T, b *model.SubBalancer) *model.SubBalancer {

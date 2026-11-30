@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 )
 
 func ownershipMarker(name string) string {

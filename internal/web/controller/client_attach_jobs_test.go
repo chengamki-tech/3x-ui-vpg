@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
 )
 
 func TestAttachJobStorePublishesStatusAndPreventsOverlap(t *testing.T) {

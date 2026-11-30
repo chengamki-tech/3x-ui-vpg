@@ -11,8 +11,8 @@ import (
 	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/header"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawg"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawg"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 )
 
 // TestNewDeviceUDPHandlerAndReply is the UDP counterpart of

@@ -10,8 +10,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/clientip"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/clientip"
 )
 
 const (

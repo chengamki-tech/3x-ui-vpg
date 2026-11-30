@@ -1,8 +1,8 @@
 package job
 
 import (
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/tgbot"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/tgbot"
 )
 
 // LoginStatus represents the status of a login attempt.

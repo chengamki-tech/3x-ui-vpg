@@ -9,7 +9,7 @@ import (
 
 	awgconn "github.com/amnezia-vpn/amneziawg-go/v3/conn"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawg"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawg"
 )
 
 func TestParseListenAddr(t *testing.T) {

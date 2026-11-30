@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 )
 
 // MessageType identifies the kind of WebSocket message.

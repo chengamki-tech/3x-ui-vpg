@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/config"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/gateroute/v3/internal/config"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
 )
 
 var sponsorTestNow = time.Date(2026, 10, 15, 0, 0, 0, 0, time.UTC)

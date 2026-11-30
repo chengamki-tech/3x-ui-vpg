@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"

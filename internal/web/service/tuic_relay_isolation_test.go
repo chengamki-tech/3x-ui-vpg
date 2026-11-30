@@ -16,8 +16,8 @@ import (
 	"github.com/xtls/xray-core/core"
 	"github.com/xtls/xray-core/infra/conf"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/tuic"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/tuic"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 func isolationRelay(t *testing.T, id int, email string) xray.InboundConfig {

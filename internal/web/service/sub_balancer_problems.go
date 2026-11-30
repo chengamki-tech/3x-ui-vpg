@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 )
 
 // SubBalancerProblem codes. They are part of the API contract (the panel UI

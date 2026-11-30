@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/websocket"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/entity"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/websocket"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

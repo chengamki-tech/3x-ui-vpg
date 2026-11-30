@@ -8,8 +8,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/eventbus"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/locale"
+	"github.com/chengamki-tech/gateroute/v3/internal/eventbus"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/locale"
 )
 
 type fixedTgLang struct{}

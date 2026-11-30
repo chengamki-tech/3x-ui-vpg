@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // Real-core tests: the bugs they pin live in how RoutingService rebuilds

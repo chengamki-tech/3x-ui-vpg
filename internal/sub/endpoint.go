@@ -4,7 +4,7 @@ import (
 	"encoding/base64"
 	"strings"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 // ShareEndpoint is one render target for a subscription link: the address/port

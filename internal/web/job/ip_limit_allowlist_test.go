@@ -3,7 +3,7 @@ package job
 import (
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 // Addresses in the examples below come from the documentation ranges reserved

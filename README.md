@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengamki-tech/3x-ui-vpg/releases"><img src="https://img.shields.io/github/v/release/chengamki-tech/3x-ui-vpg" alt="Release"></a>
-  <a href="https://github.com/chengamki-tech/3x-ui-vpg/actions"><img src="https://img.shields.io/github/actions/workflow/status/chengamki-tech/3x-ui-vpg/release.yml.svg" alt="Build"></a>
-  <a href="#"><img src="https://img.shields.io/github/go-mod/go-version/chengamki-tech/3x-ui-vpg.svg" alt="GO Version"></a>
-  <a href="https://github.com/chengamki-tech/3x-ui-vpg/releases/latest"><img src="https://img.shields.io/github/downloads/chengamki-tech/3x-ui-vpg/total.svg" alt="Downloads"></a>
+  <a href="https://github.com/chengamki-tech/gateroute/releases"><img src="https://img.shields.io/github/v/release/chengamki-tech/gateroute" alt="Release"></a>
+  <a href="https://github.com/chengamki-tech/gateroute/actions"><img src="https://img.shields.io/github/actions/workflow/status/chengamki-tech/gateroute/release.yml.svg" alt="Build"></a>
+  <a href="#"><img src="https://img.shields.io/github/go-mod/go-version/chengamki-tech/gateroute.svg" alt="GO Version"></a>
+  <a href="https://github.com/chengamki-tech/gateroute/releases/latest"><img src="https://img.shields.io/github/downloads/chengamki-tech/gateroute/total.svg" alt="Downloads"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true" alt="License"></a>
-  <a href="https://pkg.go.dev/github.com/chengamki-tech/3x-ui-vpg/v3"><img src="https://pkg.go.dev/badge/github.com/chengamki-tech/3x-ui-vpg/v3.svg" alt="Go Reference"></a>
+  <a href="https://pkg.go.dev/github.com/chengamki-tech/gateroute/v3"><img src="https://pkg.go.dev/badge/github.com/chengamki-tech/gateroute/v3.svg" alt="Go Reference"></a>
   <a href="https://docs.sanaei.dev"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
 </p>
 
@@ -75,19 +75,19 @@ Built as a fork of [3x-ui](https://github.com/MHSanaei/3x-ui), GateRoute keeps 3
 ## Quick Start
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/chengamki-tech/3x-ui-vpg/master/install.sh)
+bash <(curl -Ls https://raw.githubusercontent.com/chengamki-tech/gateroute/master/install.sh)
 ```
 
 To install a specific version, append its tag (e.g. `v3.7.0`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/chengamki-tech/3x-ui-vpg/master/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/chengamki-tech/gateroute/master/install.sh) v3.7.0
 ```
 
 To install the rolling **dev** build (latest per-commit pre-release from `main`, not a stable release), pass `dev-latest`:
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/chengamki-tech/3x-ui-vpg/master/install.sh) dev-latest
+bash <(curl -Ls https://raw.githubusercontent.com/chengamki-tech/gateroute/master/install.sh) dev-latest
 ```
 
 During installation a random username, password, and access path are generated. After installation, run `x-ui` to open the management menu, where you can start/stop the service, view or reset your login credentials, manage SSL certificates, and more.
@@ -147,7 +147,7 @@ docker compose --profile postgres up -d
 The image bundles Fail2ban (enabled by default) to enforce per-client **IP limits**. Fail2ban bans offenders with `iptables`, which requires the `NET_ADMIN` capability. `docker-compose.yml` already grants it via `cap_add`; if you start the container with `docker run` instead, add the capabilities yourself, otherwise bans are logged but never applied:
 
 ```bash
-docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/chengamki-tech/3x-ui-vpg
+docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/chengamki-tech/gateroute
 ```
 
 ## Environment Variables
@@ -212,16 +212,16 @@ Tools and integrations built by the community around 3x-ui.
 
 ## Star History
 
-<a href="https://www.star-history.com/?repos=chengamki-tech%2F3x-ui-vpg&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=chengamki-tech%2Fgateroute&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=chengamki-tech/3x-ui-vpg&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=chengamki-tech/3x-ui-vpg&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=chengamki-tech/3x-ui-vpg&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=chengamki-tech/gateroute&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=chengamki-tech/gateroute&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=chengamki-tech/gateroute&type=date&legend=top-left" />
  </picture>
 </a>
 
 <p align="center">
- <a href="https://www.star-history.com/chengamki-tech/3x-ui-vpg">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/3x-ui-vpg&type=rank&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/3x-ui-vpg&type=rank" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=chengamki-tech/3x-ui-vpg&type=rank" /></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/3x-ui-vpg&type=trending&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/3x-ui-vpg&type=trending" /><img alt="GitHub Trending Repository of the Day" src="https://api.star-history.com/badge?repo=chengamki-tech/3x-ui-vpg&type=trending" /></picture>
+ <a href="https://www.star-history.com/chengamki-tech/gateroute">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/gateroute&type=rank&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/gateroute&type=rank" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=chengamki-tech/gateroute&type=rank" /></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/gateroute&type=trending&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=chengamki-tech/gateroute&type=trending" /><img alt="GitHub Trending Repository of the Day" src="https://api.star-history.com/badge?repo=chengamki-tech/gateroute&type=trending" /></picture>
  </a>
 </p>

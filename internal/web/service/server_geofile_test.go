@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
 )
 
 // Loyalsoldier and runetfreedom write "<hash>  geoip.dat"; chocolate4u writes

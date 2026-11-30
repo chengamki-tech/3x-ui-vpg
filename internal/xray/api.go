@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/config"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/config"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 
 	"github.com/xtls/xray-core/app/proxyman"
 	"github.com/xtls/xray-core/app/proxyman/command"

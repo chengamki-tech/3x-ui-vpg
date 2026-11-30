@@ -4,13 +4,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/mcp"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/middleware"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/panel"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/tgbot"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/session"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/mcp"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/middleware"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/panel"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/tgbot"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/session"
 
 	"github.com/gin-gonic/gin"
 )

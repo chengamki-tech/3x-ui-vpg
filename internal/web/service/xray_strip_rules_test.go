@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
 )
 
 // rulesOf unmarshals a router config and returns its rules for assertions.

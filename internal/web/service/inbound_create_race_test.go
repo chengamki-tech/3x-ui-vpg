@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 // A wildcard listener and a specific one on the same port overlap, but they are

@@ -8,14 +8,14 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawg"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawgkern"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawgnet"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/tuic"
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawg"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawgkern"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawgnet"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/tuic"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 )
 
 // DesiredAmneziaWGInstances derives the AmneziaWG interfaces this panel

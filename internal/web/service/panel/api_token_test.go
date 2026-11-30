@@ -8,10 +8,10 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/config"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/config"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 var errInjectedTokenCreate = errors.New("injected token create failure")

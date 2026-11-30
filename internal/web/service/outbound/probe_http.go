@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawgnet"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/config"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawgnet"
+	"github.com/chengamki-tech/gateroute/v3/internal/config"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // HTTP-mode probing works by spinning up ONE temporary xray instance per

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 func mkInboundSettings(t *testing.T, server *ServerSettings, clients []model.Client) string {

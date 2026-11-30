@@ -4,8 +4,8 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 )
 
 func wgTestKeypair(t *testing.T, seed byte) (priv, pub string) {

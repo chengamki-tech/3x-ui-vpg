@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
 )
 
 // A config with no quota reports unlimited rather than zero left, which a

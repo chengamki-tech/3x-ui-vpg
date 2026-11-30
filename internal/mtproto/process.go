@@ -20,8 +20,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/config"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/config"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 )
 
 // GetBinaryName returns the mtg binary filename for the current OS and arch,

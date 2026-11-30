@@ -17,10 +17,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
 )
 
 // WarpService provides business logic for Cloudflare WARP integration.

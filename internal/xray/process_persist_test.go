@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
 )
 
 func TestPersistConfigWritesCurrentSnapshot(t *testing.T) {

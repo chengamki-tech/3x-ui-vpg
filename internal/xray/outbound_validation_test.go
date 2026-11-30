@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/link"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/link"
 )
 
 // TestValidateOutboundConfig_RejectsUnencryptedPublicVless covers xray-core

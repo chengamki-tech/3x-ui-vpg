@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // remarkContext carries the per-client data a remark template can interpolate.

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // Renames and port swaps share one rollback boundary; independent inbounds do not.

@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawg"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawgnet"
-	json_util "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawg"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawgnet"
+	json_util "github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // transformAmneziaWGOutbounds swaps each template "amneziawg" outbound for

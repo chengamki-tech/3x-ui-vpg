@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/locale"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/locale"
 
 	"github.com/mymmrac/telego"
 	"github.com/nicksnyder/go-i18n/v2/i18n"

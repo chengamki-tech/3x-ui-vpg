@@ -13,10 +13,10 @@ import (
 
 	"github.com/robfig/cron/v3"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawg"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawg"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // XraySettingService provides business logic for Xray configuration management.

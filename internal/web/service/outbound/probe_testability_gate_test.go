@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // A direct, DNS, loopback or blackhole outbound is not a tunnel, so the probe

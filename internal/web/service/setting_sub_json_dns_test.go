@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/entity"
 )
 
 func TestValidateSubJsonDnsSetting(t *testing.T) {

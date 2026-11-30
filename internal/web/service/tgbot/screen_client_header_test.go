@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
 )
 
 // Every link page opens with what is left of the config: a dated expiry, the

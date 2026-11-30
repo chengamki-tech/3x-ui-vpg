@@ -2,8 +2,8 @@
 package websocket
 
 import (
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/global"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/global"
 )
 
 // GetHub returns the global WebSocket hub instance.

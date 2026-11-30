@@ -46,7 +46,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/chengamki-tech/3x-ui-vpg
+        - github.com/chengamki-tech/gateroute
   exclusions:
     paths:
       - frontend

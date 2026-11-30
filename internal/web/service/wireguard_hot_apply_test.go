@@ -10,9 +10,9 @@ import (
 	"github.com/xtls/xray-core/app/proxyman/command"
 	"github.com/xtls/xray-core/proxy/wireguard"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 func TestWireguardDeviceChangesKeepOtherCorePeers(t *testing.T) {

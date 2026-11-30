@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/eventbus"
+	"github.com/chengamki-tech/gateroute/v3/internal/eventbus"
 
 	"github.com/shirou/gopsutil/v4/cpu"
 )

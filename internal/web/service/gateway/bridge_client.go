@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/entity"
 )
 
 // Wire contract: vpngate_bridge/gateway_api.py (design §3.3). The panel only

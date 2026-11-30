@@ -7,13 +7,13 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/crypto"
-	ldaputil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/ldap"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/totp"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/crypto"
+	ldaputil "github.com/chengamki-tech/gateroute/v3/internal/util/ldap"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/totp"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
 )
 
 // UserService provides business logic for user management and authentication.

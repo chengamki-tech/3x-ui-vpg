@@ -3,9 +3,9 @@ package job
 import (
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/integration"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/integration"
 )
 
 type WarpIpJob struct {

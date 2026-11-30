@@ -7,10 +7,10 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/clientip"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/clientip"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/entity"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
 
 	"github.com/gin-gonic/gin"
 )

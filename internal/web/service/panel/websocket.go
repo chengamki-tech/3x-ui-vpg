@@ -7,9 +7,9 @@ package panel
 import (
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/websocket"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/websocket"
 
 	"github.com/google/uuid"
 	ws "github.com/gorilla/websocket"

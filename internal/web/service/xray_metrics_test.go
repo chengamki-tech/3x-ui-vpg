@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/eventbus"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/gateroute/v3/internal/eventbus"
 )
 
 // probe is one observatory sample: whether the outbound is alive and the

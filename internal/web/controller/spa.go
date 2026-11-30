@@ -5,9 +5,9 @@ import (
 	"path"
 	"strings"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/middleware"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/session"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/entity"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/middleware"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/session"
 
 	"github.com/gin-gonic/gin"
 )

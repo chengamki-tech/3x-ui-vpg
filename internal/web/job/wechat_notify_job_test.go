@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
 )
 
 type wechatStatusSequence struct {

@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/maskcompat"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/maskcompat"
 )
 
 // Outbound is the minimal shape we emit for each parsed link.

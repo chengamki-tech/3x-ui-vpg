@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/netsafe"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/netsafe"
 )
 
 // dnsAllowRuleTag marks the routing rules this file manages. Both

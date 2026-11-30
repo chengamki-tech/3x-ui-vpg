@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	piaprotocol "github.com/chengamki-tech/3x-ui-vpg/v3/internal/pia"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/integration"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/outbound"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	piaprotocol "github.com/chengamki-tech/gateroute/v3/internal/pia"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/integration"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/outbound"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 
 	"github.com/gin-gonic/gin"
 )

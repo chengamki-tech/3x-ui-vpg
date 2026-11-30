@@ -1,6 +1,6 @@
 package job
 
-import "github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/tgbot"
+import "github.com/chengamki-tech/gateroute/v3/internal/web/service/tgbot"
 
 // CheckHashStorageJob periodically cleans up expired hash entries from the Telegram bot's hash storage.
 type CheckHashStorageJob struct {

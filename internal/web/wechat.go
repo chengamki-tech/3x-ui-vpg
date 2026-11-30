@@ -1,6 +1,6 @@
 package web
 
-import "github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/job"
+import "github.com/chengamki-tech/gateroute/v3/internal/web/job"
 
 func (s *Server) reloadWechatJobs() {
 	s.wechatScheduleMu.Lock()

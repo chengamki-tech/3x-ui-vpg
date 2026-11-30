@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/json_util"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // stubProcess implements batchProcess without an xray binary. When serveSocks

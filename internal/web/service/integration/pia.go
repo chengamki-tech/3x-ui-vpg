@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/crypto/nodetoken"
-	piaprotocol "github.com/chengamki-tech/3x-ui-vpg/v3/internal/pia"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/crypto/nodetoken"
+	piaprotocol "github.com/chengamki-tech/gateroute/v3/internal/pia"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
 )
 
 var piaTokenAAD = []byte("settings/pia_token")

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 )
 
 // Compiled once at package load: Write runs on every line Xray emits, so

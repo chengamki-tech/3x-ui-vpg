@@ -3,7 +3,7 @@ package service
 import (
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 // nextCalendarRenewal returns the next renewal strictly after from, at midnight

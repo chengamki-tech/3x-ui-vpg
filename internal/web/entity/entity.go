@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/cronspec"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/cronspec"
 )
 
 type Msg struct {

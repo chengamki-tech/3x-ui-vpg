@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/crypto"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/crypto"
 )
 
 func mustNodeCAPEM(t *testing.T, name string) string {

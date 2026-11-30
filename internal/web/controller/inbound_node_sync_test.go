@@ -11,12 +11,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/crypto"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/locale"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/runtime"
+	"github.com/chengamki-tech/gateroute/v3/internal/database"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/crypto"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/locale"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/runtime"
 )
 
 // A sub-node stores whatever the master pushes. A master row whose certificate

@@ -12,8 +12,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/eventbus"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/eventbus"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 )
 
 type xrayMetricsState struct {

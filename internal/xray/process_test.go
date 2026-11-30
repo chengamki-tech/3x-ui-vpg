@@ -14,7 +14,7 @@ import (
 
 	"github.com/op/go-logging"
 
-	xuilogger "github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	xuilogger "github.com/chengamki-tech/gateroute/v3/internal/logger"
 )
 
 func TestWriteFileAtomicModeAndRenameFailure(t *testing.T) {

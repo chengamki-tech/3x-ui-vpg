@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/xray"
+	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
 
 func setRestartOnClientDisable(t *testing.T, value bool) {

@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/reflect_util"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/reflect_util"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/entity"
 )
 
 func allSettingJSONTags(t *testing.T) map[string]bool {

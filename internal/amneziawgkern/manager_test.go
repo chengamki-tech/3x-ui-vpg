@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 )
 
 const (

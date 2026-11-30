@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/crypto/nodetoken"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/dbtest"
-	piaprotocol "github.com/chengamki-tech/3x-ui-vpg/v3/internal/pia"
+	"github.com/chengamki-tech/gateroute/v3/internal/crypto/nodetoken"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/dbtest"
+	piaprotocol "github.com/chengamki-tech/gateroute/v3/internal/pia"
 )
 
 type fakePiaAuth struct{ token string }

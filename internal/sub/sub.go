@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/common"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/locale"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/middleware"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/network"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/locale"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/middleware"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/network"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service"
 
 	"github.com/gin-gonic/gin"
 )

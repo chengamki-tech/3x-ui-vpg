@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/amneziawg"
+	"github.com/chengamki-tech/gateroute/v3/internal/amneziawg"
 )
 
 // installCommand is what an admin runs to satisfy every host-level blocker at once.

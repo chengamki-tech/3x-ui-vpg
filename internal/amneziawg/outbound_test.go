@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	wgutil "github.com/chengamki-tech/3x-ui-vpg/v3/internal/util/wireguard"
+	wgutil "github.com/chengamki-tech/gateroute/v3/internal/util/wireguard"
 )
 
 // validOutboundJSON is a fully valid amneziawg outbound settings payload.

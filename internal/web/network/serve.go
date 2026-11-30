@@ -5,7 +5,7 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 )
 
 // ServeHTTP runs a panel HTTP server and records unexpected listener failures.

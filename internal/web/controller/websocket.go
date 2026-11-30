@@ -6,9 +6,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/logger"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service/panel"
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/session"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/service/panel"
+	"github.com/chengamki-tech/gateroute/v3/internal/web/session"
 
 	"github.com/gin-gonic/gin"
 	ws "github.com/gorilla/websocket"

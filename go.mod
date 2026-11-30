@@ -1,4 +1,4 @@
-module github.com/chengamki-tech/3x-ui-vpg/v3
+module github.com/chengamki-tech/gateroute/v3
 
 go 1.27.4
 

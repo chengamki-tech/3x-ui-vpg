@@ -3,7 +3,7 @@ package sub
 import (
 	"testing"
 
-	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
 )
 
 // Bad observatory settings (malformed JSON, non-URL destination, bad duration)
