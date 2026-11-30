@@ -828,6 +828,8 @@ export const EXAMPLES: Record<string, unknown> = {
     "lastProbeAt": 1700000000,
     "latencyMs": 42,
     "region": "TX",
+    "relayHost": "172.18.0.1",
+    "relayPort": 31080,
     "speedBps": 1048576,
     "status": "active",
     "updatedAt": 1700000000,
@@ -1440,6 +1442,31 @@ export const EXAMPLES: Record<string, unknown> = {
     "id": 0,
     "key": "",
     "value": ""
+  },
+  "Socks5Exit": {
+    "city": "san-diego",
+    "country": "US",
+    "hintExitIp": "203.0.113.9",
+    "host": "proxy.example.com",
+    "id": "us-ca-san-diego-01",
+    "inUse": true,
+    "port": 7159,
+    "region": "CA"
+  },
+  "Socks5ImportResult": {
+    "added": [
+      ""
+    ],
+    "rejected": [
+      {
+        "error": "duplicate_endpoint",
+        "index": 1
+      }
+    ]
+  },
+  "Socks5Rejection": {
+    "error": "duplicate_endpoint",
+    "index": 1
   },
   "Sponsor": {
     "enable": true,

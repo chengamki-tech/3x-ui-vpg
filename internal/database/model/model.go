@@ -993,6 +993,8 @@ type Exit struct {
 	SpeedBps    int64  `json:"speedBps" example:"1048576"`
 	Hosting     bool   `json:"hosting" example:"false"`
 	LastProbeAt int64  `json:"lastProbeAt" example:"1700000000"`
+	RelayHost   string `json:"relayHost" example:"172.18.0.1"`
+	RelayPort   int    `json:"relayPort" example:"31080"`
 	MissStreak  int    `json:"-" gorm:"column:miss_streak;default:0"`
 	JobId       string `json:"-" gorm:"column:job_id"`
 	JobKind     string `json:"jobKind" example:"swap"`

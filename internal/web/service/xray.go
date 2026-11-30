@@ -449,6 +449,12 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		}
 	}
 
+	if gatewayOutbounds, err := GatewayOutbounds(); err != nil {
+		logger.Warning("gateway exits left out of the Xray outbounds:", err)
+	} else {
+		mergeSubscriptionOutbounds(xrayConfig, nil, gatewayOutbounds)
+	}
+
 	// Route opted-in local mtproto inbounds through the core's router. Each one
 	// gets a loopback SOCKS bridge — tagged with the inbound's own tag so it is
 	// matchable in routing rules — that its mtg sidecar dials Telegram through.

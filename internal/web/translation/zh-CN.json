@@ -1409,9 +1409,35 @@
         "exit_limit_reached": "已达到桥接服务的出口数量上限",
         "exit_source_unavailable": "无法读取出口列表",
         "job_lost": "桥接服务已不记得该操作（可能已重启）",
-        "unrecognized": "桥接服务错误：{code}"
+        "unrecognized": "桥接服务错误：{code}",
+        "cancelled": "该操作已被编辑或删除取消"
       },
-      "createFailed": "无法创建网关：{reason}"
+      "createFailed": "无法创建网关：{reason}",
+      "socks5Pool": {
+        "title": "SOCKS5 出口池",
+        "hint": "每行一个链接：socks5://用户名:密码@主机:端口，后面可加 国家 州 城市（例：US CA San Diego）。没写国家的行使用默认国家。更换出口和新建网关都从这个池里选，无需重启。",
+        "links": "SOCKS5 链接",
+        "defaultCountry": "默认国家",
+        "import": "添加到出口池",
+        "importResult": "已添加 {added} 个，拒绝 {rejected} 个",
+        "rejectedLine": "第 {line} 行：{reason}",
+        "noLinks": "请至少填写一个链接",
+        "exitId": "出口 ID",
+        "location": "位置",
+        "endpoint": "代理地址",
+        "state": "状态",
+        "inUse": "使用中",
+        "idle": "备用",
+        "deleteConfirm": "从出口池删除 {id}？",
+        "errors": {
+          "invalid_proxy_url": "链接无效（需要 socks5://用户名:密码@主机:端口）",
+          "invalid_country": "国家代码无效",
+          "country_not_enabled": "桥接服务未为该国家启用 SOCKS5 出口",
+          "invalid_region": "州/地区代码无效",
+          "duplicate_endpoint": "该代理已在出口池中",
+          "invalid_exit": "格式错误"
+        }
+      }
     },
     "settings": {
       "defaultTag": "默认",

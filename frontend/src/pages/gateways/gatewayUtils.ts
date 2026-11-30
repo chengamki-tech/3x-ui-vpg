@@ -1,4 +1,4 @@
-import type { Exit, Gateway } from '@/schemas/gateway';
+import type { Exit, Gateway, Socks5ExitInput } from '@/schemas/gateway';
 
 // Sort by ExitId, never by array index: deleting a middle exit must not
 // reorder the others or shift their ports.
@@ -21,12 +21,46 @@ const KNOWN_JOB_ERRORS = [
   'exit_limit_reached',
   'exit_source_unavailable',
   'job_lost',
+  'cancelled',
 ];
 
 export function jobErrorMessageKey(code: string): string {
   return KNOWN_JOB_ERRORS.includes(code)
     ? `pages.gateways.jobErrors.${code}`
     : 'pages.gateways.jobErrors.unrecognized';
+}
+
+// The bridge reports null for an exit it has not measured since a restart;
+// the panel stores that as 0, which is never a real latency.
+export function formatLatencyMs(latencyMs?: number): string {
+  if (typeof latencyMs !== 'number' || Number.isNaN(latencyMs) || latencyMs <= 0) return '-';
+  return `${Math.round(latencyMs)} ms`;
+}
+
+export interface Socks5Line {
+  line: number;
+  exit: Socks5ExitInput;
+}
+
+// One exit per line: `<socks5 link> [country] [region] [city ...]`; blank
+// lines and `#` comments are skipped. The bridge validates the link itself.
+export function parseSocks5Lines(text: string, defaultCountry: string): Socks5Line[] {
+  const out: Socks5Line[] = [];
+  text.split(/\r?\n/).forEach((raw, index) => {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith('#')) return;
+    const [proxyUrl, country, region, ...city] = trimmed.split(/\s+/);
+    out.push({
+      line: index + 1,
+      exit: {
+        proxyUrl,
+        country: (country || defaultCountry).toUpperCase(),
+        region: (region ?? '').toUpperCase(),
+        city: city.join(' '),
+      },
+    });
+  });
+  return out;
 }
 
 export function formatSpeedBps(speedBps?: number): string {

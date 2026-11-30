@@ -18,6 +18,7 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   ExclamationCircleOutlined,
+  ApiOutlined,
   GlobalOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
@@ -30,6 +31,7 @@ import { useGatewayMutations } from '@/api/queries/useGatewayMutations';
 import AppSidebar from '@/layouts/AppSidebar';
 import GatewayCard from './GatewayCard';
 import GatewayFormModal from './GatewayFormModal';
+import Socks5PoolDrawer from './Socks5PoolDrawer';
 import { gatewayCountries } from './gatewayUtils';
 import { setMessageInstance } from '@/utils/messageBus';
 
@@ -51,6 +53,7 @@ export default function GatewaysPage() {
   const [formMode, setFormMode] = useState<'add' | 'edit'>('add');
   const [formGateway, setFormGateway] = useState<Gateway | null>(null);
   const [filterCountry, setFilterCountry] = useState('all');
+  const [poolOpen, setPoolOpen] = useState(false);
 
   const countries = useMemo(() => gatewayCountries(gateways), [gateways]);
   const existingCountries = useMemo(
@@ -290,6 +293,11 @@ export default function GatewaysPage() {
                             {t('pages.gateways.createGateway')}
                           </Button>
                         </Col>
+                        <Col>
+                          <Button icon={<ApiOutlined aria-hidden />} onClick={() => setPoolOpen(true)}>
+                            {t('pages.gateways.socks5Pool.title')}
+                          </Button>
+                        </Col>
                       </Row>
                     </Card>
                   </Col>
@@ -335,6 +343,7 @@ export default function GatewaysPage() {
           save={onSave}
           onOpenChange={setFormOpen}
         />
+        <Socks5PoolDrawer open={poolOpen} onClose={() => setPoolOpen(false)} />
       </Layout>
     </ConfigProvider>
   );

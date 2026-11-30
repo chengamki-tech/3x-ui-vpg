@@ -2288,6 +2288,30 @@ export const sections: readonly Section[] = [
         params: [{ name: 'id', in: 'path', type: 'number', desc: 'Gateway ID.' }],
         responseSchema: 'Gateway',
       },
+      {
+        method: 'GET',
+        path: '/panel/api/gateways/socks5/list',
+        summary:
+          'List the bridge SOCKS5 exit pool that swaps and new gateways draw from. Credentials never leave the bridge; inUse marks exits serving a gateway.',
+        responseSchema: 'Socks5Exit',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/socks5/add',
+        summary:
+          'Add SOCKS5 links to the pool (socks5:// or socks5h:// with user and password). Each link is accepted or rejected on its own; rejected entries name their index and reason. No bridge restart is needed.',
+        body: '{\n  "exits": [\n    {\n      "proxyUrl": "socks5://user:pass@proxy.example.com:7159",\n      "country": "US",\n      "region": "CA",\n      "city": "San Diego"\n    }\n  ]\n}',
+        responseSchema: 'Socks5ImportResult',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/gateways/socks5/del/:exitId',
+        summary: 'Remove an idle exit from the SOCKS5 pool; an exit serving a gateway is refused.',
+        params: [
+          { name: 'exitId', in: 'path', type: 'string', desc: 'Pool exit id, e.g. us-ca-san-diego-01.' },
+        ],
+      },
     ],
   },
 

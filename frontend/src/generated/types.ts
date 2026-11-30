@@ -727,6 +727,8 @@ export interface Exit {
   lastProbeAt: number;
   latencyMs: number;
   region: string;
+  relayHost: string;
+  relayPort: number;
   speedBps: number;
   status: string;
   updatedAt: number;
@@ -1279,6 +1281,27 @@ export interface Setting {
   id: number;
   key: string;
   value: string;
+}
+
+export interface Socks5Exit {
+  city: string;
+  country: string;
+  hintExitIp: string;
+  host: string;
+  id: string;
+  inUse: boolean;
+  port: number;
+  region: string;
+}
+
+export interface Socks5ImportResult {
+  added: string[];
+  rejected: Socks5Rejection[];
+}
+
+export interface Socks5Rejection {
+  error: string;
+  index: number;
 }
 
 export interface Sponsor {

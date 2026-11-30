@@ -1409,9 +1409,35 @@
         "exit_limit_reached": "تم بلوغ حد المخارج في الجسر",
         "exit_source_unavailable": "تعذّرت قراءة قائمة المخارج",
         "job_lost": "لم يعد الجسر يعرف هذه العملية (ربما أُعيد تشغيله)",
-        "unrecognized": "خطأ في الجسر: {code}"
+        "unrecognized": "خطأ في الجسر: {code}",
+        "cancelled": "the job was cancelled by an edit or delete"
       },
-      "createFailed": "تعذّر إنشاء البوابة: {reason}"
+      "createFailed": "تعذّر إنشاء البوابة: {reason}",
+      "socks5Pool": {
+        "title": "SOCKS5 exit pool",
+        "hint": "One link per line: socks5://user:pass@host:port, optionally followed by country, state and city (e.g. US CA San Diego). Lines without a country use the default country. Swaps and new gateways draw from this pool; no restart needed.",
+        "links": "SOCKS5 links",
+        "defaultCountry": "Default country",
+        "import": "Add to pool",
+        "importResult": "Added {added}, rejected {rejected}",
+        "rejectedLine": "Line {line}: {reason}",
+        "noLinks": "Enter at least one link",
+        "exitId": "Exit ID",
+        "location": "Location",
+        "endpoint": "Proxy",
+        "state": "State",
+        "inUse": "In use",
+        "idle": "Standby",
+        "deleteConfirm": "Remove {id} from the pool?",
+        "errors": {
+          "invalid_proxy_url": "invalid link (needs socks5://user:pass@host:port)",
+          "invalid_country": "invalid country code",
+          "country_not_enabled": "the bridge does not serve SOCKS5 exits for this country",
+          "invalid_region": "invalid state/region code",
+          "duplicate_endpoint": "this proxy is already in the pool",
+          "invalid_exit": "malformed line"
+        }
+      }
     },
     "settings": {
       "defaultTag": "افتراضي",

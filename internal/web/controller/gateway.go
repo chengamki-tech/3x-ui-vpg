@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/database/model"
+	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/entity"
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/middleware"
 	"github.com/chengamki-tech/3x-ui-vpg/v3/internal/web/service"
 
@@ -33,6 +34,9 @@ func (a *GatewayController) initRouter(g *gin.RouterGroup) {
 	g.POST("/:id/exits/:exitId/test", a.testExit)
 	g.POST("/:id/exits/:exitId/del", a.delExit)
 	g.POST("/:id/sync", a.sync)
+	g.GET("/socks5/list", a.listSocks5)
+	g.POST("/socks5/add", a.addSocks5)
+	g.POST("/socks5/del/:exitId", a.delSocks5)
 }
 
 func gatewayID(c *gin.Context) (int, bool) {
@@ -211,4 +215,34 @@ func (a *GatewayController) sync(c *gin.Context) {
 		return
 	}
 	jsonMsgObj(c, I18nWeb(c, "pages.gateways.toasts.synced"), g, nil)
+}
+
+func (a *GatewayController) listSocks5(c *gin.Context) {
+	exits, err := a.gatewayService.ListSocks5Exits(c.Request.Context())
+	if err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.gateways.toasts.loadFailed"), err)
+		return
+	}
+	jsonObj(c, exits, nil)
+}
+
+func (a *GatewayController) addSocks5(c *gin.Context) {
+	req, ok := middleware.BindAndValidate[entity.Socks5ImportRequest](c)
+	if !ok {
+		return
+	}
+	result, err := a.gatewayService.AddSocks5Exits(c.Request.Context(), *req)
+	if err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.gateways.toasts.saveFailed"), err)
+		return
+	}
+	jsonObj(c, result, nil)
+}
+
+func (a *GatewayController) delSocks5(c *gin.Context) {
+	if err := a.gatewayService.DeleteSocks5Exit(c.Request.Context(), c.Param("exitId")); err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.gateways.toasts.saveFailed"), err)
+		return
+	}
+	jsonMsg(c, I18nWeb(c, "pages.gateways.toasts.deleted"), nil)
 }

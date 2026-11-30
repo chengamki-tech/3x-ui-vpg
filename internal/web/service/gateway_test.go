@@ -766,6 +766,107 @@ func TestGatewayCreateAdoptsExistingBridgeGateway(t *testing.T) {
 	}
 }
 
+// Regression: the US gateway adopted from the bridge kept the form's "both / 4"
+// while the bridge ran socks5 with 1 exit, so the card showed a wrong source and 1/4.
+func TestGatewayReconcileTakesSourcesAndTargetFromTheBridge(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.mu.Lock()
+	fb.gateways["US"] = &gateway.BridgeGateway{
+		Country: "US", Sources: []string{"socks5"}, TargetCount: 1,
+		Exits: []gateway.BridgeExit{{ExitId: "us-id-boise-02", Kind: "socks5", Country: "US", Status: "active"}},
+	}
+	fb.mu.Unlock()
+	g := &model.Gateway{Country: "US", Sources: "vpngate", TargetExits: 4}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	got, _ := svc.GetById(g.Id)
+	if got.Sources != "socks5" || got.TargetExits != 1 {
+		t.Fatalf("adopted sources/target = %q/%d, want socks5/1", got.Sources, got.TargetExits)
+	}
+	fb.mu.Lock()
+	fb.gateways["US"].Sources, fb.gateways["US"].TargetCount = []string{"socks5", "vpngate"}, 3
+	fb.mu.Unlock()
+	if _, err := svc.ReconcileAll(context.Background()); err != nil {
+		t.Fatalf("ReconcileAll: %v", err)
+	}
+	got, _ = svc.GetById(g.Id)
+	if got.Sources != "both" || got.TargetExits != 3 {
+		t.Errorf("reconciled sources/target = %q/%d, want both/3", got.Sources, got.TargetExits)
+	}
+}
+
+// Each active exit of an enabled gateway reaches the panel's own Xray as a SOCKS5
+// outbound through the bridge's host-local relay; a disabled gateway adds none.
+func TestGatewayExitsBecomeXraySocksOutbounds(t *testing.T) {
+	svc, fb := setupGatewayTest(t)
+	fb.mu.Lock()
+	fb.gateways["US"] = &gateway.BridgeGateway{
+		Country: "US", Sources: []string{"socks5"}, TargetCount: 1,
+		Exits: []gateway.BridgeExit{{
+			ExitId: "us-ca-san-diego-01", Kind: "socks5", Country: "US", Status: "active",
+			RelayHost: "172.18.0.1", RelayPort: 31080,
+		}},
+	}
+	fb.mu.Unlock()
+	wasPending := isNeedXrayReconcile.Swap(false)
+	t.Cleanup(func() { isNeedXrayReconcile.Store(wasPending) })
+	g := &model.Gateway{Country: "US", Sources: "socks5", TargetExits: 1}
+	if err := svc.Create(context.Background(), g); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	if !isNeedXrayReconcile.Swap(false) {
+		t.Error("a new gateway exit did not schedule an Xray reconcile")
+	}
+	if got := gatewayOutboundsInXray(t); got != "gw-us-ca-san-diego-01=172.18.0.1:31080" {
+		t.Fatalf("gateway outbounds in the Xray config = %q, want the exit's relay", got)
+	}
+	if err := svc.SetEnable(context.Background(), g.Id, false); err != nil {
+		t.Fatalf("disable gateway: %v", err)
+	}
+	if !isNeedXrayReconcile.Swap(false) {
+		t.Error("disabling the gateway did not schedule an Xray reconcile")
+	}
+	if _, err := svc.ReconcileAll(context.Background()); err != nil || isNeedXrayReconcile.Load() {
+		t.Errorf("an unchanged reconcile pass (%v) scheduled another Xray reconcile", err)
+	}
+	if got := gatewayOutboundsInXray(t); got != "" {
+		t.Errorf("gateway outbounds after disabling = %q, want none", got)
+	}
+}
+
+func gatewayOutboundsInXray(t *testing.T) string {
+	t.Helper()
+	cfg, err := (&XrayService{}).GetXrayConfig()
+	if err != nil {
+		t.Fatalf("GetXrayConfig: %v", err)
+	}
+	var outbounds []struct {
+		Tag      string `json:"tag"`
+		Protocol string `json:"protocol"`
+		Settings struct {
+			Servers []struct {
+				Address string `json:"address"`
+				Port    int    `json:"port"`
+			} `json:"servers"`
+		} `json:"settings"`
+	}
+	if err := json.Unmarshal(cfg.OutboundConfigs, &outbounds); err != nil {
+		t.Fatalf("outbounds: %v", err)
+	}
+	var found []string
+	for _, ob := range outbounds {
+		if !strings.HasPrefix(ob.Tag, "gw-") {
+			continue
+		}
+		if ob.Protocol != "socks" || len(ob.Settings.Servers) != 1 {
+			t.Fatalf("gateway outbound %+v, want one socks server", ob)
+		}
+		found = append(found, fmt.Sprintf("%s=%s:%d", ob.Tag, ob.Settings.Servers[0].Address, ob.Settings.Servers[0].Port))
+	}
+	return strings.Join(found, ",")
+}
+
 func TestGatewayReconcileJobsUsesLatestJob(t *testing.T) {
 	svc, fb := setupGatewayTest(t)
 	fb.failCreateJob = true

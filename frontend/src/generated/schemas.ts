@@ -3169,6 +3169,14 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": "TX",
         "type": "string"
       },
+      "relayHost": {
+        "example": "172.18.0.1",
+        "type": "string"
+      },
+      "relayPort": {
+        "example": 31080,
+        "type": "integer"
+      },
       "speedBps": {
         "example": 1048576,
         "format": "int64",
@@ -3205,6 +3213,8 @@ export const SCHEMAS: Record<string, unknown> = {
       "lastProbeAt",
       "latencyMs",
       "region",
+      "relayHost",
+      "relayPort",
       "speedBps",
       "status",
       "updatedAt",
@@ -5664,6 +5674,94 @@ export const SCHEMAS: Record<string, unknown> = {
       "id",
       "key",
       "value"
+    ],
+    "type": "object"
+  },
+  "Socks5Exit": {
+    "description": "Socks5Exit is one exit in the bridge's SOCKS5 pool. The bridge never\nreturns its credentials, so the panel cannot leak them.",
+    "properties": {
+      "city": {
+        "example": "san-diego",
+        "type": "string"
+      },
+      "country": {
+        "example": "US",
+        "type": "string"
+      },
+      "hintExitIp": {
+        "example": "203.0.113.9",
+        "type": "string"
+      },
+      "host": {
+        "example": "proxy.example.com",
+        "type": "string"
+      },
+      "id": {
+        "example": "us-ca-san-diego-01",
+        "type": "string"
+      },
+      "inUse": {
+        "example": true,
+        "type": "boolean"
+      },
+      "port": {
+        "example": 7159,
+        "type": "integer"
+      },
+      "region": {
+        "example": "CA",
+        "type": "string"
+      }
+    },
+    "required": [
+      "city",
+      "country",
+      "hintExitIp",
+      "host",
+      "id",
+      "inUse",
+      "port",
+      "region"
+    ],
+    "type": "object"
+  },
+  "Socks5ImportResult": {
+    "description": "Socks5ImportResult lists the ids the bridge added and the lines it refused.",
+    "properties": {
+      "added": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "rejected": {
+        "items": {
+          "$ref": "#/components/schemas/Socks5Rejection"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "added",
+      "rejected"
+    ],
+    "type": "object"
+  },
+  "Socks5Rejection": {
+    "description": "Socks5Rejection names a refused input line by its index in the request.",
+    "properties": {
+      "error": {
+        "example": "duplicate_endpoint",
+        "type": "string"
+      },
+      "index": {
+        "example": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "error",
+      "index"
     ],
     "type": "object"
   },

@@ -14,6 +14,7 @@ export const keys = {
     list: () => ['gateways', 'list'] as const,
     detail: (id: number) => ['gateways', 'detail', id] as const,
     exits: (id: number) => ['gateways', 'exits', id] as const,
+    socks5: () => ['gateways', 'socks5'] as const,
   },
   hosts: {
     root: () => ['hosts'] as const,
