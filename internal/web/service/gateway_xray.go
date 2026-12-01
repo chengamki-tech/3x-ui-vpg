@@ -223,8 +223,22 @@ func mergeGatewayRouting(cfg *xray.Config) {
 				continue
 			}
 			if !balancers[GatewayBalancerTagPrefix+cc] {
-				logger.Warningf("gateway inbound %s has no balancer %s%s yet; no routing rule until an exit is active",
-					ib.Remark, GatewayBalancerTagPrefix, cc)
+				// Fail closed: with no rule the inbound's traffic would leave the
+				// server directly, so it is dropped until an exit is active (the
+				// rules are reloaded at runtime, so the balancer rule replaces
+				// this one without a restart).
+				if drop := blackholeOutboundTag(cfg); drop != "" {
+					logger.Warningf("gateway inbound %s has no balancer %s%s yet; dropping its traffic until an exit is active",
+						ib.Remark, GatewayBalancerTagPrefix, cc)
+					gatewayRules = append(gatewayRules, map[string]any{
+						"type":        "field",
+						"inboundTag":  []string{ib.Tag},
+						"outboundTag": drop,
+					})
+				} else {
+					logger.Warningf("gateway inbound %s has no balancer %s%s yet and the config has no blackhole outbound to drop its traffic",
+						ib.Remark, GatewayBalancerTagPrefix, cc)
+				}
 				continue
 			}
 			gatewayRules = append(gatewayRules, map[string]any{
@@ -301,4 +315,30 @@ func noteGatewayOutboundsChange() {
 	}
 	appliedGatewayOutbounds = string(raw)
 	(&XrayService{}).SetToNeedReconcile()
+}
+
+// blackholeOutboundTag returns the tag of the config's blackhole outbound
+// (preferring "blocked"), or "" when it has none.
+func blackholeOutboundTag(cfg *xray.Config) string {
+	var outbounds []map[string]any
+	if cfg == nil || json.Unmarshal(cfg.OutboundConfigs, &outbounds) != nil {
+		return ""
+	}
+	found := ""
+	for _, o := range outbounds {
+		if protocol, _ := o["protocol"].(string); protocol != "blackhole" {
+			continue
+		}
+		tag, _ := o["tag"].(string)
+		if tag == "" {
+			continue
+		}
+		if tag == "blocked" {
+			return tag
+		}
+		if found == "" {
+			found = tag
+		}
+	}
+	return found
 }

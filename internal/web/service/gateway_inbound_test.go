@@ -248,16 +248,26 @@ func TestMergeGatewayRouting(t *testing.T) {
 	mustCreateManagementInbound(t, []model.Client{alice})
 	_ = mustCreateGateway(t, svc, "US")
 
-	// A country with no active exit has no balancer yet. Its inbound must get
-	// no rule: Xray cannot start on a rule naming an unknown balancer.
-	noBalancer := &xray.Config{RouterConfig: json_util.RawMessage(`{
+	// A country with no active exit has no balancer yet. Xray cannot start on a
+	// rule naming an unknown balancer, and with no rule the inbound's traffic
+	// would leave the server directly: it is dropped until an exit is active.
+	noBalancer := &xray.Config{
+		OutboundConfigs: json_util.RawMessage(`[{"protocol":"freedom","tag":"direct"},{"protocol":"blackhole","tag":"blocked"}]`),
+		RouterConfig: json_util.RawMessage(`{
 		"rules": [
 			{"type": "field", "outboundTag": "direct"}
 		]
 	}`)}
 	mergeGatewayRouting(noBalancer)
-	if rules := routingRules(t, noBalancer); len(rules) != 1 {
-		t.Fatalf("without a gw-lb-us balancer: rules = %d, want 1 (no gateway rule)", len(rules))
+	dropRules := routingRules(t, noBalancer)
+	if len(dropRules) != 2 {
+		t.Fatalf("without a gw-lb-us balancer: rules = %d, want 2 (drop rule, catch-all)", len(dropRules))
+	}
+	if _, hasBalancer := dropRules[0]["balancerTag"]; hasBalancer {
+		t.Fatalf("drop rule must not name a balancer, got %v", dropRules[0])
+	}
+	if tag, _ := dropRules[0]["outboundTag"].(string); tag != "blocked" {
+		t.Fatalf("drop rule outboundTag = %q, want blocked (fail closed)", tag)
 	}
 
 	cfg := &xray.Config{RouterConfig: json_util.RawMessage(`{
