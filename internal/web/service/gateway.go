@@ -11,6 +11,7 @@ import (
 
 	"github.com/chengamki-tech/gateroute/v3/internal/database"
 	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 	"github.com/chengamki-tech/gateroute/v3/internal/util/common"
 	"github.com/chengamki-tech/gateroute/v3/internal/web/entity"
 	"github.com/chengamki-tech/gateroute/v3/internal/web/service/gateway"
@@ -88,6 +89,17 @@ func NewGatewayService() *GatewayService {
 // NewGatewayServiceWithBridge builds a service with an explicit bridge client.
 func NewGatewayServiceWithBridge(b BridgeClient) *GatewayService {
 	return &GatewayService{bridge: b}
+}
+
+// syncGatewayInbound ensures the paired inbound for a gateway and restarts
+// Xray when it changed. Failures are logged, never fatal: the reconcile
+// pass heals them.
+func (s *GatewayService) syncGatewayInbound(g *model.Gateway) {
+	if changed, err := ensureGatewayInbound(g); err != nil {
+		logger.Warning("gateway inbound ensure failed for", g.Country, ":", err)
+	} else if changed {
+		(&XrayService{}).SetToNeedRestart()
+	}
 }
 
 func (s *GatewayService) normalize(g *model.Gateway) error {
@@ -187,7 +199,11 @@ func (s *GatewayService) Create(ctx context.Context, g *model.Gateway) error {
 		}
 		return err
 	}
-	return database.GetDB().Create(g).Error
+	if err := database.GetDB().Create(g).Error; err != nil {
+		return err
+	}
+	s.syncGatewayInbound(g)
+	return nil
 }
 
 func (s *GatewayService) adoptGateway(ctx context.Context, g *model.Gateway) error {
@@ -199,12 +215,16 @@ func (s *GatewayService) adoptGateway(ctx context.Context, g *model.Gateway) err
 	if sources, target, ok := intentFromBridge(bg); ok {
 		g.Sources, g.TargetExits = sources, target
 	}
-	return database.GetDB().Transaction(func(tx *gorm.DB) error {
+	if err := database.GetDB().Transaction(func(tx *gorm.DB) error {
 		if err := tx.Create(g).Error; err != nil {
 			return err
 		}
 		return insertBridgeExits(tx, g.Id, bg.Exits)
-	})
+	}); err != nil {
+		return err
+	}
+	s.syncGatewayInbound(g)
+	return nil
 }
 
 // Update rebuilds the gateway on the bridge when sources or count change
@@ -262,12 +282,20 @@ func (s *GatewayService) Delete(ctx context.Context, id int) error {
 			return err
 		}
 	}
-	return database.GetDB().Transaction(func(tx *gorm.DB) error {
+	if err := database.GetDB().Transaction(func(tx *gorm.DB) error {
 		if err := tx.Where("gateway_id = ?", id).Delete(&model.Exit{}).Error; err != nil {
 			return err
 		}
 		return tx.Where("id = ?", id).Delete(&model.Gateway{}).Error
-	})
+	}); err != nil {
+		return err
+	}
+	if changed, err := deleteGatewayInbound(g.Country); err != nil {
+		logger.Warning("gateway inbound delete failed for", g.Country, ":", err)
+	} else if changed {
+		(&XrayService{}).SetToNeedRestart()
+	}
+	return nil
 }
 
 // SetEnable disables a gateway (bridge takes it down, ports released) or
@@ -286,12 +314,20 @@ func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) err
 		if err := s.bridge.DeleteGateway(ctx, g.Country); err != nil && !isBridgeNotFound(err) {
 			return err
 		}
-		return db.Transaction(func(tx *gorm.DB) error {
+		if err := db.Transaction(func(tx *gorm.DB) error {
 			if err := tx.Model(g).Updates(map[string]any{"enable": false, "status": GatewayStatusDown}).Error; err != nil {
 				return err
 			}
 			return tx.Model(&model.Exit{}).Where("gateway_id = ?", id).Update("status", ExitStatusDisabled).Error
-		})
+		}); err != nil {
+			return err
+		}
+		if changed, err := setGatewayInboundEnable(g.Country, false); err != nil {
+			logger.Warning("gateway inbound disable failed for", g.Country, ":", err)
+		} else if changed {
+			(&XrayService{}).SetToNeedRestart()
+		}
+		return nil
 	}
 	if _, err := s.bridge.CreateGatewayJob(ctx, gateway.CreateGatewayRequest{
 		Country: g.Country,
@@ -304,7 +340,7 @@ func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) err
 				return getErr
 			}
 			status := deriveBridgeGatewayStatus(bg.Exits)
-			return db.Transaction(func(tx *gorm.DB) error {
+			if err := db.Transaction(func(tx *gorm.DB) error {
 				if err := tx.Model(g).Updates(map[string]any{"enable": true, "status": status, "job_error": ""}).Error; err != nil {
 					return err
 				}
@@ -312,16 +348,24 @@ func (s *GatewayService) SetEnable(ctx context.Context, id int, enable bool) err
 					return err
 				}
 				return insertBridgeExits(tx, id, bg.Exits)
-			})
+			}); err != nil {
+				return err
+			}
+			s.syncGatewayInbound(g)
+			return nil
 		}
 		return err
 	}
-	return db.Transaction(func(tx *gorm.DB) error {
+	if err := db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Model(g).Updates(map[string]any{"enable": true, "status": GatewayStatusCreating, "job_error": ""}).Error; err != nil {
 			return err
 		}
 		return tx.Where("gateway_id = ?", id).Delete(&model.Exit{}).Error
-	})
+	}); err != nil {
+		return err
+	}
+	s.syncGatewayInbound(g)
+	return nil
 }
 
 // SwapExit starts the bridge swap job and returns the exit as recorded;
@@ -503,6 +547,11 @@ func (s *GatewayService) ReconcileAll(ctx context.Context) ([]GatewayTransition,
 		if tr != nil {
 			transitions = append(transitions, *tr)
 		}
+	}
+	if changed, err := reconcileGatewayInbounds(); err != nil {
+		logger.Warning("gateway inbound reconcile failed:", err)
+	} else if changed {
+		(&XrayService{}).SetToNeedRestart()
 	}
 	return transitions, nil
 }

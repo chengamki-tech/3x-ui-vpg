@@ -145,6 +145,112 @@ func mergeGatewayBalancers(cfg *xray.Config, extra []any) {
 	}
 }
 
+// mergeGatewayRouting derives one routing rule per enabled gateway inbound
+// (inboundTag = the inbound's Xray tag, balancerTag = gw-lb-<cc>), inserted
+// before the first catch-all rule so admin block rules still win, and drops
+// rules for inbounds that no longer exist. The rules are derived at config
+// build time, never stored, so they cannot drift from the inbounds. A
+// gateway rule is recognized by its gw-lb-* balancerTag (an outboundTag
+// form is also dropped, for configs built before the balancerTag fix).
+// NOTE: the target MUST be balancerTag, not outboundTag: xray-core only
+// attaches a balancer when the rule carries balancerTag; an outboundTag
+// naming a balancer makes the dispatcher look for a handler with that tag
+// and drop the traffic with "non existing outTag: gw-lb-<cc>".
+func mergeGatewayRouting(cfg *xray.Config) {
+	if cfg == nil {
+		return
+	}
+	var inbounds []*model.Inbound
+	if err := database.GetDB().Where("remark LIKE ? AND enable = ?", GatewayInboundRemarkPrefix+"%", true).
+		Find(&inbounds).Error; err != nil {
+		return
+	}
+	routing := map[string]any{}
+	if len(cfg.RouterConfig) > 0 {
+		if err := json.Unmarshal(cfg.RouterConfig, &routing); err != nil {
+			return
+		}
+	}
+	rules, _ := routing["rules"].([]any)
+	kept := make([]any, 0, len(rules))
+	for _, raw := range rules {
+		if m, ok := raw.(map[string]any); ok {
+			if tag, _ := m["balancerTag"].(string); strings.HasPrefix(tag, GatewayBalancerTagPrefix) {
+				continue
+			}
+			if tag, _ := m["outboundTag"].(string); strings.HasPrefix(tag, GatewayBalancerTagPrefix) {
+				continue
+			}
+		}
+		kept = append(kept, raw)
+	}
+	if len(inbounds) == 0 {
+		if len(kept) == len(rules) {
+			return
+		}
+		routing["rules"] = kept
+	} else {
+		insertAt := len(kept)
+		for i, raw := range kept {
+			if m, ok := raw.(map[string]any); ok && isCatchAllRoutingRule(m) {
+				insertAt = i
+				break
+			}
+		}
+		// Deterministic order: sort by country so the generated config is stable.
+		slices.SortFunc(inbounds, func(a, b *model.Inbound) int {
+			return strings.Compare(a.Remark, b.Remark)
+		})
+		gatewayRules := make([]any, 0, len(inbounds))
+		for _, ib := range inbounds {
+			cc, ok := gatewayCountryFromRemark(ib.Remark)
+			if !ok || ib.Tag == "" {
+				continue
+			}
+			gatewayRules = append(gatewayRules, map[string]any{
+				"type":        "field",
+				"inboundTag":  []string{ib.Tag},
+				"balancerTag": GatewayBalancerTagPrefix + cc,
+			})
+		}
+		if len(gatewayRules) == 0 {
+			return
+		}
+		merged := make([]any, 0, len(kept)+len(gatewayRules))
+		merged = append(merged, kept[:insertAt]...)
+		merged = append(merged, gatewayRules...)
+		merged = append(merged, kept[insertAt:]...)
+		routing["rules"] = merged
+	}
+	if encoded, err := json.MarshalIndent(routing, "", "  "); err == nil {
+		cfg.RouterConfig = json_util.RawMessage(encoded)
+	}
+}
+
+// isCatchAllRoutingRule reports whether a routing rule matches everything
+// and sends it to direct/freedom: the final rule a gateway rule must sit
+// ahead of, so a gateway inbound is not swallowed by the default route.
+func isCatchAllRoutingRule(m map[string]any) bool {
+	for _, key := range []string{"domain", "ip", "port", "source", "destination", "protocol", "inboundTag", "user", "attrs", "balancerTag"} {
+		switch v := m[key].(type) {
+		case []any:
+			if len(v) > 0 {
+				return false
+			}
+		case string:
+			if v != "" {
+				return false
+			}
+		case []string:
+			if len(v) > 0 {
+				return false
+			}
+		}
+	}
+	tag, _ := m["outboundTag"].(string)
+	return tag == "direct" || tag == "freedom" || tag == ""
+}
+
 var (
 	gatewayOutboundsMu      sync.Mutex
 	appliedGatewayOutbounds string
