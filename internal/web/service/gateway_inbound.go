@@ -238,9 +238,12 @@ func ensureGatewayInbound(g *model.Gateway) (bool, error) {
 		if err != nil {
 			return false, err
 		}
+		// Created disabled, so it is not added to the running core yet: its
+		// routing rule must be live first, or its traffic would leave the
+		// server directly until the next config sync.
 		inbound := &model.Inbound{
 			Remark:   gatewayInboundRemark(g.Country),
-			Enable:   true,
+			Enable:   false,
 			Port:     port,
 			Protocol: model.VLESS,
 		}
@@ -258,17 +261,18 @@ func ensureGatewayInbound(g *model.Gateway) (bool, error) {
 		if inbound.StreamSettings == "" {
 			inbound.StreamSettings = `{"network":"tcp","security":"none"}`
 		}
-		if _, needRestart, err := svc.AddInbound(inbound); err != nil {
+		created, _, err := svc.AddInbound(inbound)
+		if err != nil {
 			return false, err
-		} else if needRestart {
-			return true, nil
 		}
-		return true, nil
+		return enableGatewayInboundAfterRouting(svc, created.Id)
 	}
 	changed := false
 	if !existing.Enable {
-		if _, err := svc.SetInboundEnable(existing.Id, true); err != nil {
+		if restart, err := enableGatewayInboundAfterRouting(svc, existing.Id); err != nil {
 			return false, err
+		} else if restart {
+			changed = true
 		}
 		changed = true
 	}
@@ -278,6 +282,22 @@ func ensureGatewayInbound(g *model.Gateway) (bool, error) {
 		changed = true
 	}
 	return changed, nil
+}
+
+// enableGatewayInboundAfterRouting applies the routing config (which carries
+// the inbound's rule: balancer or drop) and only then enables the inbound,
+// so it never listens without a rule. It reports whether Xray still needs a
+// restart.
+func enableGatewayInboundAfterRouting(svc *InboundService, id int) (bool, error) {
+	// With no running core nothing can leak: it starts later with the rule in
+	// its config. With one, the rule goes in first, and if that fails the
+	// inbound stays disabled (the reconcile pass retries).
+	if process := currentXrayProcess(); process != nil && process.IsRunning() {
+		if err := (&XrayService{}).RestartXray(false); err != nil {
+			return true, err
+		}
+	}
+	return svc.SetInboundEnable(id, true)
 }
 
 // setGatewayInboundEnable enables or disables the paired inbound, and

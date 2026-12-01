@@ -300,6 +300,23 @@ func TestMergeGatewayRouting(t *testing.T) {
 		t.Fatalf("rule 2 outboundTag = %q, want direct", tag)
 	}
 
+	// A disabled gateway inbound keeps its rule: the rule has to be live before
+	// the inbound is enabled (the core ignores a rule for an inbound it lacks).
+	if _, err := setGatewayInboundEnable("US", false); err != nil {
+		t.Fatalf("disable gateway inbound: %v", err)
+	}
+	disabled := &xray.Config{RouterConfig: json_util.RawMessage(`{
+		"balancers": [{"tag": "gw-lb-us", "selector": ["gw-us-"]}],
+		"rules": [{"type": "field", "outboundTag": "direct"}]
+	}`)}
+	mergeGatewayRouting(disabled)
+	if rules := routingRules(t, disabled); len(rules) != 2 {
+		t.Fatalf("disabled gateway inbound: rules = %d, want 2 (its balancer rule + catch-all)", len(rules))
+	}
+	if _, err := setGatewayInboundEnable("US", true); err != nil {
+		t.Fatalf("enable gateway inbound: %v", err)
+	}
+
 	// Merging twice must not duplicate the rule.
 	mergeGatewayRouting(cfg)
 	if rules := routingRules(t, cfg); len(rules) != 3 {

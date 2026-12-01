@@ -162,7 +162,9 @@ func mergeGatewayRouting(cfg *xray.Config) {
 		return
 	}
 	var inbounds []*model.Inbound
-	if err := database.GetDB().Where("remark LIKE ? AND enable = ?", GatewayInboundRemarkPrefix+"%", true).
+	// Disabled gateway inbounds get their rule too: it must exist before the
+	// inbound is enabled, and a rule for an inbound the core lacks is inert.
+	if err := database.GetDB().Where("remark LIKE ?", GatewayInboundRemarkPrefix+"%").
 		Find(&inbounds).Error; err != nil {
 		return
 	}
