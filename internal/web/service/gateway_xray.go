@@ -8,6 +8,7 @@ import (
 
 	"github.com/chengamki-tech/gateroute/v3/internal/database"
 	"github.com/chengamki-tech/gateroute/v3/internal/database/model"
+	"github.com/chengamki-tech/gateroute/v3/internal/logger"
 	"github.com/chengamki-tech/gateroute/v3/internal/util/json_util"
 	"github.com/chengamki-tech/gateroute/v3/internal/xray"
 )
@@ -201,10 +202,29 @@ func mergeGatewayRouting(cfg *xray.Config) {
 		slices.SortFunc(inbounds, func(a, b *model.Inbound) int {
 			return strings.Compare(a.Remark, b.Remark)
 		})
+		// A rule may only name a balancer that exists: Xray refuses to start on a
+		// rule whose balancerTag is unknown, which takes every inbound down. A
+		// country has no balancer until one of its exits is active, so its
+		// inbound simply has no rule yet (and gets one on the next reconcile).
+		balancers := map[string]bool{}
+		if list, _ := routing["balancers"].([]any); len(list) > 0 {
+			for _, raw := range list {
+				if m, ok := raw.(map[string]any); ok {
+					if tag, _ := m["tag"].(string); tag != "" {
+						balancers[tag] = true
+					}
+				}
+			}
+		}
 		gatewayRules := make([]any, 0, len(inbounds))
 		for _, ib := range inbounds {
 			cc, ok := gatewayCountryFromRemark(ib.Remark)
 			if !ok || ib.Tag == "" {
+				continue
+			}
+			if !balancers[GatewayBalancerTagPrefix+cc] {
+				logger.Warningf("gateway inbound %s has no balancer %s%s yet; no routing rule until an exit is active",
+					ib.Remark, GatewayBalancerTagPrefix, cc)
 				continue
 			}
 			gatewayRules = append(gatewayRules, map[string]any{
@@ -214,6 +234,13 @@ func mergeGatewayRouting(cfg *xray.Config) {
 			})
 		}
 		if len(gatewayRules) == 0 {
+			if len(kept) == len(rules) {
+				return
+			}
+			routing["rules"] = kept
+			if encoded, err := json.MarshalIndent(routing, "", "  "); err == nil {
+				cfg.RouterConfig = json_util.RawMessage(encoded)
+			}
 			return
 		}
 		merged := make([]any, 0, len(kept)+len(gatewayRules))

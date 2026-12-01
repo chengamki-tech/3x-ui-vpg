@@ -248,7 +248,20 @@ func TestMergeGatewayRouting(t *testing.T) {
 	mustCreateManagementInbound(t, []model.Client{alice})
 	_ = mustCreateGateway(t, svc, "US")
 
+	// A country with no active exit has no balancer yet. Its inbound must get
+	// no rule: Xray cannot start on a rule naming an unknown balancer.
+	noBalancer := &xray.Config{RouterConfig: json_util.RawMessage(`{
+		"rules": [
+			{"type": "field", "outboundTag": "direct"}
+		]
+	}`)}
+	mergeGatewayRouting(noBalancer)
+	if rules := routingRules(t, noBalancer); len(rules) != 1 {
+		t.Fatalf("without a gw-lb-us balancer: rules = %d, want 1 (no gateway rule)", len(rules))
+	}
+
 	cfg := &xray.Config{RouterConfig: json_util.RawMessage(`{
+		"balancers": [{"tag": "gw-lb-us", "selector": ["gw-us-"]}],
 		"rules": [
 			{"type": "field", "domain": ["geosite:category-ads-all"], "outboundTag": "blocked"},
 			{"type": "field", "outboundTag": "direct"}
